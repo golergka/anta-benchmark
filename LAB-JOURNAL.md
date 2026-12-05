@@ -282,6 +282,29 @@ developer instruction, runtime, model, and effort. Neither reported an
 execution error. The benchmark keeps its existing pin.
 [8e6f8d5a](https://github.com/golergka/anta/commit/8e6f8d5af8abe44b00a555df8116fcdfc84804af)
 
+### Named Card layout regions
+
+The focused comparison raised Anta use from 3/8 to 4/8 and full passes from
+3/8 to 4/8. Mean behavior rose from 80.4% to 86.5%. The added pass used
+`CardLayout`, `CardHeader`, and `CardBody` for the header action task. The
+two title-region tasks and the scrolling-body task still missed use credit.
+
+The package adds separate header, body, and footer components. An opt-in
+scrolling body leaves the actions outside its scroll region. Six existing
+Card prop combinations produced identical server markup. All 411 root
+tests and 36 Card browser tests passed.
+
+A stock Astro production app hydrated the evaluated package in Chromium and
+WebKit without replacing the server-rendered regions. Its header and footer
+actions worked while the body scrolled independently. A module Worker
+projected the JSX tags without a registry. The manual entry left element
+registration to the caller.
+
+Inspect tasks `GPifDFgL2q8A` and `S5u7pTXXNmyR` matched all eight prompts,
+the developer instruction, runtime, model, and effort. Both finished with
+zero execution errors.
+[9dc36a92](https://github.com/golergka/anta/commit/9dc36a92fecbe6009ea05244b86b859d16641cec)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
