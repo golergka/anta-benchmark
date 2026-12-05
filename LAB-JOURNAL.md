@@ -308,6 +308,17 @@ paired benchmark score is available. [Anta revision](https://github.com/golergka
 
 ## Saved-submission replays
 
+### Tooltip lookup before interaction
+
+The `6d94b637` submission passed all three Dialog and Tooltip behavior
+checks. Its Tooltip mounts when Help gains focus. The Anta-use check
+looked for the Tooltip on a fresh page before opening the Dialog. In
+Chromium, the initial Tooltip count was zero. Opening Settings and
+focusing Help revealed the registered Anta Tooltip. The first Escape
+closed it and kept Help focused. The second restored focus to Open
+settings. The published Anta-use score still uses the frozen grader.
+[Dialog Tooltip grader](samples/dialog-tooltip-escape/grader.mjs)
+
 ### Time field lookup
 
 The frozen grader scored the `72fbc152` submission zero because it searched
@@ -319,6 +330,11 @@ through its accessible description. Entering `10:45` cleared the error
 and updated the summary. The frozen grader looks for the description on the
 custom element host. This browser replay did not change the published scores.
 [Time field grader](samples/time-blur/grader.mjs)
+
+The `6d94b637` submission reproduced the mismatch. It used an Anta InputTime
+group named “Time.” In Chromium, the group referenced the error, the summary
+kept `09:30` while the edit was incomplete, and entering `10:45` cleared
+the error and updated the summary.
 
 ### Grader repairs
 
