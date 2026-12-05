@@ -571,6 +571,23 @@ bytes as the canonical imports. The two packages differ only in their
 manifest and changelog. All 20 package CSS tests passed.
 [25b3c41a](https://github.com/golergka/anta/commit/25b3c41acc3f17127a6b5c855d7658c94a5845f8)
 
+### Remaining import and registration failures
+
+A trace audit found no Anta-use loss after an import error in 12 full
+runs. Seventy of 1,284 submissions hit a stylesheet import error.
+All 70 later built. Fifty-three earned Anta-use credit. The other 17
+had already omitted the required component before the error.
+The two existing aliases cover the most common failed paths. Fifty-two
+submissions hit the reset path and 16 hit the bundle path. Three tried
+another distributed stylesheet path. One submission hit two paths.
+
+Explicit registration failures fell from 10/107 in the original frozen
+run to 2/1,284 across these later runs. Both later failures came from the
+same kiosk task and used deep JSX imports that require manual registration.
+The Granular Select task omitted dependency styles in all 12 runs and
+still earned use credit each time. The remaining import and registration
+findings give limited evidence for additional use gains.
+
 ### Button DOM access
 
 The transcript review found Button ref or event-handler type errors in
