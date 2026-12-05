@@ -489,6 +489,33 @@ Benchmark commit `8cb5831` pins the tested package. The rebuilt tarball
 and package tree matched the measured hashes. The 80% target requires five
 more use passes.
 
+### Native links, menu actions, and onboarding setup
+
+Saved-app replays isolated the effects of changing package usage.
+
+- Replacing the recovery anchor with Anta Link recovered Anta use in the
+  submission with one Anta Input. The submission with an Anta Password
+  field still missed the input count check. Both kept all three behavior
+  checks, and both passed the link check with the replacement.
+- Leaving the saved Menu app unchanged kept Anta use and 5/6 behavior
+  checks on both packages. Moving Apply to a named `data-menu-close`
+  action with `onCloseAction` raised behavior to 6/6.
+- Setting the app's JSX import source to Preact raised the saved toolbar
+  from zero use and behavior to full credit on the original package.
+  The app had configured Anta but still compiled its own JSX for React.
+- Adding a role, keyboard focus, and requested-state handling to the
+  kiosk's raw checkbox recovered Anta use and all four sample checks on
+  the original package. Loading tokens raised mean behavior for that app
+  from 80% to 100%. The bundle stayed below the size limit.
+
+The candidate adds a styled native Link and a callback for named Menu
+close actions. It documents the Preact setup and the raw checkbox contract
+beside the declarations that the agents read. All 415 root tests passed.
+The exact tarball passed 171 Astro production checks across Chromium,
+Firefox, and WebKit. Separate React and Preact builds preserved native
+navigation, click containment, registration, and Worker projection.
+[da64b62c](https://github.com/golergka/anta/commit/da64b62c)
+
 ### Pinned package repeat
 
 Anta use fell 1.9 percentage points with the package held fixed, from
