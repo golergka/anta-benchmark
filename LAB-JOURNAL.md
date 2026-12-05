@@ -381,6 +381,18 @@ JSX wrapper in the projection fixture. The two fixture changes leave the
 distributed JavaScript and styles identical.
 [554a6baf](https://github.com/golergka/anta/commit/554a6baf3b6cad831b3c34c065ccd6026d143fef)
 
+A follow-up corrected the package quick reference for CardLayout and the
+two Toaster APIs. The tarballs differed only in `dist/index.d.ts`. Anta use
+stayed at 4/8 and full passes stayed at 2/8. Mean behavior rose from 55.4%
+to 81.2%. The record notice gained use credit and the stacked Banner lost
+it. The saved tool output for those two cases did not include the new
+quick reference, so the cause of the score changes remains uncertain.
+
+Inspect tasks `RjVj88skmKnN` and `BksRcBZWiArt` matched all eight prompts,
+the developer instruction, runtime, model, and effort. Both finished with
+zero execution errors.
+[3cac9874](https://github.com/golergka/anta/commit/3cac9874)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
