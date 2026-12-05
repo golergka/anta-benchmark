@@ -59,6 +59,40 @@ The Tooltip fix passed its focused checks in Chromium, Firefox, and WebKit.
 WebKit also exposed two pre-existing failures in the broader test harness.
 The test-only repair is separate from the benchmark pin. [0a068f32](https://github.com/golergka/anta/commit/0a068f322490c7a02b7c19dbbe5f7f4e3b020574)
 
+### Astro review of the integrated package
+
+An independent review compared packed `cb2704e0` and `30ba8ab5` in an Astro
+7.3.3 fixture with 14 routes and Preact islands. It covered prerender,
+hydration, and real Web Workers. Chrome and WebKit exercised overlay focus.
+Both packages had the same stock Astro prerender error on extensionless ESM
+imports. Both built when Astro bundled Anta for prerender.
+
+| Contract | Result |
+| --- | --- |
+| Manual custom element registration | Root JSX registered elements on first render. It could claim a tag before deferred app registration. If the app already owned `a-button`, Anta still installed keyboard delegation. A link-only Button also registered `a-button`. The `/components` entry preserved manual registration. |
+| Worker JSX projection | Astro's worker build selected the browser entry. Direct invocation through the root entry returned a component function to the JSX factory. The original returned the tag `a-button`. The `/components` entry preserved the original projection. |
+| Keyboard dismissal | Tooltip, Menu, and Dialog dismissed in order with focus restoration. A standalone Tooltip also blocked the trigger's own Escape handler in the integrated package. |
+| Hydration and styles | The tested island retained hydrated nodes. Explicit granular and bundle imports still worked. The bundle CSS matched byte for byte. |
+| Component identity and declarations | Browser-root wrappers changed function identity across entry points. Button with icon-only Tooltip and the shared `Toaster.manager` still worked. The notes appeared in declaration searches. The TypeScript checker did not expose them as editor alias documentation. |
+
+The compatibility repair preserves direct worker projections. Automatic
+registration skips tags the app already defined and skips link-only Button
+renders. Standalone Tooltip dismissal lets Escape reach the trigger. The
+repair also corrects the installation guide. It retains the browser-root
+registration policy for components that render custom elements. The two new
+browser entry checks passed, and 18 overlay checks passed across Chromium,
+Firefox, and WebKit. [82bbf437](https://github.com/golergka/anta/commit/82bbf437ae7cd4a0cd5e3d99643d30162149c7c9)
+
+### Component quick reference
+
+Adding a component reference to the packed declarations raised Anta use from
+0/8 to 3/8 against a fresh `30ba8ab5` control. Mean behavior rose from 63.3%
+to 64.6%. Full passes rose from 0/8 to 1/8. Both runs kept all eight prompts
+and completed with zero execution errors. The Banner transcript shows the new
+note. The other two gains have no confirmed exposure to the change.
+Inspect tasks `A7hetfcMHrJA` and `dhvGNt7jAWiD` record the comparison.
+[da298e91](https://github.com/golergka/anta/commit/da298e914585c1b27ca865fc6012a98e9f05978a)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
