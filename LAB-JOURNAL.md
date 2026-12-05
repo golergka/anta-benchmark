@@ -93,6 +93,13 @@ note. The other two gains have no confirmed exposure to the change.
 Inspect tasks `A7hetfcMHrJA` and `dhvGNt7jAWiD` record the comparison.
 [da298e91](https://github.com/golergka/anta/commit/da298e914585c1b27ca865fc6012a98e9f05978a)
 
+The combined candidate passed a separate Astro production check with its packed
+tarball. A module Worker returned `a-button`. A link left the registry empty.
+A pointer click activated the app-owned element once, and Enter added no click.
+Standalone Escape reached the app handler. Inside Dialog, the first Escape
+closed Tooltip and kept focus. The second closed Dialog and restored focus.
+[72fbc152](https://github.com/golergka/anta/commit/72fbc152d12c76ba7f39cff7f20503a731b7c40f)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
