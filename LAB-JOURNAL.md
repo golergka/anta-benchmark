@@ -546,6 +546,25 @@ with eight workers and zero execution errors. The audit matched prompts,
 contexts, the original developer instruction, model, effort, shuffle seed,
 and runtime to task `FXSbb2MpzS8F`. The benchmark stays pinned to `2c24e605`.
 
+### Raw Button and Checkbox setup
+
+The saved kiosk submission went from no Anta-use credit to a full pass
+when the app supplied `role="button"`, `tabIndex={0}`, and the shared
+tokens. Its behavior score rose 60 percentage points, from 40% to 100%.
+It transferred 74,626 bytes against the 140 KiB limit. The existing Anta
+button already registered and responded to pointer input. The authored
+role exposed it to DOM role queries, and the tab index enabled keyboard
+activation. Tab and Enter worked for both filter actions in the replay.
+
+The candidate adds raw markup, required imports, and paths to the granular
+wrappers in the declarations that the agent read. Compared with the
+pin, precisely two files in the tarball changed, both type declarations.
+The React and Preact builds of the pinned tarball passed 57 Astro checks
+in Chromium, Firefox, and WebKit. The controls kept their authored roles,
+tab order, and DOM nodes through hydration. The browser entry registered
+only the two requested controls.
+[c8985ac3](https://github.com/golergka/anta/commit/c8985ac351ca24c2e62bb46f60caf498d81a6201)
+
 ### Native links, menu actions, and onboarding setup
 
 Saved-app replays isolated the effects of changing package usage.
