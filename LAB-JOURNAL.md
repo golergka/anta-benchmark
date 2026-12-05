@@ -263,6 +263,11 @@ lost use credit on both close tasks and a keyboard navigation task. No case
 gained it. Both close-task submissions read the updated API before building
 their own tab strips. The pin task used native tabs with both packages.
 
+Both packages earned Anta-use credit in the controlled report and incident
+tasks. All four submissions used `onValueChange` to update the controlled
+value. Selection remained on the first tab because that callback observes
+applied changes. Those repeated failures affected behavior credit.
+
 The candidate fixes raw tab navigation from a sibling input and adds
 `TabOption.action` outside the accessible tablist. A production Astro
 and Preact app built from the evaluated tarball verified keyboard navigation,
