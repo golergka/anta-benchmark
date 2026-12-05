@@ -346,6 +346,19 @@ the developer instruction, runtime, model, and effort. Both finished with
 zero execution errors.
 [0078885e](https://github.com/golergka/anta/commit/0078885e7bf319420adb738294cee1fab705ae11)
 
+In the full run, Anta use fell from 80/107 (74.8%) to 74/107 (69.2%).
+Mean behavior rose from 70.8% to 72.0%, and full passes fell from 49/107
+to 48/107. The three notification submissions again gained use credit
+with the new JSX API. The timed Undo and queued notifications passed
+all behavior checks. The record notice still failed its workflow checks.
+Six samples gained use credit in total and twelve lost it. The benchmark
+keeps its existing pin.
+
+Inspect task `NsvJeFyjumSg` finished all 107 samples without execution
+errors. The audit matched prompts, contexts, the shared instruction in
+all original sessions, runtime, model, and effort. The run took 12 minutes
+38 seconds. The live worker limit rose from eight to ten during the run.
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
