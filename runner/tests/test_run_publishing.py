@@ -369,6 +369,7 @@ class RunPublishing(unittest.TestCase):
                 )
                 self.assertIn('run_name="Baseline run"', command)
                 self.assertNotIn("HF_TOKEN", kwargs["env"])
+                self.assertEqual(kwargs["env"]["INSPECT_EVAL_MAX_SAMPLES"], "8")
                 self.assertEqual(
                     kwargs["env"]["ANTA_BENCHMARK_MANIFEST"], '{"anta_commit": "test"}'
                 )
@@ -394,7 +395,11 @@ class RunPublishing(unittest.TestCase):
             ]
             with (
                 patch.object(sys, "argv", argv),
-                patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b", "HF_TOKEN": "secret"}),
+                patch.dict(
+                    os.environ,
+                    {"ANTA_HF_SPACE": "a/b", "HF_TOKEN": "secret"},
+                    clear=True,
+                ),
                 patch.object(run, "get_token", return_value="secret"),
                 patch.object(run, "HfApi", return_value=api),
                 patch.object(run, "load_dotenv"),
@@ -565,6 +570,7 @@ class RunPublishing(unittest.TestCase):
             ]
             with (
                 patch.object(sys, "argv", argv),
+                patch.dict(os.environ, {"INSPECT_EVAL_MAX_SAMPLES": "6"}, clear=True),
                 patch.object(run, "host_auth", return_value=None),
                 patch.object(run, "infrastructure", fake_infrastructure),
                 patch.object(
@@ -577,11 +583,14 @@ class RunPublishing(unittest.TestCase):
                         returncode=0, stdout="Logged in using ChatGPT", stderr=""
                     ),
                 ),
-                patch.object(run.subprocess, "run"),
+                patch.object(run.subprocess, "run") as evaluate,
                 patch.object(run, "HfApi") as api,
                 patch.object(run, "publish") as publish,
             ):
                 run.main()
+            self.assertEqual(
+                evaluate.call_args.kwargs["env"]["INSPECT_EVAL_MAX_SAMPLES"], "6"
+            )
             api.assert_not_called()
             publish.assert_not_called()
 

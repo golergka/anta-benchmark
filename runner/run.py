@@ -29,6 +29,7 @@ from workspace import BUILD, HERE, docker, load_manifest, load_runtime
 
 DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
 DEFAULT_AGENT_MODEL = "gpt-5.6-luna"
+DEFAULT_MAX_SAMPLES = 8
 
 
 def remove(name):
@@ -431,6 +432,8 @@ def execute_evaluation(plan, manifest, revision, auth_volume, live, extra_args):
         env = evaluation_environment(
             controller, manifest, revision, network=network, live=live
         )
+        if plan.inspect_action == "eval":
+            env.setdefault("INSPECT_EVAL_MAX_SAMPLES", str(DEFAULT_MAX_SAMPLES))
         try:
             subprocess.run(
                 [

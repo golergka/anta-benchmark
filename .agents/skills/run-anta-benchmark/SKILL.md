@@ -62,11 +62,18 @@ Run independent tasks in parallel at every stage. Split review and checks
 across agents. Check account access and publication settings while you
 check code. Prepare one Anta package and reuse the runtime image.
 
-Use one controller and `--max-samples` to run samples in parallel. Start
-from a proven limit on the same host and check CPU, memory, disk space,
-and retry rates during the run. Keep enough free space for the remaining
-workers and publication. If resources or the account limit throughput,
-lower concurrency when you resume from the latest log.
+Use one controller. New evaluations start with eight parallel samples.
+Use `--max-samples` to select a different limit. Check CPU, memory, disk
+space, and retries before you raise the limit. Keep enough free space for
+the remaining workers and publication.
+
+Use Inspect to change the limit during a run. A lower limit lets active
+samples finish. Pass the intended limit to a separate retry command.
+
+```sh
+uv run --locked inspect ctl task list
+uv run --locked inspect ctl config <task-id> --max-samples 4 --reason "Resource limit"
+```
 
 Use a fixed shuffle seed for a full evaluation. Starter builds and faster
 samples can then overlap. Use a clean commit so a retry can keep completed
