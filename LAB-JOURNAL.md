@@ -182,6 +182,17 @@ matched prompts, the shared developer cue, model, effort, and runtime.
 Inspect task `WgUWkH5HE8Nw` completed all 107 samples with zero execution
 errors. The benchmark keeps `72fbc152` pinned.
 
+### Offline package guide
+
+Shipping a short component guide in `dist/llms.txt` reduced Anta use from
+4/8 to 2/8 against a fresh native ESM control. Mean behavior rose from
+72.9% to 85.4%, and full passes stayed at 2/8. Tool output listed the new
+guide in six submissions. One submission read it and still missed Anta
+use. The packages differed in the guide, README, and npm metadata. The
+audit matched all eight prompts, the developer cue, model, effort, and
+runtime. Inspect tasks `HuJSEFpXWzgZ` and `4DfQc8WpbMqj` finished with
+zero execution errors. [ac788666](https://github.com/golergka/anta/commit/ac7886661fef668207272a46da63bfdce5de3c8d)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
@@ -262,6 +273,18 @@ failure reproduced in four of nine. These are target-failure counts, and no
 paired benchmark score is available. [Anta revision](https://github.com/golergka/anta/commit/c1addb2e44f9a5f44c8f62d6d4bd35cf8fdff10e)
 
 ## Saved-submission replays
+
+### Time field lookup
+
+The frozen grader scored the `72fbc152` submission zero because it searched
+for a field named “Reminder time.” The prompt gives that name to the panel.
+The saved app used a registered Anta InputTime with a group named “Time.”
+In Chromium, clearing the minutes and leaving the field showed the error
+and kept the previous summary. The segment group referenced the error
+through its accessible description. Entering `10:45` cleared the error
+and updated the summary. The frozen grader looks for the description on the
+custom element host. This browser replay did not change the published scores.
+[Time field grader](samples/time-blur/grader.mjs)
 
 ### Grader repairs
 
