@@ -503,6 +503,37 @@ used eight workers from the start and finished in 15 minutes 3 seconds
 with zero execution errors. The benchmark remains pinned to the same
 package. The 80% target requires two more use passes.
 
+### Named tab panels and responsive card actions
+
+In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
+behavior rose from 62.5% to 71.5%, and full passes stayed at 3/8. The
+panel-card submission adopted `tabsId` and kept full credit. Home and End
+gained use and both behavior checks with the default panel association.
+
+In the focused Card comparison, Anta use rose from 1/4 to 2/4. Mean
+behavior rose from 45.8% to 87.5%, and full passes rose from 0/4 to 1/4.
+The scrolling action gained use credit. No submission used `wrapActions`.
+
+The saved Home and End app kept Anta-use credit and went from 0/2 to 2/2
+behavior checks after assigning `tabsId` to its nested panel. The saved
+responsive card gained use credit after adopting `CardHeader`, `CardBody`,
+and `wrapActions`. It kept 4/5 behavior checks. Its own 320 px minimum
+width still prevented the app from fitting in the 260 px viewport.
+
+The package adds an explicit association for panels outside their owning
+tab strip and an opt-in layout for card actions. All 416 root tests and
+42 Card browser checks passed. The exact tarball passed 219 Astro
+production checks across Chromium, Firefox, and WebKit. Separate React
+and Preact builds preserved server-rendered nodes and supported delayed
+element registration, app-owned elements, and keyboard interaction.
+[cd366b1b](https://github.com/golergka/anta/commit/cd366b1b)
+
+Inspect tasks `QNiPhhKZSVyt` and `ZCqF3e55kKm7` tested Tabs with four
+workers. Tasks `7qyw2LZuGDKJ` and `KgGxXVX5etdy` tested Card with two.
+Each pair used the same prompts, contexts, original developer instruction,
+runtime, model, effort, and worker limit. All four tasks finished without
+execution errors.
+
 ### Native links, menu actions, and onboarding setup
 
 Saved-app replays isolated the effects of changing package usage.
