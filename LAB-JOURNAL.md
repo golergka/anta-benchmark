@@ -164,6 +164,13 @@ lost Anta-use credit. The packed files differed only in the three
 declarations. Inspect tasks `PQSLWB7JvMbc` and `bA3asmntgVft` record the
 comparison. [511a9628](https://github.com/golergka/anta/commit/511a962850a5ee6a7332e771ed58bdc0f1df8cef)
 
+In the full run, Anta use fell from 78/107 to 75/107 (70.1%). Mean behavior
+rose from 70.5% to 73.6%, and full passes fell from 49/107 to 47/107. The
+Panel state task gained Anta-use credit in both comparisons. The full audit
+matched prompts, the shared developer cue, model, effort, and runtime.
+Inspect task `WgUWkH5HE8Nw` completed all 107 samples with zero execution
+errors. The benchmark keeps `72fbc152` pinned.
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
