@@ -428,6 +428,30 @@ The countdown assets matched the earlier candidate. The test now waits
 for visible progress.
 [6a8e768d](https://github.com/golergka/anta/commit/6a8e768d)
 
+### Controlled Tabs activation
+
+Anta use rose from 3/8 to 4/8 in the focused comparison. Mean behavior
+rose from 46.9% to 77.1%, and full passes rose from 1/8 to 3/8.
+Three submissions used `onActivate`. The controlled report gained use
+credit. The report panels kept full behavior credit. The two-view
+switcher rose from 5/9 to 9/9 behavior checks. The reselect task used
+native tabs in both runs.
+
+The callback reports a chosen value before the app needs to commit it.
+It also reports when the active tab is chosen again by pointer or keyboard.
+Tabs keeps its selection request and applied-change events.
+All 414 root tests passed. The production documentation site built all
+56 pages.
+
+Inspect tasks `JioinA7zPbta` and `gNT6xrQrwZXF` matched all eight prompts,
+contexts, developer instructions, runtime, model, effort, and worker
+limits. Both finished with zero execution errors.
+[65901856](https://github.com/golergka/anta/commit/6590185687da26bc4f95d9321a016d9f1935982f)
+
+A follow-up regenerated the offline Tabs guide. The packed files differ
+from the focused candidate only in `docs/components/tabs.md`.
+[2c24e605](https://github.com/golergka/anta/commit/2c24e605)
+
 ### Pinned package repeat
 
 Anta use fell 1.9 percentage points with the package held fixed, from
