@@ -467,6 +467,23 @@ and raised behavior to 2/3. The receipt wording missed the remaining check.
 The reselect replay returned to Summary by pointer and Enter after switching
 to `onActivate`. Heading checks still held its score at 1/3.
 
+In the full run, Anta use rose from 80/107 (74.8%) to 81/107 (75.7%)
+against the pinned best. Mean behavior fell from 70.8% to 70.6% and full
+passes fell from 49/107 to 45/107. Ten samples gained use credit and nine
+lost it. Against the immediate package control, Anta use rose from 78/107
+to 81/107 and full passes rose from 44/107 to 45/107.
+
+Nine submissions used `onActivate` and earned Anta-use credit. The reselect
+task gained use credit against the immediate control and passed all three
+behavior checks. Its submission used the callback for selection and
+reselection.
+
+Inspect task `mNKKNSnR6uhx` finished all 107 samples in 15 minutes 23 seconds.
+Inspect retried five browser navigation failures while ten workers were
+active. Concurrency dropped to eight. The run finished with zero execution
+errors. The audit matched all prompts, contexts, original developer
+instructions, model, effort, shuffle seed, and runtime.
+
 ### Pinned package repeat
 
 Anta use fell 1.9 percentage points with the package held fixed, from
