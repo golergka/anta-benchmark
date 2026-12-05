@@ -492,6 +492,17 @@ and the disabled button blocked activation. All 32 focused source tests
 passed. These checks measure compatibility.
 [aea5ef35](https://github.com/golergka/anta/commit/aea5ef35c0672e392a7bde442ce2b3fd948e38b2)
 
+With Button DOM access and the CSS aliases, focused Anta use rose from
+4/6 to 5/6. Mean behavior rose from 63.9% to 66.7%. Both runs earned
+three full passes. The Undo toast and route Tabs gained use credit.
+The Dialog help task used a native tooltip and kept full behavior credit.
+
+Two submissions used `elementRef`, and two built with both stylesheet
+aliases. The comparison tests both changes together. Inspect tasks
+`ecWvCLiRxL9c` and `Qz8X3We3euRb` matched the prompts, original session
+instructions, runtime, model, and effort. Both finished with zero
+execution errors.
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
