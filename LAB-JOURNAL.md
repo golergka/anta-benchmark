@@ -227,6 +227,22 @@ Benchmark commit `fe1db6d` pins the tested package. A rebuild matched the
 tarball and package tree hashes. The 80% target requires six more
 Anta-use passes.
 
+### Browser entry and component guidance
+
+Corrected the client registration instructions in the declarations and
+added public Tooltip and Toaster composition guidance. The packed
+comparison changed 14 declaration files and the installation guide.
+JavaScript and CSS matched the pinned package byte for byte.
+
+Anta use rose from 1/8 to 3/8 in the focused comparison. Mean behavior
+rose from 54.2% to 68.8%, and full passes rose from 0/8 to 1/8. One agent
+read the corrected registration note and used Anta Menu. An Undo toast
+and a form gained use credit, and the Dialog tooltip task lost it. The
+audit matched prompts, developer cue, runtime, model, and effort. One
+control sample completed on retry after a grader timeout. Inspect tasks
+`HmtfGZWXwCos` and `UZ9whwsEYQrg` finished with zero remaining errors.
+[a14f4f70](https://github.com/golergka/anta/commit/a14f4f70774a958e7ec9796fa4af2fba739deef0)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
