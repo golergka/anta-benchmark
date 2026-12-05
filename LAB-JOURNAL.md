@@ -132,6 +132,15 @@ check still failed. The other two gains used the existing Tabs API.
 Inspect tasks `QWAkRgar9GqV` and `5N9fw5TwFZAc` record the comparison.
 [eeb72982](https://github.com/golergka/anta/commit/eeb72982eefdc06d2ecfe84eb95cb4f3a934acaf)
 
+### Named notification entry points
+
+The named `Alert` and `toast` entry points kept Anta use at 3/8 against a
+fresh control. Mean behavior fell from 65.8% to 57.9%. Full passes went from
+2/8 to 1/8. None of the eight submissions used either entry point. The
+unit and browser checks passed. The full-run candidate keeps the closable
+Tabs change. Inspect tasks `kyGLajaviMLv` and `awbiEibNWXr7` record the
+notification comparison. [35731a54](https://github.com/golergka/anta/commit/35731a542cb7d89ab37834552852768de1b994f4)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
