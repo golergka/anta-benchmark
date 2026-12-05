@@ -407,6 +407,27 @@ shuffle seed. Inspect retried one grader timeout.
 Both runs finished with zero execution errors. The repeat took 21 minutes
 36 seconds.
 
+### Package lookup before editing
+
+Twenty sample IDs missed Anta-use credit in both exact pinned runs. This
+trace audit covered those runs and the full clipboard candidate. Counts
+below cover submissions that missed Anta use in each run.
+
+| Inspect task | Misses | Queried package | Listed package files | Searched declarations recursively | Queried root declaration directly |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `hmbV9i5MD5Zx` | 27 | 23 | 21 | 15 | 8 |
+| `cs2X45iNktQN` | 29 | 26 | 25 | 13 | 7 |
+| `Rx5M4328NjLH` | 38 | 28 | 27 | 9 | 13 |
+
+The audit counted each command category once per submission in the
+recorded Codex events. It stopped at the first workspace edit or source
+write command. Exposure requires checking the returned text.
+
+In all three runs, the queued and record notice submissions received
+Toaster manager guidance before editing. All six omitted Toaster. The
+clipboard candidate's Card action submission opened Card props and
+built a custom card.
+
 ### Panel surfaces, initials colors, and timestamps
 
 Anta use fell from 4/8 to 3/8 and full passes fell from 3/8 to 2/8.
