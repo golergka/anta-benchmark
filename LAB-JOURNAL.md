@@ -83,6 +83,17 @@ registration policy for components that render custom elements. The two new
 browser entry checks passed, and 18 overlay checks passed across Chromium,
 Firefox, and WebKit. [82bbf437](https://github.com/golergka/anta/commit/82bbf437ae7cd4a0cd5e3d99643d30162149c7c9)
 
+#### Native ESM in packed Astro apps
+
+The pinned package failed to prerender an Astro 7.3.3 and Preact counter
+because Node could not resolve the extensionless Avatar import. Adding
+explicit relative paths to emitted JavaScript and declarations let the
+same fixture build with default externalization. The packed Anta button
+rendered the initial count on the server. A click and Enter raised the
+count after hydration. NodeNext type checking passed, and all 408 Anta root
+tests passed. These checks measure package compatibility.
+[6809cd8e](https://github.com/golergka/anta/commit/6809cd8e2408124f6ef95979a17419407c3c2de2)
+
 ### Component quick reference
 
 Adding a component reference to the packed declarations raised Anta use from
