@@ -215,6 +215,18 @@ but matched neither literal text selector. The follow-up example shows
 how to pass a complete visible phrase in `label`.
 [Filter chip grader](samples/removable-filter-chips/grader.mjs) · [6d94b637](https://github.com/golergka/anta/commit/6d94b6377ab53be8c238b693396121d1f6ad82e3)
 
+The full run raised Anta use from 78/107 to 80/107 (74.8%). Mean behavior
+rose from 70.5% to 70.8%, and full passes stayed at 49/107. Six samples
+gained Anta-use credit and four lost it. The gains occurred outside the
+focused sample set, so the package-level comparison leaves the cause
+uncertain. Inspect task `hmbV9i5MD5Zx` finished all 107 samples without an
+execution error. The audit matched the prompts, developer cue, low-effort
+Luna settings, and runtime against the previous best run.
+
+Benchmark commit `fe1db6d` pins the tested package. A rebuild matched the
+tarball and package tree hashes. The 80% target requires six more
+Anta-use passes.
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
