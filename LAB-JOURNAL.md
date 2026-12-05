@@ -452,6 +452,21 @@ A follow-up regenerated the offline Tabs guide. The packed files differ
 from the focused candidate only in `docs/components/tabs.md`.
 [2c24e605](https://github.com/golergka/anta/commit/2c24e605)
 
+
+The exact full-run tarball passed 129 Astro production checks in Chromium,
+Firefox, and WebKit. React and Preact retained their server-rendered nodes
+and responded to the first pointer and keyboard actions. Registration
+respected an app-owned element, and a Worker projected the authored tags.
+A shared Anta module across mixed React and Preact islands failed
+prerendering on both the candidate and the pinned package. Each renderer
+passed in a separate build.
+
+Two unchanged saved submissions kept 1/3 behavior with either package in
+Chromium. Moving the controlled report to `onActivate` restored selection
+and raised behavior to 2/3. The receipt wording missed the remaining check.
+The reselect replay returned to Summary by pointer and Enter after switching
+to `onActivate`. Heading checks still held its score at 1/3.
+
 ### Pinned package repeat
 
 Anta use fell 1.9 percentage points with the package held fixed, from
