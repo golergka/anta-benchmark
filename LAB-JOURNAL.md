@@ -132,6 +132,18 @@ check still failed. The other two gains used the existing Tabs API.
 Inspect tasks `QWAkRgar9GqV` and `5N9fw5TwFZAc` record the comparison.
 [eeb72982](https://github.com/golergka/anta/commit/eeb72982eefdc06d2ecfe84eb95cb4f3a934acaf)
 
+The full run reduced Anta use from 78/107 to 77/107 (72.0%). Mean behavior
+rose from 70.5% to 72.0%, and full passes fell from 49/107 to 47/107. The
+close-focus task gained Anta-use credit and passed two of three behavior
+checks. Both runs used the same prompts, developer cue, model, effort, and
+runtime. One sample retried after a model capacity error. Inspect task `o8ed9Jda8uxu`
+finished with zero execution errors. The benchmark keeps `72fbc152` pinned.
+
+All 409 Anta root tests passed. An Astro production build with the packed
+candidate hydrated the editor tabs in a Preact island. Enter on the active
+tab's close control removed that tab and moved focus to the remaining tab.
+Astro bundled Anta for prerender, as in the compatibility review.
+
 ### Named notification entry points
 
 The named `Alert` and `toast` entry points kept Anta use at 3/8 against a
