@@ -10,8 +10,8 @@ submissions measure changes in agent performance.
 
 Automatic registration produced the largest observed gain in Anta use.
 Documentation changes helped agents find examples, with mixed score changes.
-Several Tabs and Toast submissions used the new component APIs. Tabs
-activation raised the best full-suite use score to 81/107.
+Several Tabs and Toast submissions used the new component APIs. The
+Tabs activation package reached 84/107 in its exact-package repeat.
 
 ### December 5 full-suite comparison
 
@@ -486,8 +486,22 @@ errors. The audit matched all prompts, contexts, original developer
 instructions, model, effort, shuffle seed, and runtime.
 
 Benchmark commit `8cb5831` pins the tested package. The rebuilt tarball
-and package tree matched the measured hashes. The 80% target requires five
-more use passes.
+and package tree matched the measured hashes.
+
+### Exact repeat of the Tabs activation package
+
+Anta use rose from 81/107 (75.7%) to 84/107 (78.5%) with the package
+held fixed. Mean behavior rose from 70.6% to 74.2%. Full passes rose from
+45/107 to 52/107. Eleven samples gained use credit and eight lost it.
+The two runs agreed on 88 samples. Both onboarding misses from the first
+run passed in the repeat.
+
+Inspect tasks `mNKKNSnR6uhx` and `FXSbb2MpzS8F` used the same `2c24e605`
+tarball and package tree. The audit matched all prompts, contexts, original
+session instructions, runtime, model, effort, and shuffle seed. The repeat
+used eight workers from the start and finished in 15 minutes 3 seconds
+with zero execution errors. The benchmark remains pinned to the same
+package. The 80% target requires two more use passes.
 
 ### Native links, menu actions, and onboarding setup
 
@@ -527,7 +541,7 @@ Inspect tasks `TSMjVtZxFLRw` and `UGJRpfPToGG8` matched the prompts,
 contexts, developer instructions, runtime, model, effort, and four-worker
 limits. Inspect retried two candidate browser navigation errors. Both
 tasks finished with zero execution errors. The focused results give no
-basis to replace the 81/107 pin.
+basis to replace the `2c24e605` pin.
 
 ### Pinned package repeat
 
