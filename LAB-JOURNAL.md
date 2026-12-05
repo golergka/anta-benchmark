@@ -359,6 +359,28 @@ errors. The audit matched prompts, contexts, the shared instruction in
 all original sessions, runtime, model, and effort. The run took 12 minutes
 38 seconds. The live worker limit rose from eight to ten during the run.
 
+### Combined Card and Toast package
+
+Anta use fell from 80/107 (74.8%) to 78/107 (72.9%). Mean behavior rose
+from 70.8% to 70.9%, and full passes fell from 49/107 to 45/107. Eight
+samples gained use credit and ten lost it. The timed Undo and record
+notice submissions used the new JSX Toast and earned use credit. The queued
+notice and Card targets earned no additional use credit.
+
+Inspect task `CY4he52kF3yJ` finished all 107 samples without execution
+errors. The audit matched prompts, contexts, the shared instruction in
+original sessions, runtime, model, and effort. The benchmark keeps its
+existing pin.
+
+The exact packed candidate passed stock Astro and Preact production checks
+with Card and Toast in the same island. Manual registration and module
+Worker projection also passed. All 411 root tests passed. The source browser
+matrix passed 216 checks after switching the focus fixture to text fields.
+The installed matrix passed 180 checks after rendering the browser entry's
+JSX wrapper in the projection fixture. The two fixture changes leave the
+distributed JavaScript and styles identical.
+[554a6baf](https://github.com/golergka/anta/commit/554a6baf3b6cad831b3c34c065ccd6026d143fef)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
