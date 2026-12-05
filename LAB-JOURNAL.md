@@ -451,6 +451,18 @@ copy. Plain text still joins adjacent block contents when the DOM has no
 space between them.
 [e3d708cb](https://github.com/golergka/anta/commit/e3d708cbf274ccc33e876d9a9f151d7e71f75d25)
 
+In the full run, Anta use fell 10.3 percentage points, from 80/107 (74.8%)
+to 69/107 (64.5%). Mean behavior rose from 70.8% to 74.8%. Full passes fell
+from 49/107 to 46/107. Four samples gained Anta-use credit and 15 lost it.
+Six losses came from submissions that built their own tabs. The summary
+task switched to native clipboard code and passed behavior. The formatted
+release task used `copyFrom` and retained its full pass.
+
+Inspect task `Rx5M4328NjLH` matched the prompts, contexts, developer
+instructions, runtime, model, and effort. It finished all 107 samples
+with zero execution errors in 14 minutes 50 seconds at eight parallel
+slots. The benchmark retains the `6d94b637` pin.
+
 ### CSS import compatibility
 
 The two pinned runs recorded 11 first-build errors across nine samples
