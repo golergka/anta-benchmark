@@ -516,6 +516,19 @@ Firefox, and WebKit. Separate React and Preact builds preserved native
 navigation, click containment, registration, and Worker projection.
 [da64b62c](https://github.com/golergka/anta/commit/da64b62c)
 
+In the fresh comparison, Anta use stayed at 6/8. Mean behavior fell
+from 89.6% to 67.1%, and full passes fell from 4/8 to 2/8. The Tabs control
+gained use credit and the FAQ migration lost it. The Menu outside-dismiss
+submission used the new callback and kept the same score. The recovery
+submissions used plain anchors and did not earn Anta use. Both packages
+passed toolbar use and behavior.
+
+Inspect tasks `TSMjVtZxFLRw` and `UGJRpfPToGG8` matched the prompts,
+contexts, developer instructions, runtime, model, effort, and four-worker
+limits. Inspect retried two candidate browser navigation errors. Both
+tasks finished with zero execution errors. The focused results give no
+basis to replace the 81/107 pin.
+
 ### Pinned package repeat
 
 Anta use fell 1.9 percentage points with the package held fixed, from
