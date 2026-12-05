@@ -13,8 +13,8 @@ From the repository root, run:
 
 ```sh
 git submodule update --init anta
-pnpm --config.use-node-version="release/$(cat anta/.node-version)" install --frozen-lockfile
-pnpm --dir anta --config.use-node-version="release/$(cat anta/.node-version)" \
+pnpm --config.use-node-version="$(cat anta/.node-version)" install --frozen-lockfile
+pnpm --dir anta --config.use-node-version="$(cat anta/.node-version)" \
   --filter @antadesign/anta install --frozen-lockfile --ignore-scripts
 cd runner
 uv sync --locked
