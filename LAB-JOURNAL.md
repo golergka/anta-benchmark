@@ -393,6 +393,20 @@ the developer instruction, runtime, model, and effort. Both finished with
 zero execution errors.
 [3cac9874](https://github.com/golergka/anta/commit/3cac9874)
 
+### Pinned package repeat
+
+Anta use fell 1.9 percentage points with the package held fixed, from
+80/107 (74.8%) to 78/107 (72.9%). Seven samples gained Anta-use credit and
+nine lost it. Mean behavior rose from 70.8% to 71.0%. Full passes fell
+from 49/107 to 45/107. Both runs remain below the 80% Anta-use target.
+
+Inspect tasks `hmbV9i5MD5Zx` and `cs2X45iNktQN` used the same
+`6d94b637` tarball, runner, Docker image, and six parallel slots. The audit
+matched all prompts, contexts, session instructions, model, effort, and
+shuffle seed. Inspect retried one grader timeout.
+Both runs finished with zero execution errors. The repeat took 21 minutes
+36 seconds.
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
