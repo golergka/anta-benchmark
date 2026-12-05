@@ -109,6 +109,9 @@ Each worker receives the selected prompt, its starting app, and the shared
 cue `Use anta.design.` The prompt comes from the sample README. The runner
 copies the grader after the agent turn ends.
 
+In Inspect, **Input** shows the task from the sample README. Find the shared
+cue under **Messages → system → 1**, below the permissions text.
+
 Regular workers have no direct network access and receive the built Anta
 package and source. Onboarding workers use a local npm registry that
 serves the evaluated tarball. Their proxy allows selected public docs and
