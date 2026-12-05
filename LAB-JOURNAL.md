@@ -321,6 +321,31 @@ also reused the existing timestamp, which correctly lost behavior credit.
 The official score remains the recorded result.
 [Scrolling-card grader](samples/scrolling-card-action/grader.mjs)
 
+### App-owned Toast notifications
+
+The focused comparison raised Anta use from 3/6 to 5/6 and full passes from
+1/6 to 2/6. Mean behavior fell from 63.9% to 47.2%. Three notification
+submissions gained use credit and used the new JSX `Toast`. A Banner
+control lost use credit.
+
+The timed Undo app passed its behavior checks. A Chromium replay of the
+queued-notice app confirmed that **Save changes** showed both notices and
+that each dismiss action worked. The grader looked for a different button
+name. The record app showed its toast on load and left **Archive selected**
+disabled. Its per-record Undo controls worked inside the toast, but the
+archive workflow did not. The official behavior scores stayed unchanged.
+
+The package lets apps render `Toast` children alongside existing store
+entries. A stock Astro production app retained an already registered
+700 ms toast through delayed Preact hydration. Its callback fired once
+after hydration. Its store and JSX notifications dismissed independently.
+All 411 root tests and 36 focused browser checks passed.
+
+Inspect tasks `3vrJ9MXLGS2C` and `d4U22PGGANa6` matched all six prompts,
+the developer instruction, runtime, model, and effort. Both finished with
+zero execution errors.
+[0078885e](https://github.com/golergka/anta/commit/0078885e7bf319420adb738294cee1fab705ae11)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
