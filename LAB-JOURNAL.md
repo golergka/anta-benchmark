@@ -193,6 +193,28 @@ audit matched all eight prompts, the developer cue, model, effort, and
 runtime. Inspect tasks `HuJSEFpXWzgZ` and `4DfQc8WpbMqj` finished with
 zero execution errors. [ac788666](https://github.com/golergka/anta/commit/ac7886661fef668207272a46da63bfdce5de3c8d)
 
+### Component affordances
+
+The combined package added initials avatars and removable Tags. It also
+included native ESM, closable Tabs, and the Card and Panel declaration
+guidance. In the eight-sample screen, Anta use fell from 2/8 to 1/8. Mean
+behavior rose from 65.0% to 79.2%, and full passes rose from 0/8 to 1/8.
+Inspect tasks `BB75G6sH42Cq` and `efWfeFHDYkFX` used the same prompts,
+developer cue, model, effort, and runtime. Both finished with zero
+execution errors. [912d7425](https://github.com/golergka/anta/commit/912d742560c905007b22ec633d35c6d07e9aa0e3)
+
+The packed Astro and Preact fixture showed Avatar initials, removed a Tag
+with Enter, and moved focus to the remaining tab after the active tab
+closed. It reported no browser errors. All 411 root tests and all 18 Tag
+checks passed.
+
+The saved filter app used Anta Tag and the new `onRemove` in both chips.
+The grader gave full behavior credit and zero Anta-use credit. In a
+Chromium replay, the two label and value pairs worked from the keyboard
+but matched neither literal text selector. The follow-up example shows
+how to pass a complete visible phrase in `label`.
+[Filter chip grader](samples/removable-filter-chips/grader.mjs) · [6d94b637](https://github.com/golergka/anta/commit/6d94b6377ab53be8c238b693396121d1f6ad82e3)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
