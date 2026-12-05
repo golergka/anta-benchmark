@@ -305,6 +305,22 @@ the developer instruction, runtime, model, and effort. Both finished with
 zero execution errors.
 [9dc36a92](https://github.com/golergka/anta/commit/9dc36a92fecbe6009ea05244b86b859d16641cec)
 
+In the full run, Anta use fell from 80/107 (74.8%) to 75/107 (70.1%).
+Mean behavior fell from 70.8% to 69.7%, and full passes fell from 49/107
+to 47/107. Five samples gained use credit and ten lost it. Inspect task
+`PcJR5tzHJWim` finished all 107 samples without execution errors. The audit
+matched prompts, the shared developer instruction in all original sessions,
+runtime, model, and effort. The benchmark keeps its existing pin.
+
+The full-run scrolling submission used the new regions. A Chromium replay
+showed a styled Anta Card with a scrollable body and a separate Refresh button.
+The use check found zero cards because it looked for “Service health” inside
+the card. The app used that text as its page heading and “System status” as
+its card title. The prompt does not prescribe literal title text. Refresh
+also reused the existing timestamp, which correctly lost behavior credit.
+The official score remains the recorded result.
+[Scrolling-card grader](samples/scrolling-card-action/grader.mjs)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
