@@ -464,6 +464,22 @@ bytes as the canonical imports. The two packages differ only in their
 manifest and changelog. All 20 package CSS tests passed.
 [25b3c41a](https://github.com/golergka/anta/commit/25b3c41acc3f17127a6b5c855d7658c94a5845f8)
 
+### Button DOM access
+
+The transcript review found Button ref or event-handler type errors in
+13 of 14 Dialog Tooltip attempts and 10 of 14 Dialog registration attempts.
+The errors also appeared in the Undo toast and focus restoration cases.
+The new `elementRef` prop passes the underlying element to the app without
+changing the configured JSX renderer. Button also types the DOM handlers
+that it already forwards.
+
+The exact tarball passed a production Astro and Preact test in Chromium,
+Firefox, and WebKit. Hydration kept the original button and anchor nodes.
+Focus and key handlers reached each host. Both refs cleared on unmount,
+and the disabled button blocked activation. All 32 focused source tests
+passed. These checks measure compatibility.
+[aea5ef35](https://github.com/golergka/anta/commit/aea5ef35c0672e392a7bde442ce2b3fd948e38b2)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
