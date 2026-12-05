@@ -153,6 +153,17 @@ unit and browser checks passed. The full-run candidate keeps the closable
 Tabs change. Inspect tasks `kyGLajaviMLv` and `awbiEibNWXr7` record the
 notification comparison. [35731a54](https://github.com/golergka/anta/commit/35731a542cb7d89ab37834552852768de1b994f4)
 
+### Component composition in declarations
+
+Guidance at the start of the Button, Card, and Panel declarations raised
+Anta use from 2/8 to 4/8 against a fresh `72fbc152` control. Mean behavior
+rose from 64.6% to 80.9%. Full passes rose from 2/8 to 3/8. The Card action
+and Panel submissions saw the new guidance and used those components. The
+other gains leave the cause uncertain. One Card task and one Tooltip task
+lost Anta-use credit. The packed files differed only in the three
+declarations. Inspect tasks `PQSLWB7JvMbc` and `bA3asmntgVft` record the
+comparison. [511a9628](https://github.com/golergka/anta/commit/511a962850a5ee6a7332e771ed58bdc0f1df8cef)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
