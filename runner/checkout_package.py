@@ -1,4 +1,4 @@
-"""Copy the active checkout’s Anta package and source for offline workers."""
+"""Copy the Anta submodule package and source for offline workers."""
 
 import hashlib
 import json
@@ -9,7 +9,7 @@ import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from host_node import ROOT, bundled_npm, pinned_pnpm
+from host_node import ANTA_ROOT, bundled_npm, pinned_pnpm
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".build"
@@ -46,7 +46,7 @@ print(digest.hexdigest())
 
 
 def copy_checkout_package():
-    source_root = ROOT
+    source_root = ANTA_ROOT
     npm = bundled_npm()
     pnpm = pinned_pnpm()
     commit = subprocess.check_output(

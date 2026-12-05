@@ -1,7 +1,8 @@
 # Write benchmark samples
 
-From the repository root, run `pnpm format:benchmark` after editing benchmark
-JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
+From the repository root, run `pnpm install --frozen-lockfile` to install the benchmark tools.
+Run `pnpm format` after editing JavaScript, TypeScript, or CSS.
+Run `pnpm lint` to check formatting.
 
 ## Find the production failure
 
@@ -106,7 +107,7 @@ prompt, grader, and fixtures before describing their behavior. Record uncertaint
 when the evidence does not establish a claim. Keep calibration records outside
 sample descriptions, as described in **Run and refine the sample**.
 Keep existing calibration notes when they are the only record of a trial.
-Run `python3 -m unittest discover -s benchmarks/agent-usage/runner/tests -p test_sample_descriptions.py`
+Run `python3 -m unittest discover -s runner/tests -p test_sample_descriptions.py`
 to check the headings and local links.
 
 ## Write and test the grader
@@ -190,7 +191,7 @@ reference to check that the grader can find and exercise the control.
 
 ## Run and refine the sample
 
-Run evaluations from `benchmarks/agent-usage/runner`.
+Run evaluations from `runner/`.
 Use `uv run --locked python run.py eval` and supply a human-readable `--name`.
 Use the log directory that the runner creates by default.
 Pass `--log-dir` when the task needs a specific output location.

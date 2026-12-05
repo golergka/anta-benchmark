@@ -78,7 +78,7 @@ const installedCss = {
   'a-text': ['elements/a-text.css', 'bundle.css'],
 }
 
-// Shared checks apply to every sample. Update benchmarks/agent-usage/AGENTS.md
+// Shared checks apply to every sample. Update AGENTS.md
 // when their behavior changes: the sample authoring guide describes this contract.
 async function packageRules() {
   const dist = '/workspace/node_modules/@antadesign/anta/dist'

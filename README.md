@@ -1,6 +1,6 @@
 # Anta agent usage benchmark
 
-The standalone samples cover Anta component choice, component APIs, and interface behavior. The benchmark also includes contextual tasks. They grew out of Anta Design Exploration, which used Anta 0.3.38. The benchmark tests the local Anta package from the revision under test. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
+The standalone samples cover Anta component choice, component APIs, and interface behavior. The benchmark also includes contextual tasks. They grew out of Anta Design Exploration, which used Anta 0.3.38. The benchmark builds Anta from the Git commit pinned in the `anta/` submodule. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
 
 ## Sample layout
 
@@ -9,6 +9,15 @@ reference fixtures. The agent-facing prompt is in `prompt.md` or
 `contexts/<level>/prompt.md`. The [two-view sample](samples/01-two-views/) shows the layout.
 
 The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference.
+
+## Repository history
+
+This repository preserves the benchmark's Git history from `benchmarks/agent-usage`
+in the Anta repository. [Last integrated benchmark revision](https://github.com/golergka/anta/tree/ee97cb56/benchmarks/agent-usage)
+
+Earlier Inspect runs keep their original links and revision IDs. To retry an
+incomplete run from before the move, use its original runner revision and local
+run data.
 
 ## Run the benchmark
 

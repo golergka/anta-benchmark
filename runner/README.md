@@ -1,6 +1,6 @@
 # Anta agent benchmark runner
 
-This benchmark measures how coding agents use Anta from the current checkout.
+This benchmark measures how coding agents use Anta from the pinned `anta/` submodule.
 Coloph Agent Inspect records Codex runs in Inspect AI.
 The smoke sample renders one Anta Button with React.
 
@@ -12,8 +12,11 @@ Set up [Hugging Face publishing](#publish-a-run) before launching the smoke samp
 From the repository root, run:
 
 ```sh
-pnpm --config.use-node-version="release/$(cat .node-version)" install --frozen-lockfile
-cd benchmarks/agent-usage/runner
+git submodule update --init anta
+pnpm --config.use-node-version="release/$(cat anta/.node-version)" install --frozen-lockfile
+pnpm --dir anta --config.use-node-version="release/$(cat anta/.node-version)" \
+  --filter @antadesign/anta install --frozen-lockfile --ignore-scripts
+cd runner
 uv sync --locked
 uv run python build_runtime.py
 uv run python run.py eval --name "Smoke sample" smoke.py
@@ -21,9 +24,9 @@ uv run inspect view
 ```
 
 Run `build_runtime.py` after changes to the container setup, starter, or dependency pins.
-Reuse the runtime for prompt and grader edits. The runner builds Anta on the host and copies the package and source from the active checkout.
-For host builds and checks, pnpm selects the Node release in [`.node-version`](../../../.node-version).
-Packaging uses npm from that release.
+Reuse the runtime for prompt and grader edits. The runner builds Anta from the submodule on the host. It copies the package and source for each run.
+For host builds and checks, pnpm selects the Node release in [`anta/.node-version`](../anta/.node-version).
+Packaging uses npm from that release. The runner records the Anta commit and benchmark commit separately.
 On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT session from `auth.json`.
 It passes the session to the temporary controller and keeps the refresh token on the host.
 The runner checks the session expiry before launch. Renew an expiring session in the host CLI.

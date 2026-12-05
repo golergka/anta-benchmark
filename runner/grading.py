@@ -78,7 +78,7 @@ def capture_source(worker, *, include_lockfile=False):
 
 def sample_document_base(sample_id):
     """Link sample notes only when this commit is available from the configured remote."""
-    root = HERE.parents[2]
+    root = HERE.parent
     revision = os.environ.get("ANTA_BENCHMARK_REVISION")
     if not revision:
         revision = json.loads(os.environ.get("ANTA_BENCHMARK_RUNNER", "{}")).get("runner_commit")
@@ -103,7 +103,7 @@ def sample_document_base(sample_id):
                                capture_output=True, text=True, check=False)
     if published.returncode or not any(line.strip().startswith("origin/") for line in published.stdout.splitlines()):
         return ""
-    return f"https://github.com/{path}/tree/{revision}/benchmarks/agent-usage/samples/{sample_id}/"
+    return f"https://github.com/{path}/tree/{revision}/samples/{sample_id}/"
 
 
 def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level=0, build_preview=True):

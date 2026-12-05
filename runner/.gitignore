@@ -5,3 +5,4 @@
 /agent-runs/
 /.venv/
 __pycache__/
+/archive/

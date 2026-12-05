@@ -4,11 +4,14 @@ import subprocess
 from functools import cache
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ANTA_ROOT = Path(__file__).resolve().parents[1] / "anta"
 
 
 def pinned_pnpm():
-    version = (ROOT / ".node-version").read_text().strip()
+    pin = ANTA_ROOT / ".node-version"
+    if not pin.is_file():
+        raise RuntimeError("Initialize the Anta submodule with git submodule update --init anta.")
+    version = pin.read_text().strip()
     # pnpm accepts release/X.Y.Z and fetches that distribution even when
     # its own Node process already has the same version.
     return ["pnpm", f"--config.use-node-version=release/{version}"]
@@ -18,7 +21,7 @@ def pinned_pnpm():
 def pinned_node():
     return Path(subprocess.check_output(
         [*pinned_pnpm(), "--silent", "node", "-p", "process.execPath"],
-        cwd=ROOT,
+        cwd=ANTA_ROOT,
         text=True,
     ).strip())
 

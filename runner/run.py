@@ -20,6 +20,7 @@ from huggingface_hub import HfApi, HfFileSystem, get_token
 from inspect_ai.log import read_eval_log
 
 from checkout_package import copy_checkout_package
+from host_node import ANTA_ROOT
 from publish import publish
 from workspace import BUILD, HERE, docker, load_manifest, load_runtime
 
@@ -58,7 +59,7 @@ def install_host_auth(controller, auth):
 
 
 def runner_revision():
-    root = HERE.parents[2]
+    root = HERE.parent
     return {
         "runner_commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=root, text=True,
@@ -70,16 +71,12 @@ def runner_revision():
 
 
 def require_checkout_package(manifest):
-    changed = subprocess.run(
-        [
-            "git", "diff", "--quiet", manifest["anta_commit"], "--", ".",
-            ":(exclude)benchmarks", ":(exclude).worktreeinclude",
-        ],
-        cwd=HERE.parents[2],
-        check=False,
-    )
-    if manifest.get("dirty_checkout") or changed.returncode:
-        raise SystemExit("The benchmark package differs from the active checkout. Start a new evaluation from a clean checkout.")
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ANTA_ROOT, text=True,
+    ).strip()
+    dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ANTA_ROOT)
+    if manifest.get("dirty_checkout") or commit != manifest["anta_commit"] or dirty:
+        raise SystemExit("The benchmark package differs from the clean Anta submodule. Start a new evaluation.")
 
 
 @contextmanager
