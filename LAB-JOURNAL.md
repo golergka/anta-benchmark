@@ -564,6 +564,25 @@ Toaster manager guidance before editing. All six omitted Toaster. The
 clipboard candidate's Card action submission opened Card props and
 built a custom card.
 
+### Package discovery in the 81-pass run
+
+Twenty-two of the 26 Anta-use misses inspected the installed package or
+listed its tarball before editing. Eighteen listed installed files, seven
+requested a component declaration, and two read the package README.
+Three listed the tarball. Their output stopped before the README and
+root declaration, and none extracted a file.
+
+The focused Link submission received the new export and usage note before
+choosing a plain anchor. The folder and time submissions in the full
+run received the Expander and InputTime guidance before choosing native
+controls. The responsive Card submission read its subtitle example and
+placed the subtitle in the body.
+
+The audit covered 444 saved sessions from four full runs and both focused
+native-control runs. No recorded command or result mentioned the mounted
+Anta source path. The installed declarations reached more submissions
+than the README. The observed reads alone did not establish a use gain.
+
 ### Panel surfaces, initials colors, and timestamps
 
 Anta use fell from 4/8 to 3/8 and full passes fell from 3/8 to 2/8.
