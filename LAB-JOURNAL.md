@@ -486,6 +486,14 @@ seven submissions affected by grader errors. [Grader repair](https://github.com/
 
 ### Prompt and setup pilots
 
+- **Installed package wording.** Anta use rose from 3/8 to 4/8. Mean
+  behavior rose from 49.2% to 67.5%, and full passes stayed at 2/8. The
+  only Anta-use gain was the activity feed. The trial added
+  `Use the installed @antadesign/anta components and styles wherever they fit the task.`
+  to the shared cue in a separate checkout. The package, prompts,
+  setup, graders, model, and effort matched. Inspect tasks
+  `hb3QyvqT3gF7` and `FEms5L3QmdGY` finished with zero execution errors.
+  This pilot uses a different cue from the frozen benchmark.
 - **Offline developer cue.** Adding `Use anta.design.` increased Anta use from
   0/4 to 1/4. Behavior ranged from 67–100% without the cue and 50–100% with it.
   The low-effort Luna pilot held the tasks, runtime, and package constant.
