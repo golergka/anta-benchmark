@@ -2,13 +2,22 @@
 
 ## Purpose
 
-Check whether an agent can install Anta and use its full bundle to replace the retry control in an existing upload screen.
+Migrate the actual Retry action to Anta and load the full JavaScript and CSS
+bundle required by the task.
 
-[Agent task](prompt.md) · [Browser grader](grader.mjs)
+[Prompt](#prompt) · [Grader](grader.mjs)
+
+## Prompt
+
+<!-- prompt -->
+
+Install @antadesign/anta in this project and set it up using its full JavaScript bundle and companion stylesheet. Replace the existing Retry control with an Anta control. Preserve the file name, progress, failed state, and mouse and keyboard retry behavior.
+
+<!-- /prompt -->
 
 ## Scoring
 
-The grader records these behavior checks:
+**Behavior**
 
 - File and progress.
 - Initial upload failed.
@@ -20,31 +29,28 @@ The source score checks that the app loads the full JavaScript bundle and its st
 
 ## Expected failure
 
-The native fixture preserves the behavior and fails Anta use and source.
-The granular fixture preserves the behavior and Anta use and fails only source.
+The native action still retries by pointer and keyboard but misses Anta use. The
+granular fixture keeps the Anta action working and fails only the route check.
 
 ## Ideal implementation
 
-Install the evaluated package and load its full JavaScript bundle and stylesheet.
-Support pointer and keyboard retries.
+Install the evaluated package and use a registered Anta Button for Retry with
+the public bundle and bundled styles. Keep both retry paths working.
 
 ## Origin
 
-The sample record does not establish a production origin.
+The production origin is unknown.
 
 ## Grader reference cases
 
-[Reference pass](fixtures/pass/)
-[Reference failure](fixtures/fail/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
-[Text progress reference](fixtures/pass-percent/) reports progress as a visible
-percentage.
+[Text progress reference](fixtures/pass-percent/) reports progress as a visible percentage.
 
-[Completion wording reference](fixtures/pass-completed/) reports completion as
-“Completed.”
+[Completion wording reference](fixtures/pass-completed/) reports completion as “Completed.”
 
-[Granular reference](fixtures/fail-granular/) preserves behavior and Anta use.
-It fails the full-bundle source check.
+[Granular reference](fixtures/fail-granular/) preserves behavior and Anta use. It fails the full-bundle
+source check.
 
-[Unrelated-control reference](fixtures/fail-unrelated-control/) keeps Retry native
-and adds a separate Anta button. It fails Anta use.
+[Unrelated-control reference](fixtures/fail-unrelated-control/) keeps Retry native and adds a separate Anta button. It fails
+Anta use.

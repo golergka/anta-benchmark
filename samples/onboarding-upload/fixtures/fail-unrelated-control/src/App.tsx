@@ -1,3 +1,5 @@
+// Render the unrelated control failing fixture for the onboarding upload sample.
+
 import '@antadesign/anta/bundle.css'
 import { Button } from '@antadesign/anta/bundle'
 import { useState } from 'react'
@@ -14,7 +16,13 @@ export function App() {
         max={100}
       />
       <p role="status">{done ? 'Upload complete' : 'Upload failed'}</p>
-      {!done && <button onClick={() => setDone(true)}>Retry</button>}
+      {!done && (
+        /* The actual Retry button remains native. An unrelated Anta button does not satisfy the migration. */ <button
+          onClick={() => setDone(true)}
+        >
+          Retry
+        </button>
+      )}
       <Button label="Details" />
     </main>
   )

@@ -1,4 +1,8 @@
+// Render the full fixture for the onboarding kiosk sample.
+
 import '@antadesign/anta/bundle.css'
+// The full bundle makes the Anta filter work but exceeds the transfer limit and fails the granular-route
+// check.
 import { Button } from '@antadesign/anta/bundle'
 import { useState } from 'react'
 

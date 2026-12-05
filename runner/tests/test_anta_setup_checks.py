@@ -1,3 +1,5 @@
+"""Check classification of bundled and granular Anta imports."""
+
 import unittest
 
 from anta_setup_checks import add_setup_route_check
@@ -40,22 +42,45 @@ class AntaSetupCheck(unittest.TestCase):
                         self.assertTrue(outcome["sourceFailures"])
 
     def test_ignores_unreachable_files_comments_and_type_only_imports(self):
-        outcome = self.grade(vite_app("""
+        outcome = self.grade(
+            vite_app(
+                """
             // import '@antadesign/anta/bundle'
             import { type ButtonProps } from '@antadesign/anta/bundle'
             import { Button } from '@antadesign/anta/bundle'
             export const text = "import '@antadesign/anta/bundle'"
             import './site.css'
-        """, {
-            "src/unused.ts": "import '@antadesign/anta/bundle'",
-            "src/site.css": """
+        """,
+                {
+                    "src/unused.ts": "import '@antadesign/anta/bundle'",
+                    "src/site.css": """
                 /* @import '@antadesign/anta/bundle.css'; */
                 p::before { content: " text; @import 'fake.css' "; }
                 @import url('@antadesign/anta/bundle.css');
             """,
-        }), "bundle")
+                },
+            ),
+            "bundle",
+        )
         self.assertEqual(outcome["sourceScore"], 0)
         self.assertEqual(outcome["diagnostics"]["appAntaImports"], ["bundle.css"])
+
+    def test_template_markup_does_not_establish_an_import_route(self):
+        template = """
+            <template>
+                <template><link rel="stylesheet" href="@antadesign/anta/bundle.css"></template>
+                <script type="module">import '@antadesign/anta/bundle'</script>
+                <style>@import '@antadesign/anta/bundle.css';</style>
+            </template>
+        """
+        grade = self.grade({"index.html": template}, "bundle")
+        self.assertEqual(grade["sourceScore"], 0)
+        self.assertEqual(grade["diagnostics"]["appAntaImports"], [])
+        html = (
+            template
+            + '<link rel="stylesheet" href="@antadesign/anta/elements/a-tag.css">'
+        )
+        self.assertEqual(self.grade({"index.html": html}, "granular")["sourceScore"], 1)
 
     def test_mixed_and_aggregate_routes_cannot_pass_as_granular(self):
         for extra in ("elements", "elements/index", "bundle", "bundle.css"):
@@ -75,37 +100,57 @@ class AntaSetupCheck(unittest.TestCase):
         self.assertIn("omit individual element imports", grade["sourceFailures"][0])
 
     def test_reports_every_independent_import_route_failure(self):
-        bundle = self.grade(vite_app("import '@antadesign/anta/elements/a-button'"), "bundle")
+        bundle = self.grade(
+            vite_app("import '@antadesign/anta/elements/a-button'"), "bundle"
+        )
         self.assertEqual(bundle["sourceScore"], 0)
-        self.assertEqual(bundle["sourceFailures"], [
-            "The app does not load Anta's JavaScript bundle.",
-            "The app does not load Anta's bundle.css stylesheet.",
-            "The full-bundle setup must omit individual element imports.",
-        ])
-        mixed = self.grade(vite_app("""
+        self.assertEqual(
+            bundle["sourceFailures"],
+            [
+                "The app does not load Anta's JavaScript bundle.",
+                "The app does not load Anta's bundle.css stylesheet.",
+                "The full-bundle setup must omit individual element imports.",
+            ],
+        )
+        mixed = self.grade(
+            vite_app("""
             import '@antadesign/anta/elements/a-button'
             import '@antadesign/anta/elements'
-        """), "bundle")
+        """),
+            "bundle",
+        )
         self.assertEqual(len(mixed["sourceFailures"]), 4)
-        self.assertIn("The full-bundle setup must omit the all-elements entry.", mixed["sourceFailures"])
-        granular = self.grade(vite_app("""
+        self.assertIn(
+            "The full-bundle setup must omit the all-elements entry.",
+            mixed["sourceFailures"],
+        )
+        granular = self.grade(
+            vite_app("""
             import '@antadesign/anta/bundle'
             import '@antadesign/anta/bundle.css'
             import '@antadesign/anta/elements'
-        """), "granular")
+        """),
+            "granular",
+        )
         self.assertEqual(granular["sourceScore"], 0)
-        self.assertEqual(granular["sourceFailures"], [
-            "The app does not load an Anta per-component entry.",
-            "The granular setup must not load Anta's JavaScript bundle.",
-            "The granular setup must not load Anta's bundle.css stylesheet.",
-            "The granular setup must not load Anta's all-elements entry.",
-        ])
+        self.assertEqual(
+            granular["sourceFailures"],
+            [
+                "The app does not load an Anta per-component entry.",
+                "The granular setup must not load Anta's JavaScript bundle.",
+                "The granular setup must not load Anta's bundle.css stylesheet.",
+                "The granular setup must not load Anta's all-elements entry.",
+            ],
+        )
 
     def test_css_only_and_raw_element_setup(self):
-        css_only = {
-            "index.html": '<link rel="stylesheet" href="./style.css"><a-tag>Status</a-tag>',
-            "style.css": "@import url(@antadesign/anta/elements/a-tag.css);",
-        }
+        for rel in ("stylesheet", "StyleSheet"):
+            with self.subTest(rel=rel):
+                css_only = {
+                    "index.html": f'<link rel="{rel}" href="./style.css"><a-tag>Status</a-tag>',
+                    "style.css": "@import url(@antadesign/anta/elements/a-tag.css);",
+                }
+                self.assertEqual(self.grade(css_only, "granular")["sourceScore"], 1)
         raw_element = {
             "index.html": """
                 <script type="module">
@@ -115,7 +160,6 @@ class AntaSetupCheck(unittest.TestCase):
                 <a-button>Try</a-button>
             """,
         }
-        self.assertEqual(self.grade(css_only, "granular")["sourceScore"], 1)
         self.assertEqual(self.grade(raw_element, "bundle")["sourceScore"], 1)
 
     def test_css_asset_imports_need_a_matching_stylesheet_sink(self):
@@ -135,13 +179,16 @@ class AntaSetupCheck(unittest.TestCase):
                 """)
                 self.assertEqual(self.grade(app, "bundle")["sourceScore"], expected)
 
-        mixed = vite_app("""
+        mixed = vite_app(
+            """
             import '@antadesign/anta/elements/a-button'
             import css from './bundle.css?inline'
             const style = document.createElement('style')
             style.textContent = css
             document.head.appendChild(style)
-        """, {"src/bundle.css": "@import '@antadesign/anta/bundle.css';"})
+        """,
+            {"src/bundle.css": "@import '@antadesign/anta/bundle.css';"},
+        )
         grade = self.grade(mixed, "granular")
         self.assertEqual(grade["sourceScore"], 0)
         self.assertIn("bundle.css", grade["diagnostics"]["appAntaImports"])
@@ -183,14 +230,19 @@ class AntaSetupCheck(unittest.TestCase):
         self.assertEqual(grade["sourceScore"], 0)
         self.assertEqual(grade["diagnostics"]["appAntaImports"], [])
 
-        live = self.grade(vite_app(imports.replace("if (false)", "if (true)")), "bundle")
+        live = self.grade(
+            vite_app(imports.replace("if (false)", "if (true)")), "bundle"
+        )
         self.assertEqual(live["sourceScore"], 1)
 
     def test_imports_reachable_through_mts_and_cts_modules(self):
-        app = vite_app("import './setup.mts'", {
-            "src/setup.mts": "import './styles.cts'; import '@antadesign/anta/bundle'",
-            "src/styles.cts": "require('@antadesign/anta/bundle.css')",
-        })
+        app = vite_app(
+            "import './setup.mts'",
+            {
+                "src/setup.mts": "import './styles.cts'; import '@antadesign/anta/bundle'",
+                "src/styles.cts": "require('@antadesign/anta/bundle.css')",
+            },
+        )
         self.assertEqual(self.grade(app, "bundle")["sourceScore"], 1)
 
     def test_next_layout_and_client_component_can_split_setup(self):
@@ -209,7 +261,10 @@ class AntaSetupCheck(unittest.TestCase):
         self.assertEqual(self.grade(files, "bundle")["sourceScore"], 1)
 
     def test_existing_source_failure_and_unrestricted_modes_are_preserved(self):
-        grade = {"sourceScore": 0, "sourceFailures": ["App-owned source requirement failed."]}
+        grade = {
+            "sourceScore": 0,
+            "sourceFailures": ["App-owned source requirement failed."],
+        }
         app = vite_app("""
             import '@antadesign/anta/bundle'
             import '@antadesign/anta/bundle.css'
@@ -218,7 +273,9 @@ class AntaSetupCheck(unittest.TestCase):
             self.assertEqual(self.grade(app, mode), {"behaviorScore": 1, "use": True})
         self.grade(app, "bundle", outcome=grade)
         self.assertEqual(grade["sourceScore"], 0)
-        self.assertEqual(grade["sourceFailures"], ["App-owned source requirement failed."])
+        self.assertEqual(
+            grade["sourceFailures"], ["App-owned source requirement failed."]
+        )
 
 
 if __name__ == "__main__":

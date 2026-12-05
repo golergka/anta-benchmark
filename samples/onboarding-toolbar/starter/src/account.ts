@@ -1,3 +1,5 @@
+// Render the existing Account app and its controls.
+
 export function onSignOutShortcut(signOut: () => void) {
   const listener = (event: KeyboardEvent) => {
     if (event.altKey && event.key.toLowerCase() === 's') {

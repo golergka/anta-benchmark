@@ -1,12 +1,19 @@
 """Failure classes and Anta setup policy by benchmark sample."""
 
 import json
-
 from pathlib import Path
 
-
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
-SAMPLE_ATTRIBUTION = json.loads((SAMPLES / "failure-classes.json").read_text())
+SAMPLE_ATTRIBUTION = json.loads(
+    (SAMPLES / "failure-classes.json").read_text(encoding="utf-8")
+)
+
+
+INSTALL_COHORTS = frozenset({"full", "onboarding"})
+
+
+def is_onboarding_sample(sample_id: str) -> bool:
+    return sample_id.startswith("onboarding-")
 
 
 def setup_mode(sample_id: str) -> str:

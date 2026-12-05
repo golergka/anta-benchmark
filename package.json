@@ -3,8 +3,8 @@
   "private": true,
   "packageManager": "pnpm@10.11.1",
   "scripts": {
-    "lint": "prettier --check --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}'",
-    "format": "prettier --write --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}'"
+    "lint": "prettier --check --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}' && uv run --project runner --locked ruff check runner && uv run --project runner --locked ruff format --check runner",
+    "format": "prettier --write --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}' && uv run --project runner --locked ruff format runner"
   },
   "devDependencies": {
     "prettier": "3.10.1",

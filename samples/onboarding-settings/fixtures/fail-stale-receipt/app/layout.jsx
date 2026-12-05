@@ -1,3 +1,5 @@
+// Render the stale receipt failing fixture for the onboarding settings sample.
+
 import '@antadesign/anta/bundle.css'
 import './settings.css'
 

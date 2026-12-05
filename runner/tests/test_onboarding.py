@@ -6,8 +6,7 @@ import os
 import unittest
 from types import SimpleNamespace
 
-from grading import GRADER_MODULES, SAMPLES, verify
-from checkout_package import PACKAGE_FINGERPRINT
+from grading import SAMPLES, copy_browser_helpers, verify
 from run import install_network
 from suite import benchmark_result
 from workspace import HERE, docker, load_manifest, overlay_workspace, sample_workspace
@@ -18,38 +17,126 @@ class InstallNetwork(unittest.TestCase):
         manifest = load_manifest()
         with install_network(manifest) as network:
             for command in (("npm", "install"), ("pnpm", "add"), ("bun", "add")):
-                with self.subTest(manager=command[0]), sample_workspace(manifest, install_network=network) as worker:
-                    docker("exec", worker, "sh", "-ec",
-                           "test ! -e node_modules/@antadesign/anta && test ! -e /opt/anta-source && test ! -e .anta.tgz")
+                with (
+                    self.subTest(manager=command[0]),
+                    sample_workspace(manifest, install_network=network) as worker,
+                ):
+                    for path in (
+                        "node_modules/@antadesign/anta",
+                        "/opt/anta-source",
+                        ".anta.tgz",
+                    ):
+                        docker("exec", worker, "test", "!", "-e", path)
                     docker("exec", worker, *command, "@antadesign/anta", timeout=150)
                     package = "/workspace/node_modules/@antadesign/anta"
-                    digest = docker("exec", worker, "python", "-c", PACKAGE_FINGERPRINT, package)
-                    self.assertEqual(digest.stdout.strip(), manifest["anta_package_tree_sha256"])
-                    docker("exec", worker, "sh", "-ec",
-                           'test -f "$1/docs/install-config.md" && test -z "$(find -L "$1" -type d -name benchmarks)"',
-                           "verify", package)
+                    script = "/tmp/package_artifact.py"
+                    docker(
+                        "cp", str(HERE / "package_artifact.py"), f"{worker}:{script}"
+                    )
+                    digest = docker("exec", worker, "python", "-I", script, package)
+                    self.assertEqual(
+                        digest.stdout.strip(), manifest["anta_package_tree_sha256"]
+                    )
+                    docker(
+                        "exec",
+                        worker,
+                        "test",
+                        "-f",
+                        f"{package}/docs/install-config.md",
+                    )
+                    self.assertFalse(
+                        docker(
+                            "exec",
+                            worker,
+                            "find",
+                            "-L",
+                            package,
+                            "-type",
+                            "d",
+                            "-name",
+                            "benchmarks",
+                        ).stdout
+                    )
                     if command[0] == "npm":
                         docker("exec", worker, "npm", "ci", timeout=150)
-                        digest = docker("exec", worker, "python", "-c", PACKAGE_FINGERPRINT, package)
-                        self.assertEqual(digest.stdout.strip(), manifest["anta_package_tree_sha256"])
+                        digest = docker("exec", worker, "python", "-I", script, package)
+                        self.assertEqual(
+                            digest.stdout.strip(), manifest["anta_package_tree_sha256"]
+                        )
 
     def test_online_workers_cannot_fetch_the_site_or_the_public_benchmark(self):
         manifest = load_manifest()
-        with install_network(manifest) as network, sample_workspace(manifest, install_network=network) as worker:
-            for origin in ("https://anta.design", "https://github.com", "https://raw.githubusercontent.com",
-                           "https://registry.npmjs.org"):
-                result = docker("exec", worker, "curl", "-sS", "--connect-timeout", "10", origin, check=False)
+        with (
+            install_network(manifest) as network,
+            sample_workspace(manifest, install_network=network) as worker,
+        ):
+            for origin in (
+                "https://anta.design",
+                "https://github.com",
+                "https://raw.githubusercontent.com",
+                "https://registry.npmjs.org",
+            ):
+                result = docker(
+                    "exec",
+                    worker,
+                    "curl",
+                    "-sS",
+                    "--connect-timeout",
+                    "10",
+                    origin,
+                    check=False,
+                )
                 self.assertIn("CONNECT tunnel failed, response 403", result.stderr)
-            docker("exec", worker, "curl", "-fsS", "--max-time", "30", "https://docs.npmjs.com/")
-            status = docker("exec", worker, "curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}",
-                            "http://127.0.0.1:4873/@antadesign%2fanta/0.3.16").stdout
+            docker(
+                "exec",
+                worker,
+                "curl",
+                "-fsS",
+                "--max-time",
+                "30",
+                "https://docs.npmjs.com/",
+            )
+            status = docker(
+                "exec",
+                worker,
+                "curl",
+                "-sS",
+                "-o",
+                "/dev/null",
+                "-w",
+                "%{http_code}",
+                "http://127.0.0.1:4873/@antadesign%2fanta/0.3.16",
+            ).stdout
             self.assertEqual(status, "404")
-            matches = json.loads(docker("exec", worker, "npm", "search", "--json", "@antadesign/anta").stdout)
-            self.assertIn(("@antadesign/anta", manifest["anta_version"]),
-                          {(match["name"], match["version"]) for match in matches})
-            self.assertEqual(docker("exec", worker, "npm", "view", "preact@11.0.0", "version").stdout.strip(), "11.0.0")
-            self.assertNotEqual(docker("exec", worker, "curl", "--noproxy", "*", "--connect-timeout", "5",
-                                       "https://anta.design", check=False).returncode, 0)
+            matches = json.loads(
+                docker(
+                    "exec", worker, "npm", "search", "--json", "@antadesign/anta"
+                ).stdout
+            )
+            self.assertIn(
+                ("@antadesign/anta", manifest["anta_version"]),
+                {(match["name"], match["version"]) for match in matches},
+            )
+            self.assertEqual(
+                docker(
+                    "exec", worker, "npm", "view", "preact@11.0.0", "version"
+                ).stdout.strip(),
+                "11.0.0",
+            )
+            self.assertNotEqual(
+                docker(
+                    "exec",
+                    worker,
+                    "curl",
+                    "--noproxy",
+                    "*",
+                    "--connect-timeout",
+                    "5",
+                    "https://anta.design",
+                    check=False,
+                ).returncode,
+                0,
+            )
 
 
 class OnboardingFixtures(unittest.TestCase):
@@ -68,19 +155,49 @@ class OnboardingFixtures(unittest.TestCase):
         with sample_workspace(manifest, install_network=network) as worker:
             starter = sample / "starter"
             overlay_workspace(worker, starter, app_files=True)
-            if sample.name == "onboarding-install-ci" and fixture.name == "fail-stale-lock":
-                docker("exec", worker, "cp", "package-lock.json", "/tmp/starter-lock.json")
+            if (
+                sample.name == "onboarding-install-ci"
+                and fixture.name == "fail-stale-lock"
+            ):
+                # Preserve the lockfile that predates the Anta dependency.
+                docker(
+                    "exec", worker, "cp", "package-lock.json", "/tmp/starter-lock.json"
+                )
             if fixture.name != "fail":
-                dependency_flag = "--save-dev" if fixture.name == "dev-only" else "--save-prod"
-                docker("exec", worker, "npm", "install", "--save-exact", dependency_flag, "@antadesign/anta", timeout=150)
-                if sample.name == "onboarding-install-ci" and fixture.name == "fail-stale-lock":
-                    docker("exec", worker, "cp", "/tmp/starter-lock.json", "package-lock.json")
+                # The dev-only fixture installs Anta outside runtime dependencies.
+                dependency_flag = (
+                    "--save-dev" if fixture.name == "dev-only" else "--save-prod"
+                )
+                docker(
+                    "exec",
+                    worker,
+                    "npm",
+                    "install",
+                    "--save-exact",
+                    dependency_flag,
+                    "@antadesign/anta",
+                    timeout=150,
+                )
+                if (
+                    sample.name == "onboarding-install-ci"
+                    and fixture.name == "fail-stale-lock"
+                ):
+                    # Restore the stale lockfile so a clean npm ci detects the mismatch.
+                    docker(
+                        "exec",
+                        worker,
+                        "cp",
+                        "/tmp/starter-lock.json",
+                        "package-lock.json",
+                    )
             elif (starter / "package.json").is_file():
+                # The native fixture installs only the starter's original dependencies.
                 docker("exec", worker, "npm", "ci", timeout=150)
             overlay_workspace(worker, fixture, app_files=True)
             grade = verify(worker, sample.name)
         expected = json.loads((fixture / "expected.json").read_text())
         details = (grade["steps"], grade["diagnostics"], grade["browserErrors"])
+
         def assert_expected(actual, expected):
             for key, value in expected.items():
                 if isinstance(value, dict):
@@ -89,10 +206,14 @@ class OnboardingFixtures(unittest.TestCase):
                     self.assertEqual(actual[key], value, details)
 
         assert_expected(grade, expected)
-        prerender = grade["diagnostics"].get("rendererConfiguration", {}).get("prerender", {})
+        prerender = (
+            grade["diagnostics"].get("rendererConfiguration", {}).get("prerender", {})
+        )
         if sample.name == "onboarding-settings" and fixture.name == "pass":
             self.assertTrue(
-                any(instance["factories"] for instance in prerender.get("instances", [])),
+                any(
+                    instance["factories"] for instance in prerender.get("instances", [])
+                ),
                 prerender,
             )
         explanations = [
@@ -115,18 +236,37 @@ class OnboardingFixtures(unittest.TestCase):
         manifest = load_manifest()
         toolbar = SAMPLES / "onboarding-toolbar" / "starter" / "package.json"
         preact = json.loads(toolbar.read_text())["dependencies"]["preact"]
-        with install_network(manifest) as network, sample_workspace(manifest, install_network=network) as worker:
-            docker("exec", worker, "npm", "install", "--no-save", "--no-audit", "--no-fund",
-                   "@antadesign/anta", f"preact@{preact}", timeout=150)
+        with (
+            install_network(manifest) as network,
+            sample_workspace(manifest, install_network=network) as worker,
+        ):
+            docker(
+                "exec",
+                worker,
+                "npm",
+                "install",
+                "--no-save",
+                "--no-audit",
+                "--no-fund",
+                "@antadesign/anta",
+                f"preact@{preact}",
+                timeout=150,
+            )
             self.check_renderer_matrix(worker)
 
     def check_renderer_matrix(self, worker):
         directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
         docker("exec", worker, "mkdir", f"{directory}/tests")
-        for module in GRADER_MODULES:
-            if module.endswith(".mts"):
-                docker("cp", str(HERE / module), f"{worker}:{directory}/{module}")
+        copy_browser_helpers(worker, directory)
         test = "tests/renderer-spy.test.mjs"
         docker("cp", str(HERE / test), f"{worker}:{directory}/{test}")
-        result = docker("exec", worker, "node", "--test", f"{directory}/{test}", timeout=90, check=False)
+        result = docker(
+            "exec",
+            worker,
+            "node",
+            "--test",
+            f"{directory}/{test}",
+            timeout=90,
+            check=False,
+        )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

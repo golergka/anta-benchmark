@@ -1,3 +1,5 @@
+// Render the existing sample app and its controls.
+
 'use client'
 
 import { useState } from 'react'

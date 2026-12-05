@@ -2,15 +2,22 @@
 
 ## Purpose
 
-The existing help page displays both FAQ entries as a static list. This task
-tests installation and migration of both entries to interactive Anta controls
-without changing the static hosting setup.
+Install Anta and migrate every existing FAQ disclosure while preserving
+independent pointer and keyboard operation in a static build.
 
-[Agent task](prompt.md) · [Browser grader](grader.mjs)
+[Prompt](#prompt) · [Grader](grader.mjs)
+
+## Prompt
+
+<!-- prompt -->
+
+Install `@antadesign/anta` in the existing static help page and use it to turn both FAQ entries into expandable questions. Keep the existing questions and answers. Start with both answers collapsed, and let readers open and close either answer with a mouse or keyboard. Keep the page deployable to its current static hosting.
+
+<!-- /prompt -->
 
 ## Scoring
 
-- **Use.** Both original question titles must be in visible, registered
+- **Anta use.** Both original question titles must be in visible, registered
   disclosures from the installed Anta package.
 - **Behavior.** Build and serve the static app. Both original answers start
   collapsed. Verify that each question opens and closes its own answer with a
@@ -18,28 +25,23 @@ without changing the static hosting setup.
 
 ## Expected failure
 
-Native disclosures keep both interaction paths working but fail the Anta use
-check. Migrating only one question also fails that check.
+Native details still work and fail Anta use. Migrating only one question leaves
+the other disclosure outside the Anta check.
 
 ## Ideal implementation
 
-Install Anta and use its disclosures for both existing question and answer
-pairs. Either bundle or granular imports can support a static build.
+Use a registered Anta Expander for both questions. A bundle or granular
+installation can supply the elements and CSS.
 
 ## Origin
 
-The sample record does not establish a production origin.
+The production origin is unknown.
 
 ## Grader reference cases
 
-[Reference pass](fixtures/pass/)
-[Reference failure](fixtures/fail/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
-[Mixed disclosure reference](fixtures/fail-partial/) keeps both questions
-interactive but migrates only one to Anta.
+[Mixed disclosure reference](fixtures/fail-partial/) keeps both questions interactive but migrates only one to Anta.
 
-[Offscreen answer reference](fixtures/pass-offscreen/) keeps expanded answers
-below the viewport until the reader scrolls.
-
-[Offscreen answer reference](fixtures/pass-offscreen/) confirms expansion even
-when the expanded answer text begins below the viewport.
+[Offscreen answer reference](fixtures/pass-offscreen/) keeps expanded answers below the viewport until the reader
+scrolls.

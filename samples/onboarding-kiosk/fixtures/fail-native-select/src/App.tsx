@@ -1,3 +1,5 @@
+// Render the native select failing fixture for the onboarding kiosk sample.
+
 import { useState } from 'react'
 
 export function App() {
@@ -7,6 +9,8 @@ export function App() {
       <h1>Warehouse orders</h1>
       <label>
         Order filters
+        {/* The native picker implements both filters but does not replace the pending filter with Anta or
+             meet the import route. */}
         <select
           value={filter}
           onChange={(event) => setFilter(event.target.value)}

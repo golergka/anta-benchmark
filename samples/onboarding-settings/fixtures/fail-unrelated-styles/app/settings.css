@@ -1,3 +1,5 @@
+/* This selector matches neither the settings heading nor the email field, leaving the initial render
+    unstyled. */
 .unused {
   color: red;
 }

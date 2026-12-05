@@ -1,3 +1,5 @@
+// Render the select passing fixture for the onboarding kiosk sample.
+
 import '@antadesign/anta/tokens.css'
 import '@antadesign/anta/reset.css'
 import '@antadesign/anta/elements/a-select'
@@ -19,6 +21,8 @@ export function App() {
   return (
     <main>
       <h1>Warehouse orders</h1>
+      {/* An individually imported Anta Select can provide both pending and clear actions within the transfer
+           budget. */}
       <Select
         label="Order filters"
         options={statusOptions}

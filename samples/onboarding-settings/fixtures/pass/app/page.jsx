@@ -1,3 +1,5 @@
+// Render the passing fixture for the onboarding settings sample.
+
 'use client'
 
 import * as React from 'react'
@@ -21,6 +23,7 @@ export default function Settings() {
           onChange={(event) => setEmail(event.target.value)}
         />
       </label>
+      {/* Anta owns the Save action while the email field remains available in the server-rendered page. */}
       <Button label="Save" onClick={save} />
       {saved && <p role="status">Saved {saved}</p>}
     </main>

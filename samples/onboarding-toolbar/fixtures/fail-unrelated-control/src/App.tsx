@@ -1,3 +1,5 @@
+// Render the unrelated control failing fixture for the onboarding toolbar sample.
+
 import '@antadesign/anta/bundle.css'
 import { Button, configure } from '@antadesign/anta/bundle'
 import { h, Fragment } from 'preact'
@@ -12,6 +14,8 @@ export function App() {
   const [signedOut, setSignedOut] = useState(false)
   const signOut = () => setSignedOut(true)
   useEffect(() => onSignOutShortcut(signOut), [])
+  // An Anta control elsewhere does not migrate the native Sign out action, even though both sign-out paths
+  // work.
   return h(
     'main',
     {},

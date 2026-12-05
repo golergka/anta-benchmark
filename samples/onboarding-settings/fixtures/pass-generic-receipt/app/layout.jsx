@@ -1,3 +1,5 @@
+// Render the generic receipt passing fixture for the onboarding settings sample.
+
 import '@antadesign/anta/bundle.css'
 import './settings.css'
 

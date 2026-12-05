@@ -1,8 +1,10 @@
+// Exercise shared browser, registration, and stylesheet checks in Chromium.
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { addSharedChecks, withBrowser } from '../browser.mjs'
+import { addSharedChecks, withBrowser } from '../browser/browser.mjs'
 
 const dist = '/workspace/node_modules/@antadesign/anta/dist'
 const css = (path) => readFile(`${dist}/${path}`, 'utf8')

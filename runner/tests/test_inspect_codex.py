@@ -30,11 +30,27 @@ class InspectCodexModel(unittest.TestCase):
                 " return Task(dataset=[Sample(input='Hello')], solver=external())\n"
             )
             subprocess.run(
-                [sys.executable, str(RUNNER / "inspect_codex.py"), "eval", str(task), "--model",
-                 "codex/example-model", "--log-dir", str(root / "logs"), "--display", "none"],
-                cwd=RUNNER, check=True, capture_output=True, text=True,
+                [
+                    sys.executable,
+                    "-m",
+                    "inspect_ai",
+                    "eval",
+                    str(task),
+                    "--model",
+                    "codex/example-model",
+                    "--log-dir",
+                    str(root / "logs"),
+                    "--display",
+                    "none",
+                ],
+                cwd=RUNNER,
+                check=True,
+                capture_output=True,
+                text=True,
             )
-            log = read_eval_log(str(next((root / "logs").glob("*.eval"))), header_only=True)
+            log = read_eval_log(
+                str(next((root / "logs").glob("*.eval"))), header_only=True
+            )
             self.assertEqual(log.status, "success")
             self.assertEqual(log.eval.model, "codex/example-model")
 

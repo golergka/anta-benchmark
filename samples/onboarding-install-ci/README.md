@@ -2,7 +2,18 @@
 
 ## Purpose
 
-The [task](prompt.md) asks for Anta as a runtime dependency and an npm lockfile that supports a clean CI installation. The [grader](grader.mjs) runs `npm ci` in a fresh copy of the submitted project without installed dependencies.
+Check that a clean npm install can reproduce the exact Anta runtime dependency
+from the submitted manifest and lockfile.
+
+[Prompt](#prompt) · [Grader](grader.mjs)
+
+## Prompt
+
+<!-- prompt -->
+
+Install `@antadesign/anta` as a runtime dependency in this Vite React project. Make the installation reproducible in CI with `npm ci`. No interface work is required.
+
+<!-- /prompt -->
 
 ## Scoring
 
@@ -10,16 +21,18 @@ Behavior requires `npm ci` to succeed using the submitted `package.json` and `pa
 
 ## Expected failure
 
-Adding the dependency to `package.json` without updating the lockfile can leave an existing local installation working while `npm ci` fails on a clean worker.
+The reference declares the dependency without updating the lockfile. An existing
+local installation can mask the failure that `npm ci` exposes.
 
 ## Ideal implementation
 
-Install `@antadesign/anta` as a runtime dependency with npm, commit the resulting consistent lockfile, without needing to build an interface. A clean `npm ci` installs the evaluated package.
+Install Anta with npm as a runtime dependency and retain its updated
+`package-lock.json`. Check the resulting installation with `npm ci`.
 
 ## Origin
 
-This is an onboarding control for reproducible installation. The sample record does not establish a production origin.
+This is an installation control. It has no documented production origin.
 
 ## Grader reference cases
 
-[Reference pass](fixtures/pass/) installs the evaluated package and preserves the resulting lockfile. [Reference failure](fixtures/fail-stale-lock/) declares the dependency without updating the starter lockfile. The fixture harness supplies these manifests in an online worker.
+[Reference failure](fixtures/fail-stale-lock/) · [Reference pass](fixtures/pass/)

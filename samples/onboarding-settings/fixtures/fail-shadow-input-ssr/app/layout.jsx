@@ -1,3 +1,5 @@
+// Render the shadow input ssr failing fixture for the onboarding settings sample.
+
 import './settings.css'
 import '@antadesign/anta/bundle.css'
 

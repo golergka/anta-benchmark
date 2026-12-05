@@ -1,3 +1,5 @@
+// Render the existing Upload status app and its controls.
+
 import { useState } from 'react'
 
 export function App() {

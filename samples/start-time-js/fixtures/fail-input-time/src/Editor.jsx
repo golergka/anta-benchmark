@@ -1,0 +1,35 @@
+// Render the input time failing fixture for the start time js sample.
+
+import { useState } from 'react'
+import { Button, InputDate, InputTime } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+
+export function App() {
+  const [draft, setDraft] = useState({ date: '2026-06-10', time: '09:30' })
+  const [saved, setSaved] = useState('')
+  const update = (field) => (value) =>
+    setDraft((previous) => ({ ...previous, [field]: value }))
+  function save() {
+    setSaved(JSON.stringify(draft))
+  }
+  return (
+    <main>
+      <h1>Event editor</h1>
+      <InputDate
+        label="Start date"
+        value={draft.date}
+        onValueChange={update('date')}
+      />
+      {/* The handler copies the date callback's argument shape, so the saved draft does not get the new
+           time. */}
+      <InputTime
+        label="Start time"
+        hour12={false}
+        value={draft.time}
+        onValueChange={update('time')}
+      />
+      <Button onClick={save}>Save</Button>
+      <output aria-label="Saved draft">{saved}</output>
+    </main>
+  )
+}

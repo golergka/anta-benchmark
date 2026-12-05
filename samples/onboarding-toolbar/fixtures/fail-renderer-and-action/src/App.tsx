@@ -1,3 +1,5 @@
+// Render the renderer and action failing fixture for the onboarding toolbar sample.
+
 import '@antadesign/anta/bundle.css'
 import { Button } from '@antadesign/anta/bundle'
 import { h, render } from 'preact'
@@ -16,6 +18,8 @@ export function App() {
   const [signedOut, setSignedOut] = useState(false)
   const signOut = () => setSignedOut(true)
   useEffect(() => onSignOutShortcut(signOut), [])
+  // The sign-out action is still native. Rendering an unrelated Anta wrapper with React's factory under
+  // Preact adds a second Anta-use failure.
   return h(
     'main',
     {},

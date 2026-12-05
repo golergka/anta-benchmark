@@ -1,3 +1,5 @@
+// Trace Anta imports reachable from submitted app entry points.
+
 import { readFileSync } from 'node:fs'
 import { posix as path } from 'node:path'
 import ts from 'typescript'

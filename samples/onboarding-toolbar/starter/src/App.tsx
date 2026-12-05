@@ -1,3 +1,5 @@
+// Render the existing Account app and its controls.
+
 import { h } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { onSignOutShortcut } from './account'

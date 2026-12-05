@@ -1,3 +1,5 @@
+// Render the existing Warehouse orders app and its controls.
+
 import { useState } from 'react'
 
 export function App() {

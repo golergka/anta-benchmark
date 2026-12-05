@@ -1,13 +1,11 @@
-import { navigate } from '../../runner/browser.mjs'
-import { onboarding } from '../../runner/onboarding.mjs'
+// Grade whether submitted code meets the `Upload retry` task.
 
-await onboarding(async ({ page, check, uses }) => {
+import { navigate } from '../../runner/browser/browser.mjs'
+
+export const environment = 'onboarding'
+
+export async function behavior({ page, check, failures }) {
   const retry = page.getByRole('button', { name: /retry/i })
-  const use = await uses(
-    ['a-button'],
-    'Expected Retry to use a registered Anta control.',
-    retry,
-  )
   const complete = page
     .getByText(
       /^(?:upload (?:is )?complet(?:e|ed)|complet(?:e|ed)|upload(?:ed)? successfully|uploaded|report\.csv (?:was )?uploaded)[.!]?$/i,
@@ -45,5 +43,15 @@ await onboarding(async ({ page, check, uses }) => {
     await complete.waitFor()
     return true
   })
-  return use
-}, {})
+  return failures()
+}
+
+export async function use({ page, uses, failures }) {
+  const retry = page.getByRole('button', { name: /retry/i })
+  await uses(
+    ['a-button'],
+    'Expected Retry to use a registered Anta control.',
+    retry,
+  )
+  return failures()
+}

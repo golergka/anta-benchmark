@@ -2,10 +2,18 @@
 
 ## Purpose
 
-Check whether an agent can install Anta and load its components individually.
-The existing native kiosk has a transfer limit and must support both filter actions. The task asks to migrate its pending filter control.
+Migrate the actual pending filter to Anta through granular entries and keep its
+transfer cost within the stated budget.
 
-[Agent task](prompt.md) · [Browser grader](grader.mjs)
+[Prompt](#prompt) · [Grader](grader.mjs)
+
+## Prompt
+
+<!-- prompt -->
+
+Install @antadesign/anta in this project and set it up using individual component imports. Replace the existing Pending only filter control with an Anta control. Preserve the order statuses and both filter actions. A cold visit followed by both actions must transfer at most 140 KiB.
+
+<!-- /prompt -->
 
 ## Scoring
 
@@ -15,36 +23,33 @@ The source score checks that the app loads Anta components individually.
 
 ## Expected failure
 
-The native fixture meets the visible requirements and fails Anta use and source.
-The full-bundle fixture uses Anta and fails the source check and transfer limit.
+The native reference preserves both filter actions but fails Anta use and the
+route check. The full bundle preserves Anta use and exceeds the transfer budget.
 
 ## Ideal implementation
 
-Install the evaluated package and import the entries for the controls in use.
-Keep both filter actions within the 140 KiB transfer limit.
+Install the evaluated Anta package and import the required control entries
+individually. An Anta button, checkbox, switch, or single-selection control can
+drive the filter.
 
 ## Origin
 
-The sample record does not establish a production origin.
+The production origin is unknown.
 
 ## Grader reference cases
 
-[Reference pass](fixtures/pass/)
-[Reference failure](fixtures/fail/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
-[Wrong status reference](fixtures/fail-status/) filters correctly but assigns
-the wrong status to both orders.
+[Wrong status reference](fixtures/fail-status/) filters correctly but assigns the wrong status to both orders.
 
-[Full-bundle reference](fixtures/full/) preserves both filter actions.
-It fails the source check and the transfer limit.
-On development package 0.3.39, the full bundle transferred 190,019 bytes.
-The granular reference transferred 96,399 bytes in the same run.
+[Full-bundle reference](fixtures/full/) preserves both filter actions. It fails the source check and
+the transfer limit. On development package 0.3.39, the full bundle transferred
+190,019 bytes. The granular reference transferred 96,399 bytes in the same run.
 
-[Unrelated-control reference](fixtures/fail-unrelated-control/) leaves the pending
-filter native while using an Anta button for clearing. It fails Anta use.
+[Unrelated-control reference](fixtures/fail-unrelated-control/) leaves the pending filter native while using an Anta button for
+clearing. It fails Anta use.
 
-[Select reference](fixtures/pass-select/) uses an Anta Select to choose the
-pending and clear actions.
+[Select reference](fixtures/pass-select/) uses an Anta Select to choose the pending and clear actions.
 
-[Native select reference](fixtures/fail-native-select/) passes behavior with a
-native selection control but fails Anta use and the import route check.
+[Native select reference](fixtures/fail-native-select/) passes behavior with a native selection control but fails Anta
+use and the import route check.

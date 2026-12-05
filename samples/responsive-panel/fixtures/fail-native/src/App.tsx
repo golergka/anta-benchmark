@@ -1,0 +1,39 @@
+// Render the native failing fixture for the responsive panel sample.
+
+import { useState } from 'react'
+export function App() {
+  const [saved, setSaved] = useState(false)
+  return (
+    <main
+      style={{
+        width: '100%',
+        maxWidth: 900,
+        padding: 16,
+        boxSizing: 'border-box',
+      }}
+    >
+      <h1>Workspace settings</h1>
+      <p>Configure this workspace</p>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns:
+            'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+          gap: 12,
+        }}
+      >
+        <label>
+          Project name
+          {/* This native layout preserves working fields and Save at both widths but lacks Anta Panel. */}
+          <input />
+        </label>
+        <label>
+          Region
+          <input />
+        </label>
+      </div>
+      <button onClick={() => setSaved(true)}>Save settings</button>
+      {saved && <p>Settings saved</p>}
+    </main>
+  )
+}

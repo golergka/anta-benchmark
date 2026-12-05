@@ -1,4 +1,7 @@
+// Render the granular failing fixture for the onboarding upload sample.
+
 import '@antadesign/anta/tokens.css'
+// The granular imports register the actual Retry control, but this sample requires the full bundle route.
 import '@antadesign/anta/elements/a-button'
 import { Button } from '@antadesign/anta'
 import { useState } from 'react'

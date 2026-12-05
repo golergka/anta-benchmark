@@ -1,70 +1,27 @@
-# Anta agent usage benchmark
+# Anta benchmark
 
-The standalone samples cover Anta component choice, component APIs, and interface behavior. The benchmark also includes contextual tasks. They grew out of Anta Design Exploration, which used Anta 0.3.38. The benchmark builds Anta from the Git commit pinned in the `anta/` submodule. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
+The benchmark measures how coding agents use Anta to build working interfaces.
+It identifies recurring mistakes in component choice, API use, and setup so
+Anta maintainers can evaluate changes to the library and its documentation.
 
-## Sample layout
+Each evaluation builds Anta from the commit pinned in the `anta/` submodule.
+The grader records app behavior, Anta use, and any source requirements as
+separate scores.
 
-Each [sample](samples/) has a private `README.md`, a browser grader, and
-reference fixtures. The agent-facing prompt is in `prompt.md` or
-`contexts/<level>/prompt.md`. The [two-view sample](samples/01-two-views/) shows the layout.
+## Samples
 
-The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference.
+The suite includes tasks that start from an empty app, tasks that extend a
+starter app, and tasks that install Anta. Each sample contains an agent prompt,
+an automated grader, and passing and failing fixtures. The runner extracts
+the selected prompt block from the sample README and gives the agent that text
+and any starter app. Grading material stays outside the agent workspace.
 
-## Repository history
+- Browse the [sample catalog](samples/README.md).
+- Write a sample with the [authoring guide](.agents/skills/write-anta-sample/SKILL.md).
+- Classify mistakes with the [failure class definitions](samples/FAILURE-CLASSES.md).
 
-This repository preserves the benchmark's Git history from `benchmarks/agent-usage`
-in the Anta repository. [Last integrated benchmark revision](https://github.com/golergka/anta/tree/ee97cb56/benchmarks/agent-usage)
+## Evaluation
 
-Earlier Inspect runs keep their original links and revision IDs. To retry an
-incomplete run from before the move, use its original runner revision and local
-run data.
-
-## Run the benchmark
-
-Follow the [runner setup and commands](runner/README.md). The baseline includes
-empty React apps and existing-project starters. Both receive the local Anta
-package and its reference files. The separate `onboarding` cohort starts
-without Anta. The [setup policy](AGENTS.md#set-up-anta-for-the-task) determines
-whether the runner activates Anta before the agent starts.
-
-Record the prompt, starter, setup policy, browser, model, effort, and Anta
-commit. Change only the factor under test.
-The [library experiment journal](calibration/library-experiment-journal.md) links candidate commits and results.
-
-Use the [calibrated cohorts](runner/README.md#run-the-calibrated-cohorts) to run observed failure reproductions and correct-behavior controls separately.
-
-## Reference runs and current coverage
-
-The [December 4 reference runs](calibration/baseline-preflight.md#december-4-reference-runs)
-cover 100 regular samples and seven install and migration samples. Inspect
-records the package, grader revision, and shared instruction for each run.
-Use the same sample set, grader revision, and shared instruction to compare
-runs. The [library experiment journal](calibration/library-experiment-journal.md)
-links earlier reference runs and their candidate experiments.
-
-The [historical baseline](calibration/baseline-preflight.md#completed-baseline)
-covers 148 regular samples and five install and migration samples. It predates
-the requirement for every sample to check Anta use.
-
-The runnable suite includes greenfield tasks, existing-project tasks, and
-seven onboarding tasks. Two start with an empty app and ask for installation.
-Five start with an existing app and ask for a migration to Anta. Two of the
-migrations require a specific import route. [Onboarding tasks](runner/README.md#run-the-install-and-migration-samples)
-
-Before you add cases to a cohort, read the [recorded library failures](samples/README.md).
-
-## Read the scores
-
-- **Behavior** is the headline score. It measures outcomes such as a successful build, visible output, and interactions.
-- **Full pass** requires full credit on all applicable scores.
-- **Anta use** checks outcomes such as an installed dependency, displayed Anta controls, or public regions.
-- **Source** checks requirements such as a specified import route or markup constraint.
-
-**Sample Status** records execution. Open **Scoring** for the grade, reasons,
-and submitted source. On the sample list, use **Browse by failure class** to
-find samples that can expose the same mistake.
-
-## Turn a production failure into a sample
-
-Follow the [sample authoring rules](AGENTS.md). Find past trials and their
-Inspect links in the [sample records](samples/README.md).
+- [Run or resume an evaluation](.agents/skills/run-anta-benchmark/SKILL.md).
+- [Investigate a failure or compare a change](.agents/skills/analyze-anta-benchmark/SKILL.md).
+- [Review past score changes](LAB-JOURNAL.md).

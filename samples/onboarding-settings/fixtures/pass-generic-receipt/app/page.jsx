@@ -1,3 +1,5 @@
+// Render the generic receipt passing fixture for the onboarding settings sample.
+
 'use client'
 
 import * as React from 'react'
@@ -21,6 +23,8 @@ export default function Settings() {
           onChange={(event) => setEmail(event.target.value)}
         />
       </label>
+      {/* The Anta Save action confirms the edit. Generic confirmation text is sufficient when the field
+           retains the new address. */}
       <Button label="Save" onClick={save} />
       {saved && <p role="status">Your preferences have been stored</p>}
     </main>

@@ -1,62 +1,87 @@
 """Check which files can enter a benchmark worker."""
 
 import json
-import sys
+import os
 import tarfile
 import unittest
 from pathlib import Path
-from subprocess import run as run_process
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import workspace
 from app_server import capture_session, start_app_server
 from run import infrastructure
-from workspace import PRECONFIGURE_ANTA, overlay_workspace, sample_workspace
+from worker.setup import activate_anta, rename_project
+from workspace import WORKER_SETUP, overlay_workspace, sample_workspace
 
 
 class SampleThread(unittest.TestCase):
     def test_app_server_uses_the_trusted_controller(self):
-        with patch("app_server.CodexAppServer") as server:
+        with patch("app_server.CODEX_DOCKER.app_server") as server:
             self.assertIs(start_app_server("controller"), server.return_value)
-
-        command, = server.call_args.args
-        self.assertEqual(command[:4], ["docker", "exec", "-i", "controller"])
-        self.assertIn("app-server", command)
-        self.assertIn('web_search="disabled"', command)
+        self.assertEqual(server.call_args.args, ("controller",))
+        self.assertEqual(
+            server.call_args.kwargs["command_prefix"],
+            ("flock", "-n", "/home/agent/.codex/benchmark.lock"),
+        )
+        self.assertIn('web_search="disabled"', server.call_args.kwargs["codex_args"])
 
     def test_session_capture_rejects_orchestrator_skill_instructions(self):
         def record(text):
-            return json.dumps({"type": "response_item", "payload": {
-                "role": "developer", "content": [{"type": "input_text", "text": text}],
-            }}).encode() + b"\n"
+            return (
+                json.dumps(
+                    {
+                        "type": "response_item",
+                        "payload": {
+                            "role": "developer",
+                            "content": [{"type": "input_text", "text": text}],
+                        },
+                    }
+                ).encode()
+                + b"\n"
+            )
 
-        server = SimpleNamespace(session_path=lambda _: "/home/agent/.codex/sessions/sample.jsonl")
-        with TemporaryDirectory() as temporary:
+        with (
+            TemporaryDirectory() as temporary,
+            patch("app_server.CODEX_DOCKER.capture_session") as capture,
+        ):
             destination = Path(temporary) / "session.jsonl"
-            with patch("app_server.subprocess.run", return_value=SimpleNamespace(stdout=record("Built-in skills"))):
-                capture_session("controller", server, "sample", destination)
-            with patch("app_server.subprocess.run", return_value=SimpleNamespace(
-                stdout=record("- plugin:skill (orchestrator resource: skill://plugin/skill)")
-            )):
-                with self.assertRaisesRegex(RuntimeError, "exposed orchestrator skills"):
-                    capture_session("controller", server, "sample", destination)
-            with patch("app_server.subprocess.run", return_value=SimpleNamespace(
-                stdout=record("<apps_instructions>Apps</apps_instructions>")
-            )):
-                with self.assertRaisesRegex(RuntimeError, "exposed app instructions"):
-                    capture_session("controller", server, "sample", destination)
+            for text, error in (
+                (
+                    "- plugin:skill (orchestrator resource: skill://plugin/skill)",
+                    "exposed orchestrator skills",
+                ),
+                (
+                    "<apps_instructions>Apps</apps_instructions>",
+                    "exposed app instructions",
+                ),
+            ):
+                capture.side_effect = lambda *args: args[-1].write_bytes(record(text))
+                with self.assertRaisesRegex(RuntimeError, error):
+                    capture_session("controller", object(), "sample", destination)
+                self.assertFalse(destination.exists())
+            capture.side_effect = lambda *args: args[-1].write_bytes(
+                record("Built-in skills")
+            )
+            capture_session("controller", object(), "sample", destination)
+            self.assertEqual(destination.read_bytes(), record("Built-in skills"))
 
 
 class WorkerMounts(unittest.TestCase):
     def test_controller_and_proxy_reuse_the_local_runtime_image(self):
         image = "sha256:runtime"
-        with patch("run.docker", return_value=SimpleNamespace(returncode=0)) as docker:
-            with infrastructure(None, {"runtime_image": image}):
-                pass
+        with (
+            patch("run.docker", return_value=SimpleNamespace(returncode=0)) as docker,
+            patch("run.CODEX_DOCKER.wait_for_socket") as ready,
+            infrastructure(None, {"runtime_image": image}) as controller_name,
+        ):
+            ready.assert_called_once_with(controller_name, "/egress/proxy.sock")
 
         operations = [call.args for call in docker.call_args_list]
-        self.assertLessEqual({args[0] for args in operations}, {"run", "exec", "rm", "volume"})
+        self.assertLessEqual(
+            {args[0] for args in operations}, {"run", "exec", "rm", "volume"}
+        )
         launches = [args for args in operations if args[0] == "run"]
         proxy, controller = launches
         self.assertEqual(proxy[-4:], ("--entrypoint", "python", image, "/opt/proxy.py"))
@@ -66,7 +91,10 @@ class WorkerMounts(unittest.TestCase):
             self.assertIn("--pull=never", args)
 
     def test_worker_mounts_the_prepared_package_and_declares_it_before_use(self):
-        manifest = {"runtime_image": "sha256:worker", "anta_artifact": "packages/selected"}
+        manifest = {
+            "runtime_image": "sha256:worker",
+            "anta_artifact": "packages/selected",
+        }
         with TemporaryDirectory() as temporary:
             build = Path(temporary)
             artifact = build / manifest["anta_artifact"]
@@ -75,25 +103,68 @@ class WorkerMounts(unittest.TestCase):
             (starter / ".anta.tgz").touch()
             with (
                 patch("workspace.BUILD", build),
-                patch("workspace.docker", return_value=SimpleNamespace(returncode=0)) as docker,
+                patch(
+                    "workspace.docker", return_value=SimpleNamespace(returncode=0)
+                ) as docker,
+                patch("workspace.CODEX_DOCKER.wait_for_executor") as ready,
             ):
                 with sample_workspace(manifest) as worker:
-                    launch, ready, declare = [call.args for call in docker.call_args_list]
+                    launch, declare = [call.args for call in docker.call_args_list]
+                    ready.assert_called_once_with(worker)
 
-        mounts = [launch[index + 1] for index, arg in enumerate(launch) if arg == "--mount"]
-        self.assertEqual(mounts, [
-            f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
-            f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
-            f"type=bind,src={starter},dst=/opt/anta-starter,readonly",
-        ])
+        mounts = [
+            launch[index + 1] for index, arg in enumerate(launch) if arg == "--mount"
+        ]
+        self.assertEqual(
+            mounts,
+            [
+                f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
+                f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
+                f"type=bind,src={starter},dst=/opt/anta-starter,readonly",
+            ],
+        )
         self.assertEqual(launch[-1], manifest["runtime_image"])
         self.assertIn("--pull=never", launch)
-        self.assertEqual(ready, ("exec", worker, "python", "/opt/bridge.py", "ready"))
-        self.assertEqual(declare, (
-            "exec", worker, "sh", "-ec",
-            "cp /opt/anta-starter/package*.json . && ln -s /opt/anta-starter/.anta.tgz .anta.tgz",
-        ))
+        self.assertEqual(
+            declare,
+            (
+                "exec",
+                worker,
+                "python",
+                WORKER_SETUP,
+                "declare-package",
+            ),
+        )
         self.assertEqual(docker.call_args.args, ("rm", "-fv", worker))
+
+
+class EvaluationWorkerPolicy(unittest.IsolatedAsyncioTestCase):
+    async def test_mixed_evaluation_mounts_registry_only_for_onboarding(self):
+        solve = workspace.isolated_codex(None, None)
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "ANTA_CONTROLLER": "controller",
+                    "ANTA_BENCHMARK_MANIFEST": "{}",
+                    "ANTA_INSTALL_NETWORK": "registry",
+                },
+            ),
+            patch.object(workspace, "shared_server", object()),
+            patch.object(
+                workspace,
+                "sample_workspace",
+                side_effect=RuntimeError("stop before launch"),
+            ) as launch,
+        ):
+            for sample_id, registry in (
+                ("two-views", None),
+                ("onboarding-install", "registry"),
+            ):
+                with self.subTest(sample_id=sample_id):
+                    with self.assertRaisesRegex(RuntimeError, "stop before launch"):
+                        await solve(SimpleNamespace(sample_id=sample_id), None)
+                    launch.assert_called_with({}, install_network=registry)
 
 
 class StarterFiles(unittest.TestCase):
@@ -103,19 +174,21 @@ class StarterFiles(unittest.TestCase):
             entry.parent.mkdir()
             source = "import { App } from './App'\n"
             entry.write_text(source)
-            run_process([sys.executable, "-c", PRECONFIGURE_ANTA], cwd=temporary, check=True)
-            self.assertEqual(entry.read_text(), (
-                "import '@antadesign/anta/bundle.css'\n"
-                "import '@antadesign/anta/bundle'\n\n"
-                + source
-            ))
+            activate_anta(Path(temporary))
+            self.assertEqual(
+                entry.read_text(),
+                (
+                    "import '@antadesign/anta/bundle.css'\n"
+                    "import '@antadesign/anta/bundle'\n\n" + source
+                ),
+            )
 
     def test_only_app_source_is_sent(self):
         with TemporaryDirectory() as temporary:
             fixture = Path(temporary)
             (fixture / "src").mkdir()
             (fixture / "src" / "App.tsx").write_text("export const App = () => null")
-            (fixture / "prompt.md").write_text("sample instructions")
+            (fixture / "README.md").write_text("sample instructions and private notes")
             (fixture / "expected.json").write_text("{}")
             (fixture / "review.md").write_text("private grading notes")
 
@@ -132,7 +205,10 @@ class StarterFiles(unittest.TestCase):
                 docker.assert_not_called()
 
             (fixture / "src" / "private.ts").symlink_to(fixture / "review.md")
-            with self.assertRaises(ValueError), patch("workspace.subprocess.run") as send:
+            with (
+                self.assertRaises(ValueError),
+                patch("workspace.subprocess.run") as send,
+            ):
                 overlay_workspace("test-worker", fixture)
             send.assert_not_called()
 
@@ -147,7 +223,10 @@ class StarterFiles(unittest.TestCase):
                 json.dumps({"name": "team-reports", "title": "Team & usage <reports>"})
             )
             worker.mkdir()
-            package = {"name": "starter-project", "dependencies": {"@antadesign/anta": "file:.anta.tgz"}}
+            package = {
+                "name": "starter-project",
+                "dependencies": {"@antadesign/anta": "file:.anta.tgz"},
+            }
             lock = {"name": "starter-project", "packages": {"": package}}
             (worker / "package.json").write_text(json.dumps(package))
             (worker / "package-lock.json").write_text(json.dumps(lock))
@@ -158,8 +237,13 @@ class StarterFiles(unittest.TestCase):
                     self.assertEqual(archive.getnames(), ["src/App.tsx"])
 
             def run_in_worker(operation, container, interpreter, *args):
-                self.assertEqual((operation, container, interpreter), ("exec", "test-worker", "python"))
-                run_process([sys.executable, *args], cwd=worker, check=True)
+                self.assertEqual(
+                    (operation, container, interpreter),
+                    ("exec", "test-worker", "python"),
+                )
+                script, action, name, title = args
+                self.assertEqual((script, action), (WORKER_SETUP, "rename-project"))
+                rename_project(worker, name, title)
 
             with (
                 patch("workspace.subprocess.run", side_effect=check_archive),
@@ -169,5 +253,10 @@ class StarterFiles(unittest.TestCase):
 
             package["name"] = lock["name"] = "team-reports"
             self.assertEqual(json.loads((worker / "package.json").read_text()), package)
-            self.assertEqual(json.loads((worker / "package-lock.json").read_text()), lock)
-            self.assertEqual((worker / "index.html").read_text(), "<title>Team &amp; usage &lt;reports&gt;</title>")
+            self.assertEqual(
+                json.loads((worker / "package-lock.json").read_text()), lock
+            )
+            self.assertEqual(
+                (worker / "index.html").read_text(),
+                "<title>Team &amp; usage &lt;reports&gt;</title>",
+            )

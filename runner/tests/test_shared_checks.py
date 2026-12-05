@@ -2,7 +2,7 @@
 
 import unittest
 
-from grading import GRADER_MODULES
+from grading import copy_browser_helpers
 from workspace import HERE, docker, load_manifest, sample_workspace
 
 
@@ -11,12 +11,21 @@ class SharedChecksTest(unittest.TestCase):
         with sample_workspace(load_manifest()) as worker:
             directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
             docker("exec", worker, "mkdir", "-p", f"{directory}/tests")
-            for module in GRADER_MODULES:
-                docker("cp", str(HERE / module), f"{worker}:{directory}/{module}")
-            docker("cp", str(HERE / "tests/shared-checks.test.mjs"),
-                   f"{worker}:{directory}/tests/shared-checks.test.mjs")
-            result = docker("exec", worker, "node", "--test",
-                            f"{directory}/tests/shared-checks.test.mjs", timeout=120, check=False)
+            copy_browser_helpers(worker, directory)
+            docker(
+                "cp",
+                str(HERE / "tests/shared-checks.test.mjs"),
+                f"{worker}:{directory}/tests/shared-checks.test.mjs",
+            )
+            result = docker(
+                "exec",
+                worker,
+                "node",
+                "--test",
+                f"{directory}/tests/shared-checks.test.mjs",
+                timeout=120,
+                check=False,
+            )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 

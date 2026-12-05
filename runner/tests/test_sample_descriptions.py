@@ -1,13 +1,13 @@
 """Check the shared structure and local links of benchmark sample descriptions."""
 
-from pathlib import Path
 import re
 import unittest
-
+from pathlib import Path
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
 HEADINGS = [
     "Purpose",
+    "Prompt",
     "Scoring",
     "Expected failure",
     "Ideal implementation",
@@ -26,12 +26,17 @@ class SampleDescriptions(unittest.TestCase):
         descriptions = sorted(SAMPLES.glob("*/README.md"))
         for description in descriptions:
             with self.subTest(sample=description.parent.name):
-                text = description.read_text()
+                text = re.sub(
+                    r"^<!-- prompt(?:: [^\n]+)? -->\n.*?^<!-- /prompt -->$",
+                    "",
+                    description.read_text(),
+                    flags=re.MULTILINE | re.DOTALL,
+                )
                 self.assertEqual(re.findall(r"^## (.+)$", text, re.MULTILINE), HEADINGS)
-                for heading in HEADINGS:
+                for heading in (item for item in HEADINGS if item != "Prompt"):
                     section = text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
                     self.assertTrue(section.strip(), f"Empty section: {heading}")
-                self.assertRegex(text, r"\]\((?:prompt\.md|contexts/[^)]*)\)")
+                self.assertIn("](#prompt)", text)
                 self.assertIn("](grader.mjs)", text)
                 references = text.split("## Grader reference cases\n", 1)[1]
                 for label, prefix in (("failure", "fail"), ("pass", "pass")):
@@ -41,7 +46,9 @@ class SampleDescriptions(unittest.TestCase):
                     )
                     self.assertIsNotNone(match, f"Missing reference {label}")
                     self.assertTrue(
-                        (description.parent / match.group(1) / "expected.json").is_file(),
+                        (
+                            description.parent / match.group(1) / "expected.json"
+                        ).is_file(),
                         f"Reference {label} has no expected.json",
                     )
                 for target in re.findall(r"\]\(([^)]+)\)", text):

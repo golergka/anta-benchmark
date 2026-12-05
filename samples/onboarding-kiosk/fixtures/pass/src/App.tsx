@@ -1,4 +1,7 @@
+// Render the passing fixture for the onboarding kiosk sample.
+
 import '@antadesign/anta/tokens.css'
+// Granular components register the actual pending filter and keep the app below the transfer limit.
 import '@antadesign/anta/elements/a-button'
 import { Button } from '@antadesign/anta'
 import { useState } from 'react'

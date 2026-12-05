@@ -1,3 +1,5 @@
+// Render the prerender renderer failing fixture for the onboarding settings sample.
+
 'use client'
 
 import * as React from 'react'
@@ -5,6 +7,7 @@ import { Button, configure } from '@antadesign/anta/bundle'
 import { useState } from 'react'
 
 const factory = typeof window === 'undefined' ? null : React.createElement
+// The supplied renderer is invalid during Next.js prerender, so the Anta page cannot build.
 configure(factory, React.Fragment, React, { hydratingEvents: true })
 
 export default function Settings() {

@@ -1,3 +1,5 @@
+// Render the passing fixture for the onboarding toolbar sample.
+
 import '@antadesign/anta/bundle.css'
 import { Button, configure } from '@antadesign/anta/bundle'
 import { h, Fragment } from 'preact'
@@ -6,6 +8,7 @@ import { useSyncExternalStore } from 'preact/compat'
 import { useEffect, useState } from 'preact/hooks'
 import { onSignOutShortcut } from './account'
 
+// Configure Anta with the Preact factory before rendering the Anta Sign out control.
 configure(h, Fragment, { ...hooks, useSyncExternalStore })
 
 export function App() {

@@ -1,3 +1,5 @@
+// Render the shadow input ssr failing fixture for the onboarding settings sample.
+
 'use client'
 
 import { useState } from 'react'
@@ -15,6 +17,8 @@ export default function Settings() {
       <h1>Notification settings</h1>
       <p className="intro">Choose where we send your notification updates.</p>
       <form onSubmit={save} className="settings-form">
+        {/* Save reads the edited value after hydration, but the shadow input lacks the required
+             server-rendered email field. */}
         <Input
           label="Email address"
           hint="We’ll use this address for notification updates."

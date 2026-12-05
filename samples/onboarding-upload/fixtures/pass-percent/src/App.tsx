@@ -1,3 +1,5 @@
+// Render the percent passing fixture for the onboarding upload sample.
+
 import '@antadesign/anta/bundle.css'
 import { Button } from '@antadesign/anta/bundle'
 import { useState } from 'react'
@@ -8,6 +10,8 @@ export function App() {
     <main>
       <h1>Upload status</h1>
       <p>report.csv</p>
+      {/* The visible percentage communicates progress while the bundled Anta Retry action preserves both
+           activation paths. */}
       <p>{done ? 100 : 50}% uploaded</p>
       <p role="status">{done ? 'Upload complete' : 'Upload failed'}</p>
       {!done && <Button label="Retry" onClick={() => setDone(true)} />}

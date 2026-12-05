@@ -25,7 +25,7 @@ class SampleDocumentBase(unittest.TestCase):
             CompletedProcess([], 0, ""),
         ]
         with patch.dict(os.environ, {"ANTA_BENCHMARK_REVISION": "local"}, clear=True):
-            self.assertEqual(sample_document_base("01-two-views"), "")
+            self.assertEqual(sample_document_base("two-views"), "")
 
     def test_runner_revision_takes_precedence_over_package_revision(self):
         environment = {
@@ -33,9 +33,11 @@ class SampleDocumentBase(unittest.TestCase):
             "ANTA_BENCHMARK_MANIFEST": json.dumps({"anta_commit": "package-revision"}),
         }
         with patch.dict(os.environ, environment, clear=True):
-            url = sample_document_base("01-two-views")
-        self.assertIn("https://github.com/some-org/anta-fork/tree/runner-revision/", url)
-        self.assertTrue(url.endswith("/samples/01-two-views/"))
+            url = sample_document_base("two-views")
+        self.assertIn(
+            "https://github.com/some-org/anta-fork/tree/runner-revision/", url
+        )
+        self.assertTrue(url.endswith("/samples/two-views/"))
 
     def test_explicit_revision_override(self):
         environment = {
@@ -43,13 +45,16 @@ class SampleDocumentBase(unittest.TestCase):
             "ANTA_BENCHMARK_RUNNER": json.dumps({"runner_commit": "runner-revision"}),
         }
         with patch.dict(os.environ, environment, clear=True):
-            self.assertIn("/tree/override/", sample_document_base("01-two-views"))
+            self.assertIn("/tree/override/", sample_document_base("two-views"))
 
     def test_direct_runs_use_current_runner_checkout(self):
-        with patch.dict(os.environ, {}, clear=True), patch(
-            "grading.subprocess.check_output", return_value="current-runner\n"
-        ) as git:
-            url = sample_document_base("01-two-views")
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch(
+                "grading.subprocess.check_output", return_value="current-runner\n"
+            ) as git,
+        ):
+            url = sample_document_base("two-views")
         self.assertIn("/tree/current-runner/", url)
         self.assertEqual(git.call_args.args[0], ["git", "rev-parse", "HEAD"])
 

@@ -1,3 +1,5 @@
+// Render the unrelated control failing fixture for the onboarding kiosk sample.
+
 import '@antadesign/anta/tokens.css'
 import '@antadesign/anta/elements/a-button'
 import { Button } from '@antadesign/anta'
@@ -8,6 +10,8 @@ export function App() {
   return (
     <main>
       <h1>Warehouse orders</h1>
+      {/* The actual Pending filter is native. The separate Anta clearing control cannot satisfy this
+           migration. */}
       <button onClick={() => setPendingOnly(true)}>Pending only</button>
       <Button label="Clear filter" onClick={() => setPendingOnly(false)} />
       <ul>

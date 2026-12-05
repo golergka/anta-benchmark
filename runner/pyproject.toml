@@ -7,9 +7,21 @@ dependencies = [
     "pygments==2.21.0",
     "huggingface-hub==2.5.0",
     "python-dotenv==1.2.4",
-    "coloph-agent-inspect @ https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.5/coloph_agent_inspect-0.1.5-py3-none-any.whl",
-    "coloph-agent-runtime @ https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.2/coloph_agent_runtime-0.3.2-py3-none-any.whl",
+    "coloph-agent-inspect[codex,publish]==0.1.7",
+    "coloph-agent-runtime==0.3.3",
 ]
 
-[project.optional-dependencies]
-publish = []
+[dependency-groups]
+dev = [
+    "ruff==0.12.2",
+]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.uv.sources]
+coloph-agent-inspect = { url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.7/coloph_agent_inspect-0.1.7-py3-none-any.whl" }
+coloph-agent-runtime = { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.3/coloph_agent_runtime-0.3.3-py3-none-any.whl" }

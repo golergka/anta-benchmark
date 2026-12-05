@@ -1,0 +1,27 @@
+// Render the failing fixture for the email validation sample.
+
+import { useState } from 'react'
+import { Input } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+export function App() {
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState('')
+  return (
+    <main>
+      <h1>Account contact</h1>
+      <section>
+        <p>We use this address for notifications.</p>
+        {/* The Input handler stores its event instead of text, so email validation cannot read a string. */}
+        <Input
+          label="Email"
+          value={email}
+          onValueChange={(e) => setEmail(e)}
+          onBlur={() =>
+            setError(email.includes('@') ? '' : 'Enter a valid email address')
+          }
+        />
+        {error && <p role="alert">{error}</p>}
+      </section>
+    </main>
+  )
+}

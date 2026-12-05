@@ -1,19 +1,23 @@
+// Check scoring and error handling without starting Chromium.
+
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { gradeChecks } from '../suite.mjs'
+import { gradeChecks } from '../browser/suite.mjs'
 
 test('separates behavior and use on a fresh page', async () => {
   let state = 0
   const grade = await gradeChecks(
     {
-      async behavior({ check }) {
+      async behavior({ check, failures }) {
         await check('behavior', () => {
           state = 1
           return true
         })
+        return failures()
       },
-      async use() {
-        return state === 0
+      async use({ requireUse, failures }) {
+        await requireUse('State must be reset', () => state === 0)
+        return failures()
       },
     },
     {
@@ -26,49 +30,96 @@ test('separates behavior and use on a fresh page', async () => {
   assert.equal(grade.use, true)
 })
 
-test('requires both checks and reports use errors independently', async () => {
+test('requires both exported functions and both failure arrays', async () => {
+  for (const invalid of [async () => [], { behavior() {} }]) {
+    await assert.rejects(gradeChecks(invalid), /export behavior and use/)
+  }
+  const passing = () => []
+  for (const invalid of [
+    () => false,
+    () => undefined,
+    () => [''],
+    () => [null],
+  ]) {
+    await assert.rejects(
+      gradeChecks({ behavior: invalid, use: passing }),
+      /behavior must return an array/,
+    )
+    await assert.rejects(
+      gradeChecks({ behavior: passing, use: invalid }),
+      /use must return an array/,
+    )
+  }
+})
+
+test('scores observed and returned failures once per check', async () => {
+  const grade = await gradeChecks({
+    async behavior({ check, checkGroup, failures }) {
+      await check('the action works', () => true)
+      await check('a control is missing', () => false)
+      await checkGroup(
+        'initial',
+        { selection: 'Select A.', text: 'Show view A.' },
+        () => ({
+          selection: true,
+          text: false,
+        }),
+      )
+      return [...failures(), 'a source requirement affects behavior']
+    },
+    async use({ requireUse, failures }) {
+      await requireUse('Expected an Anta Button.', () => false)
+      return [...failures(), 'Expected an Anta Switch.']
+    },
+  })
+  assert.equal(grade.behaviorScore, 2 / 5)
+  assert.deepEqual(grade.behaviorFailures, [
+    'a control is missing',
+    'Show view A.',
+    'a source requirement affects behavior',
+  ])
+  assert.deepEqual(grade.checkLabels.initial, {
+    selection: 'Select A.',
+    text: 'Show view A.',
+  })
+  assert.equal(grade.use, false)
+  assert.deepEqual(grade.useFailures, [
+    'Expected an Anta Button.',
+    'Expected an Anta Switch.',
+  ])
+})
+
+test('rejects duplicate step names even when checks run concurrently', async () => {
   await assert.rejects(
-    gradeChecks({ behavior() {} }, { reload: async () => {} }),
-    /behavior and use/,
-  )
-  const grade = await gradeChecks(
-    {
-      async behavior({ check }) {
-        await check('behavior', () => true)
+    gradeChecks({
+      async behavior({ check, failures }) {
+        await Promise.all([
+          check('Open the menu', () => true),
+          check('Open the menu', () => false),
+        ])
+        return failures()
       },
       async use() {
-        throw new Error('missing control')
+        return []
       },
-    },
-    { reload: async () => {}, isInteractionFailure: () => true },
-  )
-  assert.equal(grade.behaviorScore, 1)
-  assert.equal(grade.use, false)
-  assert.equal(grade.useError, 'missing control')
-})
-
-test('rejects a false Anta-use result without an authored failure', async () => {
-  await assert.rejects(
-    gradeChecks(
-      {
-        async behavior({ check }) {
-          await check('Control is visible', () => true)
-        },
-        async use() {
-          return false
-        },
-      },
-      { reload: async () => {} },
-    ),
-    /must provide messages/,
+    }),
+    /Duplicate behavior check: Open the menu/,
   )
 })
 
-test('retains earlier failures when a later use check cannot complete', async () => {
+test('failed interaction preserves completed and blocked measurements', async () => {
   const grade = await gradeChecks(
     {
-      async behavior({ check }) {
-        await check('Control is visible', () => true)
+      async behavior({ checkGroup, check, failures }) {
+        await check('Start', () => true)
+        await checkGroup(
+          'Initial view',
+          { selection: 'Select the first tab.', text: 'Show the first view.' },
+          () => {
+            throw new Error('missing control')
+          },
+        )
+        return failures()
       },
       async use({ requireUse }) {
         await requireUse('The menu is missing.', () => false)
@@ -76,10 +127,24 @@ test('retains earlier failures when a later use check cannot complete', async ()
       },
     },
     {
-      reload: async () => {},
-      isInteractionFailure: (error) => error.message === 'detached control',
+      isInteractionFailure: (error) =>
+        ['missing control', 'detached control'].includes(error.message),
     },
   )
+  assert.equal(grade.behaviorScore, 1 / 3)
+  assert.deepEqual(grade.steps['Initial view'], {
+    selection: false,
+    text: false,
+  })
+  assert.equal(
+    grade.diagnostics.interactionErrors['Initial view'],
+    'missing control',
+  )
+  assert.deepEqual(grade.behaviorFailures, [
+    'Select the first tab.',
+    'Show the first view.',
+    'missing control',
+  ])
   assert.deepEqual(grade.useFailures, [
     'The menu is missing.',
     'The Anta-use check could not complete: detached control',
@@ -93,68 +158,29 @@ test('checks use when behavior setup fails', async () => {
         throw new Error('missing control')
       },
       async use() {
-        return true
+        return []
       },
     },
-    { reload: async () => {}, isInteractionFailure: () => true },
+    { isInteractionFailure: () => true },
   )
   assert.equal(grade.behaviorScore, 0)
   assert.equal(grade.use, true)
   assert.equal(grade.diagnostics.interactionError, 'missing control')
 })
 
-test('rejects missing use results', async () => {
-  await assert.rejects(
-    gradeChecks(
-      async ({ check }) => {
-        await check('behavior', () => true)
-        return null
-      },
-      { reload: async () => {} },
-    ),
-    /Invalid grading result/,
-  )
-  await assert.rejects(
-    gradeChecks(
-      {
-        async behavior({ check }) {
-          await check('behavior', () => true)
-        },
-        async use() {},
-      },
-      { reload: async () => {} },
-    ),
-    /boolean Anta use/,
-  )
-})
-
-test('records a failed legacy grader instead of omitting either score', async () => {
-  const grade = await gradeChecks(
-    async () => {
-      throw new Error('missing control')
-    },
-    { reload: async () => {}, isInteractionFailure: () => true },
-  )
-  assert.equal(grade.use, false)
-  assert.equal(grade.behaviorScore, 0)
-  assert.equal(grade.useError, 'missing control')
-})
-
 test('surfaces grader programming errors', async () => {
   await assert.rejects(
-    gradeChecks(
-      {
-        async behavior({ check }) {
-          await check('broken', () => {
-            throw new TypeError('grader defect')
-          })
-        },
-        async use() {
-          return true
-        },
+    gradeChecks({
+      async behavior({ check }) {
+        await check('broken', () => {
+          throw new TypeError('grader defect')
+        })
+        return []
       },
-      { reload: async () => {} },
-    ),
+      async use() {
+        return []
+      },
+    }),
     /grader defect/,
   )
 })

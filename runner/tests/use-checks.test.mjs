@@ -1,6 +1,8 @@
+// Check how Anta-use and source failures are collected.
+
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createUseChecks, validateUse } from '../use-checks.mjs'
+import { createUseChecks } from '../browser/use-checks.mjs'
 
 const locator = (count, registered = true, tag = 'a-menu') => ({
   count: async () => count,
@@ -8,33 +10,29 @@ const locator = (count, registered = true, tag = 'a-menu') => ({
 })
 
 test('use checks require an authored message', async () => {
-  const { requireUse, requireAnta } = createUseChecks(async () => true)
+  const { requireUse, checkAntaComponent } = createUseChecks(async () => true)
   await assert.rejects(
     requireUse('', () => false),
     /failure message/,
   )
-  await assert.rejects(requireAnta(locator(1), 'a-menu', ''), /description/)
-})
-
-test('a failed use score cannot omit its failure message', () => {
-  assert.throws(() => validateUse(false, []), /must provide messages/)
-  assert.throws(
-    () => validateUse(true, ['failure']),
-    /agree with the use result/,
+  await assert.rejects(
+    checkAntaComponent(locator(1), 'a-menu', ''),
+    /description/,
   )
-  assert.throws(() => validateUse(false, ['']), /nonempty message/)
-  assert.doesNotThrow(() => validateUse(false, ['missing menu']))
-  assert.doesNotThrow(() => validateUse(null, []))
 })
 
 test('independent failures retain their specific reasons', async () => {
-  const { requireUse, requireAnta, useFailures } = createUseChecks(
+  const { requireUse, checkAntaComponent, useFailures } = createUseChecks(
     async () => false,
   )
   const checks = await Promise.all([
-    requireAnta(locator(0), 'a-menu', 'actions menu'),
-    requireAnta(locator(1, false, 'a-dialog'), 'a-dialog', 'settings dialog'),
-    requireAnta(locator(1, true, 'a-button'), 'a-button', 'save button'),
+    checkAntaComponent(locator(0), 'a-menu', 'actions menu'),
+    checkAntaComponent(
+      locator(1, false, 'a-dialog'),
+      'a-dialog',
+      'settings dialog',
+    ),
+    checkAntaComponent(locator(1, true, 'a-button'), 'a-button', 'save button'),
     requireUse('The title region is missing.', () => false),
   ])
   assert.deepEqual(checks, [false, false, false, false])
@@ -50,8 +48,12 @@ test('independent failures retain their specific reasons', async () => {
 })
 
 test('a different element reports its actual tag', async () => {
-  const { requireAnta, useFailures } = createUseChecks(async () => false)
-  await requireAnta(locator(1, true, 'button'), 'a-button', 'save button')
+  const { checkAntaComponent, useFailures } = createUseChecks(async () => false)
+  await checkAntaComponent(
+    locator(1, true, 'button'),
+    'a-button',
+    'save button',
+  )
   assert.deepEqual(useFailures, [
     'Expected the save button to be a-button; found button.',
   ])
@@ -79,13 +81,16 @@ test('exceptions include the requirement and do not prevent later checks', async
 })
 
 test('passing checks do not add failures', async () => {
-  const { requireAnta, useFailures } = createUseChecks(async () => true)
-  assert.equal(await requireAnta(locator(1), 'a-menu', 'actions menu'), true)
+  const { checkAntaComponent, useFailures } = createUseChecks(async () => true)
+  assert.equal(
+    await checkAntaComponent(locator(1), 'a-menu', 'actions menu'),
+    true,
+  )
   assert.deepEqual(useFailures, [])
 })
 
 test('source checks require messages and collect all failures', async () => {
-  const { createSourceChecks } = await import('../use-checks.mjs')
+  const { createSourceChecks } = await import('../browser/use-checks.mjs')
   const { requireSource, sourceFailures, sourceResults } = createSourceChecks()
   await assert.rejects(
     requireSource('', () => false),

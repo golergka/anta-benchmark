@@ -1,3 +1,5 @@
+// Check renderer probes against Anta and Preact in Chromium.
+
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
@@ -9,9 +11,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { observePrerender } from '../prerender-spy.mts'
-import { startRendererSpy } from '../renderer-spy.mts'
-import { attachServerRendererSpy } from '../server-renderer-spy.mts'
+import { observePrerender } from '../browser/prerender-spy.mts'
+import { startRendererSpy } from '../browser/renderer-spy.mts'
+import { attachServerRendererSpy } from '../browser/server-renderer-spy.mts'
 
 const project = process.env.ANTA_RENDERER_TEST_WORKSPACE ?? '/workspace'
 const requireProject = createRequire(join(project, 'package.json'))

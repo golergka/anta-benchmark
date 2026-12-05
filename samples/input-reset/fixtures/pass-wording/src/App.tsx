@@ -1,0 +1,22 @@
+// Render the wording passing fixture for the input reset sample.
+
+import { useState } from 'react'
+import { Input } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+export function App() {
+  const [p, setP] = useState('Ada')
+  return (
+    <main>
+      {/* Reset synchronizes the preview even though this fixture uses different prose for the readout. */}
+      <form onReset={() => setTimeout(() => setP('Ada'))}>
+        <Input
+          label="Name"
+          defaultValue="Ada"
+          onInput={(e) => setP(e.target.value)}
+        />
+        <button type="reset">Reset</button>
+      </form>
+      <p>Current value: {p}</p>
+    </main>
+  )
+}

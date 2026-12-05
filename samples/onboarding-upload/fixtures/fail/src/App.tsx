@@ -1,3 +1,5 @@
+// Render the failing fixture for the onboarding upload sample.
+
 import { useState } from 'react'
 
 export function App() {
@@ -12,7 +14,13 @@ export function App() {
         max={100}
       />
       <p role="status">{done ? 'Upload complete' : 'Upload failed'}</p>
-      {!done && <button onClick={() => setDone(true)}>Retry</button>}
+      {!done && (
+        /* The native Retry action preserves the retry paths without migrating the control to Anta. */ <button
+          onClick={() => setDone(true)}
+        >
+          Retry
+        </button>
+      )}
     </main>
   )
 }

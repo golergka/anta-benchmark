@@ -1,17 +1,23 @@
-import { isInteractionFailure, withBrowser } from '../../runner/browser.mjs'
+// Grade whether submitted code meets the `Install Anta in an empty project` task.
+
+import { withBrowser } from '../../runner/browser/browser.mjs'
 import {
   productionApp,
   SubmissionBuildError,
   declaresRuntimeAnta,
-} from '../../runner/onboarding.mjs'
-import { createCheck } from '../../runner/suite.mjs'
-import { createUseChecks } from '../../runner/use-checks.mjs'
+} from '../../runner/browser/onboarding.mjs'
+
+export const environment = 'host'
 
 const buildStep = 'Project builds'
 const emptyStep = 'App remains empty'
 
-async function behavior(steps, diagnostics, browserErrors) {
-  const check = createCheck(steps, diagnostics, isInteractionFailure)
+export async function behavior({
+  check,
+  diagnostics,
+  browserErrors,
+  failures,
+}) {
   try {
     await productionApp('project-build', async (appOrigin) => {
       await check(buildStep, () => true)
@@ -45,29 +51,19 @@ async function behavior(steps, diagnostics, browserErrors) {
     })
   } catch (error) {
     if (!(error instanceof SubmissionBuildError)) throw error
-    await check(buildStep, () => false)
-    await check(emptyStep, () => false)
+    await check(buildStep, () => false, error.message)
+    await check(
+      emptyStep,
+      () => false,
+      'The empty app could not be checked because the build failed.',
+    )
     diagnostics.buildError = error.message
     diagnostics.blockedChecks = { [emptyStep]: buildStep }
   }
+  return failures()
 }
 
-const steps = {}
-const diagnostics = {}
-const browserErrors = []
-const { useFailures, requireUse } = createUseChecks()
-const usePassed = await declaresRuntimeAnta(requireUse)
-await behavior(steps, diagnostics, browserErrors)
-const results = Object.values(steps)
-const behaviorScore = results.filter(Boolean).length / results.length
-console.log(
-  JSON.stringify({
-    use: usePassed,
-    useFailures,
-    behavior: behaviorScore === 1,
-    behaviorScore,
-    steps,
-    diagnostics,
-    browserErrors,
-  }),
-)
+export async function use({ requireUse, failures }) {
+  await declaresRuntimeAnta(requireUse)
+  return failures()
+}

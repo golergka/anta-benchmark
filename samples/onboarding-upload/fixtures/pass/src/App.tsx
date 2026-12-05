@@ -1,4 +1,7 @@
+// Render the passing fixture for the onboarding upload sample.
+
 import '@antadesign/anta/bundle.css'
+// The full bundle registers the Retry Button and satisfies the required import route.
 import { Button } from '@antadesign/anta/bundle'
 import { useState } from 'react'
 

@@ -1,3 +1,5 @@
+// Render the failing fixture for the onboarding kiosk sample.
+
 import { useState } from 'react'
 
 export function App() {
@@ -5,6 +7,8 @@ export function App() {
   return (
     <main>
       <h1>Warehouse orders</h1>
+      {/* The native Pending control works, but it does not migrate the actual filter to Anta or use the
+           required import route. */}
       <button onClick={() => setPendingOnly(true)}>Pending only</button>
       <button onClick={() => setPendingOnly(false)}>Clear filter</button>
       <ul>
