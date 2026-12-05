@@ -255,6 +255,28 @@ Luna settings against the pinned package. The public viewer keeps the complete
 log. Its app files, submitted sources, and original sessions share one archive
 because the Space reached its file limit.
 
+### Independent commands beside Tabs
+
+The focused comparison reduced Anta use from 5/8 to 2/8. Mean behavior rose
+from 42.5% to 46.7%, and both packages earned zero full passes. The candidate
+lost use credit on both close tasks and a keyboard navigation task. No case
+gained it. Both close-task submissions read the updated API before building
+their own tab strips. The pin task used native tabs with both packages.
+
+The candidate fixes raw tab navigation from a sibling input and adds
+`TabOption.action` outside the accessible tablist. A production Astro
+and Preact app built from the evaluated tarball verified keyboard navigation,
+independent pinning, and focus restoration after close. The complete flow
+passed in Chromium and in five repeats each in Firefox and WebKit. One
+exploratory WebKit read returned a different `.selected` property value
+from the CSS selection state. The final repeats did not reproduce that
+disagreement. All 418 root tests passed.
+
+Inspect tasks `cnMfRvxX9gZj` and `B4xYeWKkQYZh` matched the prompts,
+developer instruction, runtime, model, and effort. Neither reported an
+execution error. The benchmark keeps its existing pin.
+[8e6f8d5a](https://github.com/golergka/anta/commit/8e6f8d5af8abe44b00a555df8116fcdfc84804af)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
