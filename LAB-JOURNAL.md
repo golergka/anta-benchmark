@@ -534,6 +534,18 @@ Each pair used the same prompts, contexts, original developer instruction,
 runtime, model, effort, and worker limit. All four tasks finished without
 execution errors.
 
+In the full run, Anta use fell 2.8 percentage points from 84/107 (78.5%)
+to 81/107 (75.7%) against the best run of the pinned package. Mean
+behavior rose from 74.2% to 75.2%, and full passes rose from 52/107 to
+55/107. Nine samples gained use credit and twelve lost it. The panel-card
+and header-action submissions each adopted one new option and passed
+every check. Both had earned Anta-use credit with the pinned package.
+
+Inspect task `LK5kEu6ZgYpD` ran all 107 samples in 15 minutes 34 seconds
+with eight workers and zero execution errors. The audit matched prompts,
+contexts, the original developer instruction, model, effort, shuffle seed,
+and runtime to task `FXSbb2MpzS8F`. The benchmark stays pinned to `2c24e605`.
+
 ### Native links, menu actions, and onboarding setup
 
 Saved-app replays isolated the effects of changing package usage.
