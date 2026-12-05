@@ -10,7 +10,8 @@ submissions measure changes in agent performance.
 
 Automatic registration produced the largest observed gain in Anta use.
 Documentation changes helped agents find examples, with mixed score changes.
-The component API pilots gave no observed Anta-use gain.
+Several Tabs and Toast submissions used the new component APIs. Tabs
+activation raised the best full-suite use score to 81/107.
 
 ### December 5 full-suite comparison
 
@@ -483,6 +484,10 @@ Inspect retried five browser navigation failures while ten workers were
 active. Concurrency dropped to eight. The run finished with zero execution
 errors. The audit matched all prompts, contexts, original developer
 instructions, model, effort, shuffle seed, and runtime.
+
+Benchmark commit `8cb5831` pins the tested package. The rebuilt tarball
+and package tree matched the measured hashes. The 80% target requires five
+more use passes.
 
 ### Pinned package repeat
 
