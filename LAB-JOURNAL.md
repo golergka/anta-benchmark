@@ -100,6 +100,18 @@ Standalone Escape reached the app handler. Inside Dialog, the first Escape
 closed Tooltip and kept focus. The second closed Dialog and restored focus.
 [72fbc152](https://github.com/golergka/anta/commit/72fbc152d12c76ba7f39cff7f20503a731b7c40f)
 
+The combined full run held Anta use at 78/107 (72.9%). Mean behavior went
+from 71.5% to 70.5%, and full passes went from 50/107 to 49/107. Eight
+samples gained use credit and eight lost it. The first controller stalled.
+The retry kept three completed samples and finished the same evaluation
+with no unresolved execution errors. The prompts, cue, model, effort, and
+Docker image matched the previous full run. Inspect task `kdbjm8gWbPBZ`
+records the run.
+
+Benchmark commit `52a0e5d` pins the compatibility repair at the same Anta-use
+score. The rebuilt package matched the tested tarball. The 80% target requires
+86 Anta-use passes out of 107.
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
