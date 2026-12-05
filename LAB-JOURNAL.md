@@ -428,6 +428,29 @@ server markup, hydration, native timestamps, and form state and focus
 across Panel maximization and restore.
 [f53878ab](https://github.com/golergka/anta/commit/f53878ab4f9912798b5cbee9e810caebac158ba9)
 
+### Copy a live region by ID
+
+In the focused comparison, Anta use rose from 2/4 to 4/4, mean behavior
+rose from 41.7% to 100%, and full passes rose from 0/4 to 4/4. The new use
+passes came from the Card and Menu controls. The two clipboard samples kept
+their Anta-use passes and both adopted `copyFrom`. Their behavior rose from
+0% and 66.7% to 100%.
+
+A replay of the saved summary app kept Anta-use credit. Its behavior rose
+from 0/2 to 2/2 after the app pointed the copy action at the summary ID and
+the package emitted a native heading in clipboard HTML. The app kept its
+separate toolbar. The clipboard contained the refreshed content and
+excluded both action labels.
+
+Inspect tasks `EghXpX5u7kkN` and `k2sZCzbiKKHk` matched the four prompts,
+developer cue, runtime, model, and effort. Both finished with zero
+execution errors. The focused Copy and Breadcrumbs suite passed 160 checks.
+The exact package passed Astro and Preact checks in Chromium, Firefox, and
+WebKit for server markup, hydration, current rich content, and ancestor
+copy. Plain text still joins adjacent block contents when the DOM has no
+space between them.
+[e3d708cb](https://github.com/golergka/anta/commit/e3d708cbf274ccc33e876d9a9f151d7e71f75d25)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
