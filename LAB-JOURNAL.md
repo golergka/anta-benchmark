@@ -407,6 +407,27 @@ shuffle seed. Inspect retried one grader timeout.
 Both runs finished with zero execution errors. The repeat took 21 minutes
 36 seconds.
 
+### Panel surfaces, initials colors, and timestamps
+
+Anta use fell from 4/8 to 3/8 and full passes fell from 3/8 to 2/8.
+Mean behavior fell from 67.5% to 50.8%. The four target samples earned
+no Anta-use credit in either run. The candidate submissions used none
+of the new APIs. The lost Anta-use pass was an Input reset control.
+
+The candidate adds a padded, content-sized Panel, themed Avatar initials,
+and native timestamps inside Anta Text. The saved apps had used custom
+settings surfaces, initials badges, or timestamp markup for these cases.
+The focused result did not establish an adoption gain.
+
+Inspect tasks `cpFEVeV6Q6pc` and `nyJrg29NamcQ` matched all eight prompts,
+the developer instruction in the original sessions, runtime, model, and
+effort. Both finished with zero execution errors. All 413 root tests
+passed. The exact tarball passed Astro and Preact production checks in
+Chromium, Firefox, and WebKit at 480 and 900 pixels. The tests covered
+server markup, hydration, native timestamps, and form state and focus
+across Panel maximization and restore.
+[f53878ab](https://github.com/golergka/anta/commit/f53878ab4f9912798b5cbee9e810caebac158ba9)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
