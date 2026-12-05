@@ -393,6 +393,41 @@ the developer instruction, runtime, model, and effort. Both finished with
 zero execution errors.
 [3cac9874](https://github.com/golergka/anta/commit/3cac9874)
 
+### Card and Toast with import and focus fixes
+
+Anta use fell from 80/107 (74.8%) to 78/107 (72.9%). Mean behavior stayed
+at 70.8% to one decimal place. Full passes fell from 49/107 to 44/107.
+Ten samples gained use credit and twelve lost it. The candidate passed
+8 of the 20 samples that missed in both pinned runs and missed 9 of the
+71 samples that passed in both. The benchmark keeps its existing pin.
+
+Five submissions that missed in both pinned runs used the new APIs and
+earned use credit. Two used the Card regions and three used the
+declarative Toast. The queued Toast passed all its behavior checks.
+The full candidate run finished in 12 minutes 14 seconds with ten
+parallel slots and zero execution errors. Inspect task `hBqcARWqSJQW`
+matched the pinned prompts, contexts, developer instruction, runtime,
+model, effort, and shuffle seed.
+[18bcf96a](https://github.com/golergka/anta/commit/18bcf96a7182b151c9d0d1ce254cd484c1b72e74)
+
+A matched repeat of those five selected samples raised Anta use from
+1/5 to 4/5 and mean behavior from 50.0% to 63.3%. Full passes rose
+from 0/5 to 1/5. All three Toast submissions again used the new API
+and gained use credit. The scrolling Card again used the new regions
+and passed use in both variants. The other Card sample missed use in
+both variants. Inspect tasks `EbubLWkiAFc3` and `2d7g3vfYcjTs` used
+three slots each and finished without execution errors.
+
+The exact tarball passed Astro and Preact production checks in Chromium,
+Firefox, and WebKit. The checks covered server-rendered markup during
+hydration, browser registration, manual registration, Worker rendering,
+Card scrolling, Toast dismissal, Button focus, and legacy stylesheet
+imports. All 413 root tests and all 216 installed browser checks passed.
+One WebKit countdown test failed on a fixed delay during the full run.
+The countdown assets matched the earlier candidate. The test now waits
+for visible progress.
+[6a8e768d](https://github.com/golergka/anta/commit/6a8e768d)
+
 ### Pinned package repeat
 
 Anta use fell 1.9 percentage points with the package held fixed, from
