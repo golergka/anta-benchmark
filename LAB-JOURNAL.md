@@ -243,6 +243,18 @@ control sample completed on retry after a grader timeout. Inspect tasks
 `HmtfGZWXwCos` and `UZ9whwsEYQrg` finished with zero remaining errors.
 [a14f4f70](https://github.com/golergka/anta/commit/a14f4f70774a958e7ec9796fa4af2fba739deef0)
 
+In the full comparison, Anta use fell from 80/107 (74.8%) to 76/107
+(71.0%). Mean behavior rose from 70.8% to 70.9%, and full passes fell
+from 49/107 to 45/107. Six samples gained Anta-use credit and ten lost it.
+The benchmark keeps the higher-scoring `6d94b637` package pinned.
+
+Inspect task `d4AFhNpfHBUw` finished all 107 samples without execution
+errors. The audit matched every sample prompt and context, the shared
+developer instruction in each original session, the runtime, and low-effort
+Luna settings against the pinned package. The public viewer keeps the complete
+log. Its app files, submitted sources, and original sessions share one archive
+because the Space reached its file limit.
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
