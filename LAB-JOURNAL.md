@@ -451,6 +451,19 @@ copy. Plain text still joins adjacent block contents when the DOM has no
 space between them.
 [e3d708cb](https://github.com/golergka/anta/commit/e3d708cbf274ccc33e876d9a9f151d7e71f75d25)
 
+### CSS import compatibility
+
+The two pinned runs recorded 11 first-build errors across nine samples
+that imported `dist/reset.css` or `dist/bundle.css`. Every submission
+corrected the path and built. The median time from error to build was
+7.3 seconds. No paired benchmark score is available for the aliases.
+
+Vite reproduced both failures with the original tarball. With the
+aliases, importing both names for each file emitted the same stylesheet
+bytes as the canonical imports. The two packages differ only in their
+manifest and changelog. All 20 package CSS tests passed.
+[25b3c41a](https://github.com/golergka/anta/commit/25b3c41acc3f17127a6b5c855d7658c94a5845f8)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
