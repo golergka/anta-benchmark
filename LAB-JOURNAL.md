@@ -12,6 +12,53 @@ Automatic registration produced the largest observed gain in Anta use.
 Documentation changes helped agents find examples, with mixed score changes.
 The component API pilots gave no observed Anta-use gain.
 
+### December 5 full-suite comparison
+
+The integrated package raised Anta use **14.0 points** (63/107 → 78/107).
+Mean behavior rose **6.2 points** (65.3% → 71.5%). Full passes rose from
+42/107 to 50/107. Twenty-two samples gained use credit and seven lost it.
+
+Each row used the same 107 samples, prompts, setup, grader, and Docker image.
+The runner used Luna at low effort, shuffle seed `710`, and `Use anta.design.`
+The runner started from `3fee3a0`. Only the Anta submodule revision differed
+in candidate checkouts. All five runs finished with zero execution errors.
+
+| Anta change | Anta revision | Anta use | Mean behavior | Full passes | Inspect task |
+| --- | --- | ---: | ---: | ---: | --- |
+| Frozen reference | `cb2704e0` | 63/107 (58.9%) | 65.3% | 42/107 | `co5SvRkj9yNEgiNyKiNXRb` |
+| Browser JSX registration | `b440651c` | 73/107 (68.2%) | 71.8% | 49/107 | `7XWxf4MDrjVR` |
+| Browser JSX registration, fresh repeat | `b440651c` | 68/107 (63.6%) | 66.9% | 42/107 | `eV3F7pHZesdL` |
+| Registration and declaration annotations | `dcea8632` | 68/107 (63.6%) | 73.6% | 45/107 | `Lu9PPLddAqFX` |
+| Registration, searchable exports, and Tooltip Escape | `30ba8ab5` | 78/107 (72.9%) | 71.5% | 50/107 | `ZKrhRUR6Rt2H` |
+
+Browser registration averaged 65.9% Anta use over its two full runs. The
+5-pass difference shows variation with the package held fixed. The integrated
+package cleared the 70% target in one full run. Benchmark commit `0c0ade8`
+pins that package. Its rebuilt tarball matched the tested tarball.
+
+### December 5 focused comparisons
+
+The focused runs selected known failures and passing controls. Their scores
+describe those samples. The full-suite results measure overall Anta use.
+
+| Change | Benchmark outcome | Anta revision |
+| --- | --- | --- |
+| Register elements when browser JSX wrappers render | Anta use 0/8 → 7/8 and full passes 0/8 → 4/8. Seven saved submissions also gained Anta-use credit. On three cases with a fresh control, Anta use rose from 0/3 to 2/3. | [b440651c](https://github.com/golergka/anta/commit/b440651c0e796f3dda15ad14ed4095f8752ba8e2) |
+| Package discovery guide | Anta use stayed at 0/8. Most agents gave no evidence of reading the guide. | [c3f976db](https://github.com/golergka/anta/commit/c3f976db54b4cddd3a832a74364c3ccf153fa184) |
+| Closable Tabs | The first screen rose from 0/8 to 2/8 through unchanged Input cases. The corrected Tabs API earned no Anta-use credit in its two target cases. | [cbb8ce8a](https://github.com/golergka/anta/commit/cbb8ce8a61ea9f229db6c3f35508ab5a768e3488) · [ef22402b](https://github.com/golergka/anta/commit/ef22402b9e42582767a36c4ba214e9400f68dae4) |
+| Card header composition | Anta use and full passes stayed at 1/6. Mean behavior went from 91.7% to 82.0%. | [a9070e6e](https://github.com/golergka/anta/commit/a9070e6e68149b192d0ebbc0c20ce41750eaa071) |
+| Setup diagnostics command | Anta use stayed at 5/6. Full passes fell from 3/6 to 2/6. Five agents saw the command and zero ran it. | [b7495565](https://github.com/golergka/anta/commit/b7495565451e0d9f6431c7c1f2ae1fc7ed31ddb5) |
+| Typed Input callback | The type check caught an event passed to a value setter. Three agents used the new callback, and two used it correctly. Anta-use credit fell by two and one passes against the two registration comparisons. | [eea701d2](https://github.com/golergka/anta/commit/eea701d2095f1f9ce07fe25d8020a69be7c60642) |
+| Notes beside package declarations | Anta use rose from 0/6 in both registration runs to 4/6 in the screen. One gain followed confirmed exposure. The full trial earned 2/6 on those same samples. | [dcea8632](https://github.com/golergka/anta/commit/dcea863262aeb934072e9d88c8258010e8cbcf38) |
+| Notes on export lines | Anta use rose from 2/8 to 3/8 against a fresh control. Full passes held at 1/8 and mean behavior fell from 55.0% to 48.8%. The Tooltip gain failed all three behavior checks. | [c1491667](https://github.com/golergka/anta/commit/c1491667b2d3a4159e334f8b69e03da88d2f9a04) |
+| Card header API and example | Anta use and full passes stayed at 1/4 against a fresh control. Only a case that already passed used the new API. | [83289647](https://github.com/golergka/anta/commit/83289647f205e6c3b99529609ab119c2e1820b7c) |
+| Tooltip Escape before dialog dismissal | Two unchanged saved apps went from 0/3 to 3/3 behavior checks. Two saved controls kept full credit. A fresh screen earned 2/5 Anta-use passes against 1/5 and 4/5 in the registration comparisons. | [f9f99780](https://github.com/golergka/anta/commit/f9f99780639b62ca71c7da70e5e741b0d76faa96) |
+| Registration, searchable exports, and Tooltip Escape | A fresh screen earned 5/6 Anta-use and 3/6 full passes. Registration earned 2/6 and 3/6 Anta use. Tooltip, Expander, and Banner transcripts contained their export notes and used the corresponding component. | [30ba8ab5](https://github.com/golergka/anta/commit/30ba8ab5e75b08f268c0545155a4d34c1de87a51) |
+
+The Tooltip fix passed its focused checks in Chromium, Firefox, and WebKit.
+WebKit also exposed two pre-existing failures in the broader test harness.
+The test-only repair is separate from the benchmark pin. [0a068f32](https://github.com/golergka/anta/commit/0a068f322490c7a02b7c19dbbe5f7f4e3b020574)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
