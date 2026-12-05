@@ -112,6 +112,26 @@ Benchmark commit `52a0e5d` pins the compatibility repair at the same Anta-use
 score. The rebuilt package matched the tested tarball. The 80% target requires
 86 Anta-use passes out of 107.
 
+### Direct Toaster content
+
+Allowing direct content in `Toaster` stores left Anta use at 0/3 on the three
+target notification tasks. Across the six-sample screen, Anta use rose from
+2/6 to 3/6 because a copy-control case gained use credit. That case lost its
+behavior credit. Full passes held at 2/6, and mean behavior fell from 80.6%
+to 63.9%. Six browser checks passed for direct text and updates. The focused
+evaluation did not show higher Toaster adoption. [a938e1d0](https://github.com/golergka/anta/commit/a938e1d0c408dbba3563b1f0f0980133d3a13ee5)
+
+### Closable editor tabs
+
+The accessible close controls and package guidance raised Anta use from 1/6
+to 4/6 against a fresh control. Mean behavior rose from 36.1% to 55.6%.
+Full passes rose from 0/6 to 1/6. A transcript showed the new API and the
+submission used `closeLabel` and `onClose`. Replaying that source raised
+behavior from 1/3 to 2/3 and restored focus after close. The editor-content
+check still failed. The other two gains used the existing Tabs API.
+Inspect tasks `QWAkRgar9GqV` and `5N9fw5TwFZAc` record the comparison.
+[eeb72982](https://github.com/golergka/anta/commit/eeb72982eefdc06d2ecfe84eb95cb4f3a934acaf)
+
 ### Registration and documentation
 
 The 105-sample comparisons used Anta 0.3.39 as the frozen reference.
