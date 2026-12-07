@@ -103,7 +103,7 @@ export async function behavior({ page, check, failures, reload }) {
     const express = page.getByRole('radio', { name: /^express(?:\s|$)/i })
     if (!(await standard.isVisible()) || !(await express.isVisible()))
       return false
-    await express.click()
+    await express.press('Space', { timeout: 10000 })
     await page
       .getByRole('button', { name: 'Book dispatch' })
       .click({ timeout: 10000 })
