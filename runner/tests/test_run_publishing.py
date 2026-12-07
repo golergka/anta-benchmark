@@ -21,6 +21,19 @@ def fake_infrastructure(_auth_volume, _manifest):
     yield "controller"
 
 
+def write_completed_log(command, **kwargs):
+    log_dir = Path(command[command.index("--log-dir") + 1])
+    (log_dir / "completed.eval").touch()
+
+
+def completed_header(**kwargs):
+    return SimpleNamespace(
+        status="success",
+        results=SimpleNamespace(completed_samples=1, total_samples=1),
+        **kwargs,
+    )
+
+
 class RunPublishing(unittest.TestCase):
     def setUp(self):
         revision = patch.object(
@@ -116,7 +129,7 @@ class RunPublishing(unittest.TestCase):
             args, extra = parser.parse_known_args(["retry", str(log)])
             spec = SimpleNamespace(task_args={"cohort": "full"}, metadata={})
             with patch.object(
-                run, "read_eval_log", return_value=SimpleNamespace(eval=spec)
+                run, "read_eval_log", return_value=completed_header(eval=spec)
             ):
                 self.assertTrue(run.plan_evaluation(parser, args, extra).onboarding)
 
@@ -137,7 +150,7 @@ class RunPublishing(unittest.TestCase):
                 patch.object(sys, "argv", argv),
                 patch.object(run, "load_manifest", return_value=manifest),
                 patch.object(
-                    run, "read_eval_log", return_value=SimpleNamespace(eval=spec)
+                    run, "read_eval_log", return_value=completed_header(eval=spec)
                 ),
                 patch.object(run, "host_auth", return_value=None),
                 patch.object(run, "infrastructure", fake_infrastructure),
@@ -151,7 +164,9 @@ class RunPublishing(unittest.TestCase):
                         returncode=0, stdout="Logged in using ChatGPT", stderr=""
                     ),
                 ),
-                patch.object(run.subprocess, "run") as execute,
+                patch.object(
+                    run.subprocess, "run", side_effect=write_completed_log
+                ) as execute,
             ):
                 run.main()
             command = execute.call_args.args[0]
@@ -167,7 +182,7 @@ class RunPublishing(unittest.TestCase):
                 patch.object(sys, "argv", argv),
                 patch.object(run, "load_manifest", return_value=manifest),
                 patch.object(
-                    run, "read_eval_log", return_value=SimpleNamespace(eval=spec)
+                    run, "read_eval_log", return_value=completed_header(eval=spec)
                 ),
                 patch.object(run, "infrastructure") as infrastructure,
                 self.assertRaises(SystemExit),
@@ -192,7 +207,7 @@ class RunPublishing(unittest.TestCase):
                 ),
                 patch.object(run, "load_manifest", return_value=manifest),
                 patch.object(
-                    run, "read_eval_log", return_value=SimpleNamespace(eval=spec)
+                    run, "read_eval_log", return_value=completed_header(eval=spec)
                 ),
                 patch.object(run, "host_auth", return_value=None),
                 patch.object(run, "infrastructure", fake_infrastructure),
@@ -203,7 +218,9 @@ class RunPublishing(unittest.TestCase):
                         returncode=0, stdout="Logged in using ChatGPT", stderr=""
                     ),
                 ),
-                patch.object(run.subprocess, "run") as execute,
+                patch.object(
+                    run.subprocess, "run", side_effect=write_completed_log
+                ) as execute,
             ):
                 run.main()
             self.assertEqual(
@@ -286,6 +303,16 @@ class RunPublishing(unittest.TestCase):
                 ["b-complete.eval", "c-complete.eval"],
             )
 
+    def test_local_run_requires_a_new_evaluation_log(self):
+        with TemporaryDirectory() as directory:
+            log_dir = Path(directory)
+            previous = log_dir / "previous.eval"
+            previous.touch()
+            with self.assertRaisesRegex(SystemExit, "Inspect produced no logs"):
+                run.check_completed_logs(
+                    log_dir, {previous}, None, run.runner_revision()
+                )
+
     def test_incomplete_log_stays_local_when_inspect_exits_normally(self):
         api = SimpleNamespace(
             space_info=lambda _: SimpleNamespace(
@@ -297,9 +324,16 @@ class RunPublishing(unittest.TestCase):
             log_dir = Path(command[command.index("--log-dir") + 1])
             (log_dir / "retry.eval").touch()
 
-        for status, completed in (("error", 9), ("success", 9), ("cancelled", 10)):
+        for status, completed, local in (
+            ("error", 9, False),
+            ("success", 9, False),
+            ("cancelled", 10, False),
+            ("error", 9, True),
+            ("success", 9, True),
+            ("cancelled", 10, True),
+        ):
             with (
-                self.subTest(status=status, completed=completed),
+                self.subTest(status=status, completed=completed, local=local),
                 TemporaryDirectory() as directory,
             ):
                 header = SimpleNamespace(
@@ -314,6 +348,7 @@ class RunPublishing(unittest.TestCase):
                     "suite.py",
                     "--name",
                     "Incomplete",
+                    *(["--no-publish"] if local else []),
                     "--log-dir",
                     directory,
                 ]
@@ -583,7 +618,10 @@ class RunPublishing(unittest.TestCase):
                         returncode=0, stdout="Logged in using ChatGPT", stderr=""
                     ),
                 ),
-                patch.object(run.subprocess, "run") as evaluate,
+                patch.object(run, "read_eval_log", return_value=completed_header()),
+                patch.object(
+                    run.subprocess, "run", side_effect=write_completed_log
+                ) as evaluate,
                 patch.object(run, "HfApi") as api,
                 patch.object(run, "publish") as publish,
             ):
@@ -624,7 +662,10 @@ class RunPublishing(unittest.TestCase):
                         returncode=0, stdout="Logged in using ChatGPT", stderr=""
                     ),
                 ),
-                patch.object(run.subprocess, "run") as evaluate,
+                patch.object(run, "read_eval_log", return_value=completed_header()),
+                patch.object(
+                    run.subprocess, "run", side_effect=write_completed_log
+                ) as evaluate,
             ):
                 run.main()
             command = evaluate.call_args.args[0]

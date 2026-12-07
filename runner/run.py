@@ -489,7 +489,7 @@ def incomplete_evaluation(log, header, revision):
     return message + f"\nRetry with the original clean environment: {command}"
 
 
-def publish_completed(log_dir, previous_logs, publication, revision):
+def check_completed_logs(log_dir, previous_logs, publication, revision):
     logs = sorted(
         (set(log_dir.glob("*.eval")) | set(log_dir.glob("*.json"))) - previous_logs
     )
@@ -509,6 +509,8 @@ def publish_completed(log_dir, previous_logs, publication, revision):
             or result.completed_samples != result.total_samples
         ):
             failures.append(incomplete_evaluation(log, header, revision))
+            continue
+        if publication is None:
             continue
         try:
             print(publish(log, publication.api, publication.space_id), flush=True)
@@ -560,8 +562,7 @@ def main(argv=None):
         publication.live if publication else None,
         extra_args,
     )
-    if publication:
-        publish_completed(plan.log_dir, previous_logs, publication, revision)
+    check_completed_logs(plan.log_dir, previous_logs, publication, revision)
 
 
 if __name__ == "__main__":

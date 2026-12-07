@@ -205,11 +205,11 @@ test('component CSS and tokens are checked separately from other styles', async 
   assert.equal(select.behavior, true, JSON.stringify(select))
   const optimized = selectCss
     .replace(
-      'a-select-leading,a-select-chevron{flex:none;color:var(--text-3)}',
+      /a-select-leading,\s*a-select-chevron\s*\{\s*flex:\s*none;\s*color:\s*var\(--text-3\);?\s*\}/,
       'a-select-leading,a-select-chevron,.extra{color:var(--text-3);flex:none}',
     )
     .replace(
-      'a-select-chevron{display:inline-flex;transition:transform .15s ease}',
+      /a-select-chevron\s*\{\s*display:\s*inline-flex;\s*transition:\s*transform 0?\.15s ease;?\s*\}/,
       '',
     )
   assert.notEqual(optimized, selectCss)
@@ -233,7 +233,7 @@ test('component CSS and tokens are checked separately from other styles', async 
   )
   assert.equal(unshaped.behavior, true, JSON.stringify(unshaped))
   const missingShapes = await grade(
-    `<style>${tokens}${icon}</style><a-icon shape="arrow-left"></a-icon>`,
+    `<style>${tokens}${icon}</style><a-icon shape="check"></a-icon>`,
   )
   assert.equal(
     hasFailure(missingShapes, 'Anta component styles loaded: a-icon'),
@@ -241,7 +241,7 @@ test('component CSS and tokens are checked separately from other styles', async 
   )
   const shapes = await css('elements/a-icon.shapes.css')
   const styledIcon = await grade(
-    `<style>${tokens}${icon}${shapes}</style><a-icon shape="arrow-left"></a-icon>`,
+    `<style>${tokens}${icon}${shapes}</style><a-icon shape="check"></a-icon>`,
   )
   assert.equal(styledIcon.behavior, true, JSON.stringify(styledIcon))
 })

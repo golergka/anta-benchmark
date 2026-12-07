@@ -73,6 +73,37 @@ def build_package(source_root):
         types.result()
 
 
+def companion_modules(base, external, extended):
+    """Verify the frozen external graph before installing the worker overlay."""
+    local = {f"node_modules/@antadesign/{name}" for name in COMPANIONS}
+    if set(base) & set(external):
+        raise RuntimeError("Companion dependency lock overlaps the base runtime lock")
+    expected = set(base) | set(external) | local
+    if expected != set(extended):
+        changed = sorted(expected ^ set(extended))
+        raise RuntimeError(
+            f"Update the companion dependency lock for changed paths: {changed}"
+        )
+    for path, package in (base | external).items():
+        if path and any(
+            package.get(key) != extended[path].get(key)
+            for key in ("version", "resolved", "integrity")
+        ):
+            raise RuntimeError(f"Companion install changed a locked dependency: {path}")
+    additions = local | set(external)
+    for path in additions:
+        parent, separator, _ = path.rpartition("/node_modules/")
+        if separator and parent not in additions:
+            raise RuntimeError(
+                f"Companion install needs a nested dependency under a base module: {path}"
+            )
+    return sorted(
+        path.removeprefix("node_modules/")
+        for path in additions
+        if "/node_modules/" not in path
+    )
+
+
 def pack_companions(source_root, snapshot):
     starter = snapshot / COMPANION_STARTER
     shutil.copytree(snapshot / WORKER_TARBALL.parent, starter)
@@ -99,14 +130,22 @@ def pack_companions(source_root, snapshot):
         (starter / json.loads(packed)[0]["filename"]).rename(starter / archive)
         archives.append(f"./{archive}")
 
+    return install_companions(snapshot, starter, archives)
+
+
+def install_companions(snapshot, starter, archives):
     lock = starter / "package-lock.json"
-    base = json.loads(lock.read_text())["packages"]
+    lock_data = json.loads(lock.read_text())
+    base = lock_data["packages"].copy()
+    external = json.loads((HERE / "companion-dependencies.lock.json").read_text())
+    lock_data["packages"].update(external)
+    lock.write_text(json.dumps(lock_data))
     subprocess.run(
         [
             "npm",
             "install",
+            "--package-lock-only",
             "--save-prod",
-            "--omit=dev",
             "--ignore-scripts",
             "--prefer-offline",
             "--no-audit",
@@ -117,24 +156,25 @@ def pack_companions(source_root, snapshot):
         check=True,
     )
     extended = json.loads(lock.read_text())["packages"]
-    for path in (base.keys() & extended.keys()) - {""}:
-        if any(
-            base[path].get(key) != extended[path].get(key)
-            for key in ("version", "integrity")
-        ):
-            raise RuntimeError(
-                f"Anta companions changed a benchmark runtime dependency: {path}"
-            )
+    modules = companion_modules(base, external, extended)
+    subprocess.run(
+        [
+            "npm",
+            "ci",
+            "--omit=dev",
+            "--ignore-scripts",
+            "--prefer-offline",
+            "--no-audit",
+            "--no-fund",
+        ],
+        cwd=starter,
+        check=True,
+    )
     installed = starter / "node_modules"
-    modules = []
-    for path in sorted(extended.keys() - base.keys()):
-        name = path.removeprefix("node_modules/")
-        if "/node_modules/" in name or not (installed / name).is_dir():
-            continue
+    for name in modules:
         dest = snapshot / COMPANION_MODULES / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         (installed / name).rename(dest)
-        modules.append(name)
     shutil.rmtree(installed)
     return modules
 
