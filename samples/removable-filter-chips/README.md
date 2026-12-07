@@ -11,7 +11,7 @@ surrounding filter state synchronized.
 
 <!-- prompt: 20 -->
 
-Show the active **Owner: Maya** and **Status: Failed** filters as removable chips and show three matching tasks. Give each chip a clearly labeled, keyboard-operable remove action. Removing the status filter must show **All statuses** and five tasks while keeping the owner filter. Keep the chips and their controls within the viewport at narrow widths.
+Show the active **Owner: Maya** and **Status: Failed** filters as removable chips and show three matching tasks. Give each chip a clearly labeled, keyboard-operable remove action. Removing the status filter must show **All statuses** and five tasks while keeping the owner filter. Let the chips wrap at narrow widths so both controls stay in view.
 
 <!-- /prompt -->
 

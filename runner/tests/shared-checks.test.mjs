@@ -15,7 +15,12 @@ async function grade(html, run = async () => {}) {
       await run(page)
       await inspectShared()
       return addSharedChecks(
-        { behavior: true, behaviorScore: 1, steps: { task: true } },
+        {
+          behavior: true,
+          behaviorScore: 1,
+          behaviorFailures: [],
+          steps: { task: true },
+        },
         shared,
         errors,
       )
@@ -388,7 +393,9 @@ test('uncaught browser errors fail behavior with a safe message', async () => {
   )
   assert.equal(error.behaviorScore, 0.5)
   assert.match(JSON.stringify(error.browserErrors), /fixture error/)
-  assert.ok(!JSON.stringify(error.behaviorFailures).includes('fixture error'))
+  assert.deepEqual(error.behaviorFailures, [
+    'The submitted app threw a browser error.',
+  ])
 })
 
 test('checks retain a removed failure across a later healthy element', async () => {

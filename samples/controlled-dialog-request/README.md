@@ -21,7 +21,7 @@ Build an **Edit settings** flow with a controlled dialog. Prefill **Display name
 
 <!-- prompt: 21 -->
 
-Show **Current name: Taylor** and an **Edit settings** button. Open a dialog with **Display name** prefilled with the current name. **Cancel** and the dialog's built-in **Close** button discard edits. **Save** updates the visible current name, closes the dialog, and shows **Settings saved**.
+Show **Current name: Taylor** and an **Edit settings** button. Prefill **Display name** with the current name every time the dialog opens. **Cancel** and the dialog's built-in **Close** button discard edits. **Save** updates the visible current name, closes the dialog, and shows **Settings saved**.
 
 <!-- /prompt -->
 

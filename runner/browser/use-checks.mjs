@@ -13,6 +13,12 @@ export const styleOnlyAnta = {
 
 export function createUseChecks(isAnta, isInteractionFailure = () => false) {
   const useFailures = []
+  const recordIncomplete = (error, message) => {
+    if (!isInteractionFailure(error)) throw error
+    recordDiagnostic(error, message)
+    useFailures.push(message)
+    return false
+  }
   const requireUse = async (message, test) => {
     if (
       typeof message !== 'string' ||
@@ -27,9 +33,8 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
       if ((await withDiagnosticLabel(message, test)) === true) return true
       useFailures.push(message)
     } catch (error) {
-      if (!isInteractionFailure(error)) throw error
-      recordDiagnostic(error, message)
-      useFailures.push(
+      return recordIncomplete(
+        error,
         `The grader could not check this requirement. ${message}`,
       )
     }
@@ -45,10 +50,7 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
     try {
       count = await locator.count()
     } catch (error) {
-      if (!isInteractionFailure(error)) throw error
-      return requireUse(`Could not locate the ${description} (${tag}).`, () => {
-        throw error
-      })
+      return recordIncomplete(error, `Could not locate the ${description} (${tag}).`)
     }
     if (count !== 1) {
       return requireUse(
@@ -60,12 +62,9 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
     try {
       actualTag = await locator.evaluate((element) => element.localName)
     } catch (error) {
-      if (!isInteractionFailure(error)) throw error
-      return requireUse(
+      return recordIncomplete(
+        error,
         `Could not inspect the ${description} (${tag}).`,
-        () => {
-          throw error
-        },
       )
     }
     if (actualTag !== tag) {
@@ -85,12 +84,9 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
           tag,
         )
       } catch (error) {
-        if (!isInteractionFailure(error)) throw error
-        return requireUse(
+        return recordIncomplete(
+          error,
           `Could not inspect registration of the ${description} (${tag}).`,
-          () => {
-            throw error
-          },
         )
       }
       if (!registered) {

@@ -283,7 +283,8 @@ class SuiteSelection(unittest.TestCase):
                         self.assertNotRegex(text, r"@antadesign/anta/|<a-[a-z]")
                     elif sample.name in suite.MIGRATION_SAMPLES:
                         self.assertEqual(
-                            text, "Migrate this UI to Anta. Preserve its existing behavior."
+                            text,
+                            "Migrate this UI to Anta. Preserve its existing behavior.",
                         )
                     else:
                         self.assertNotRegex(text, r"(?i)\banta\b|@antadesign/|<a-[a-z]")
