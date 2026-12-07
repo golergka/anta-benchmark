@@ -17,12 +17,20 @@ incomplete logs locally for retry. To publish a completed log manually:
 uv run --locked python publish.py logs/run-id/your-run.eval
 ```
 
-Coloph Agent Inspect publishes the Inspect log to the public Space. Anta adds
-built apps and source browsers and updates their links. Raw Codex
+Coloph Agent Inspect publishes one `.eval` file per run and one shared viewer
+for the Space. When a run has artifacts, Coloph stores them in one ZIP.
+Anta adds built apps and source browsers to the ZIP and updates their links
+in Inspect. The viewer opens them directly from the ZIP. Raw Codex
 sessions are included by default and can contain sensitive prompts or tool
 output. Use `--exclude-sessions` for a manual publication without raw
 sessions. That option creates a separate publication for the same log. Use
 `--refresh-index` to update the published run list.
+
+If a hosting limit prevents a full upload, stop publication and report the
+error. Keep the log, app previews, and source browsers together locally.
+Never bypass a limit by uploading only the log, stripping artifact links,
+or manually patching a published log or index. Publish the complete bundle
+once the destination has capacity.
 
 ## View active runs privately
 

@@ -31,6 +31,8 @@ def publish(
                 stage_codex_session(sample, records, artifacts)
             stage_app_artifacts(sample, artifact_root, artifacts)
 
+    # Keep the log and its artifacts together if the destination is full.
+    # Never bypass a quota with a log-only upload or a remote index patch.
     return publish_static_space(
         log,
         api,
