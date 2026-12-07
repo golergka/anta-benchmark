@@ -9,6 +9,11 @@ import {
 } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
 const people = ['Jamie Doe', 'Robin Lee', 'Morgan Chen']
+const initialsGenerator = {
+  headRadiusTop: { mode: 'off' },
+  headRadiusBottom: { mode: 'off' },
+  bodyBorderRadius: { mode: 'off' },
+} as const
 export function App() {
   const [selected, setSelected] = useState([true, false, true])
   const [saved, setSaved] = useState([true, false, true])
@@ -45,7 +50,13 @@ export function App() {
               src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23dbeafe%22/%3E%3Ccircle cx=%2220%22 cy=%2215%22 r=%228%22 fill=%22%239b694f%22/%3E%3Cpath d=%22M5 40c0-12 6-17 15-17s15 5 15 17%22 fill=%22%23475869%22/%3E%3C/svg%3E"
             />
           ) : (
-            <Avatar name={person} size="small" round initials />
+            // Disable the generator's figure shapes so Avatar shows the person's initials.
+            <Avatar
+              name={person}
+              size="small"
+              round
+              generator={initialsGenerator}
+            />
           )}
           <h2>{person}</h2>
           <Checkbox

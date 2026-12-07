@@ -35,10 +35,10 @@ Status leaves the count fixed at three instead of updating it to five.
 
 ## Ideal implementation
 
-Use Anta Tag for both chips and give each its own labeled, focusable removal
-action. Labels and values can be separate elements. Use `onRemove` or group
-the tag and its labeled remove control together. Update the filters and count
-when a chip is removed.
+Use Anta Tag for both chips. Give each chip its own labeled, focusable remove
+button. Put the button inside the Tag or group both in a shared wrapper.
+Labels and values can be separate elements. Update the filters and count when
+the user removes a chip.
 
 ## Origin
 
@@ -49,6 +49,7 @@ The production origin is unknown.
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
 [Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
-The [split label and value fixture](fixtures/pass-split/) uses `onRemove`.
+The [split label and value fixture](fixtures/pass-split/) nests a labeled button
+inside each Tag.
 The [detached actions fixture](fixtures/fail-detached-actions/) displays
 Anta Tags and provides working removal actions elsewhere on the page.
