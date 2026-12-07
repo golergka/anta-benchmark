@@ -1,5 +1,5 @@
 // Check incident navigation and peer views and their Anta implementations.
-export async function behavior({ page, check, failures }) {
+export async function behavior({ page, check, failures, reload }) {
   const nav = page.getByRole('navigation').filter({
     has: page.locator('[aria-current="page"]').filter({ hasText: 'INC-184' }),
   })
@@ -61,16 +61,19 @@ export async function behavior({ page, check, failures }) {
   })
   await check('ancestor link opens its destination', async () => {
     await page.setViewportSize({ width: 1200, height: 800 })
+    // Start the desktop navigation independently of the preceding open More menu.
+    await reload()
     const link = nav.locator('a[href]').filter({ hasText: 'Operations' })
     await link.waitFor({ state: 'visible' })
     await link.click()
+    await page.waitForURL((url) => url.pathname === '/operations', {
+      waitUntil: 'commit',
+      timeout: 10000,
+    })
     await page
       .getByRole('heading', { name: 'Operations', exact: true })
-      .waitFor({ state: 'visible' })
-    return (
-      new URL(page.url()).pathname === '/operations' &&
-      (await page.getByText('Operations overview').isVisible())
-    )
+      .waitFor({ state: 'visible', timeout: 10000 })
+    return page.getByText('Operations overview').isVisible()
   })
   return failures()
 }
