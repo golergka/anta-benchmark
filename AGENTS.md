@@ -4,6 +4,11 @@ This project measures how coding agents choose, configure, and use Anta.
 The Anta submodule pins the library revision used by the runner.
 See the [project README](README.md) for the documentation index.
 
+Use the `anta-benchmark` Codex project for benchmark work, including library
+experiments that use an Anta checkout. Use subagents for subtasks. Create a
+separate chat only when the user requests one, and select `anta-benchmark`
+as its project.
+
 Evaluate Anta with explicit registration. Do not reintroduce automatic custom
 element registration in the package root, browser-specific JSX exports, or
 JSX wrappers.
