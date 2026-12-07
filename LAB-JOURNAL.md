@@ -548,6 +548,17 @@ WebKit, including React and Preact hydration, registration, keyboard
 navigation, and focus recovery. All 416 root tests passed.
 [6bcc41b1](https://github.com/golergka/anta/commit/6bcc41b124361b09c583ff4464fe03cadee3bb6e)
 
+In the fresh eight-sample comparison, Anta use fell from 3/8 to 1/8.
+Mean behavior rose from 52.7% to 81.9%, and full passes fell from 2/8 to
+1/8. The service filter gained use with the existing `Tabs` API. Three
+samples lost use credit. No submission used `TabList`. Two recorded
+tool outputs contained its name. Neither showed the `renderTab` example.
+
+Inspect tasks `H25ZAtpgcwyu` and `MpkTFbqEDQSj` matched the prompts,
+contexts, developer instruction, runtime, model, effort, and three-worker
+limit. Both finished without execution errors. The benchmark keeps
+`2c24e605` pinned.
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
