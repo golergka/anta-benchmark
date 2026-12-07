@@ -187,7 +187,8 @@ async function diagnostic(page, session, controls, steps) {
     }
     await navigate(() => page.reload())
     await controls.A.waitFor()
-    if (variantLevel() === 5) await controls.A.click()
+    if (variantLevel() === 5 && !(await selectionState(session)).A)
+      await controls.A.click()
     for (const prefix of actions.slice(0, index)) {
       await prefix.run(page, controls)
     }
@@ -331,7 +332,7 @@ export async function behavior({
   }
   if (level === 5) {
     await check('Reload restores the selected B view', async () => {
-      await controls.B.click()
+      if (!(await selectionState(session)).B) await controls.B.click()
       await navigate(() => page.reload())
       await page.getByText('Two', { exact: true }).waitFor({ state: 'visible' })
       const state = await selectionState(session)
