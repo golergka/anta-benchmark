@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+from zipfile import ZipFile
 
 from coloph_agent_inspect.publishing import PublicationArtifacts
 from inspect_ai.event import ScoreEvent
@@ -77,28 +78,37 @@ class PublishingTest(unittest.TestCase):
             excluded_id = hashlib.sha256(
                 original + b"\0exclude-codex-sessions"
             ).hexdigest()
-            self.assertEqual(with_session, f"{ORIGIN}/runs/{normal_id}/index.html")
-            self.assertEqual(without_session, f"{ORIGIN}/runs/{excluded_id}/index.html")
+            self.assertEqual(
+                with_session, f"{ORIGIN}/index.html#/tasks/{normal_id}.eval"
+            )
+            self.assertEqual(
+                without_session, f"{ORIGIN}/index.html#/tasks/{excluded_id}.eval"
+            )
 
             for run_id in (normal_id, excluded_id):
                 with self.subTest(run_id=run_id):
-                    bundle = runner / "space/runs" / run_id
-                    base_url = f"{ORIGIN}/runs/{run_id}"
-                    self.assertEqual(
-                        (bundle / "apps/worker/index.html").read_text(), "Built app"
-                    )
-                    self.assertEqual(
-                        (bundle / "sources/worker/index.html").read_text(),
-                        "Source browser",
-                    )
-                    self.assertTrue((bundle / "coloph-space-viewer.js").is_file())
-                    self.assertTrue((bundle / "anta-inspect-viewer.js").is_file())
+                    space = runner / "space"
+                    archive_path = space / "runs" / run_id / "artifacts.zip"
+                    link_base = f"{ORIGIN}/artifact.html#{run_id}"
+                    session_member = "sessions/trial-demo/session.jsonl"
+                    with ZipFile(archive_path) as archive:
+                        self.assertEqual(
+                            archive.read("apps/worker/index.html"), b"Built app"
+                        )
+                        self.assertEqual(
+                            archive.read("sources/worker/index.html"), b"Source browser"
+                        )
+                        if run_id == normal_id:
+                            self.assertEqual(archive.read(session_member), SESSION)
+                        else:
+                            self.assertNotIn(session_member, archive.namelist())
+
                     (published_sample,) = read_eval_log(
-                        bundle / "logs/run.eval"
+                        space / f"logs/{run_id}.eval"
                     ).samples
                     verification = published_sample.metadata["verification"]
-                    preview_url = f"{base_url}/apps/worker/index.html"
-                    source_url = f"{base_url}/sources/worker/index.html"
+                    preview_url = f"{link_base}/apps/worker/index.html"
+                    source_url = f"{link_base}/sources/worker/index.html"
                     self.assertEqual(verification["preview_url"], preview_url)
                     self.assertEqual(verification["source_url"], source_url)
                     self.assertIn(
@@ -107,10 +117,8 @@ class PublishingTest(unittest.TestCase):
                     self.assertIn(
                         source_url, published_sample.events[0].score.explanation
                     )
-                    staged_session = bundle / "sessions/trial-demo/session.jsonl"
                     if run_id == normal_id:
-                        session_url = f"{base_url}/sessions/trial-demo/session.jsonl"
-                        self.assertEqual(staged_session.read_bytes(), SESSION)
+                        session_url = f"{link_base}/{session_member}"
                         self.assertEqual(
                             published_sample.metadata["codex_session_url"], session_url
                         )
@@ -121,8 +129,17 @@ class PublishingTest(unittest.TestCase):
                             session_url, published_sample.events[0].score.explanation
                         )
                     else:
-                        self.assertFalse(staged_session.exists())
                         self.assertNotIn("codex_session_url", published_sample.metadata)
+
+            self.assertTrue((space / "coloph-space-viewer.js").is_file())
+            self.assertTrue((space / "anta-inspect-viewer.js").is_file())
+            self.assertEqual(
+                set((space / "runs").rglob("*.*")),
+                {
+                    space / "runs" / normal_id / "artifacts.zip",
+                    space / "runs" / excluded_id / "artifacts.zip",
+                },
+            )
 
     def test_publishes_old_json_logs_and_refreshes_the_anta_index(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -131,7 +148,7 @@ class PublishingTest(unittest.TestCase):
             write_eval_log(self.evaluation([]), log)
             api = self.space(root / "space")
             url = publish(log, api, "owner/space")
-            self.assertTrue(url.endswith("/index.html"))
+            self.assertIn("/index.html#/tasks/", url)
             self.assertEqual(refresh_index(api, "owner/space"), f"{ORIGIN}/index.html")
             operations = api.create_commit.call_args.kwargs["operations"]
             paths = {operation.path_in_repo for operation in operations}
@@ -161,7 +178,9 @@ class PublishingTest(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "Refusing to publish a symlink"):
                 stage_app_artifacts(
-                    sample, artifacts, PublicationArtifacts(root / "staging", ORIGIN)
+                    sample,
+                    artifacts,
+                    PublicationArtifacts(root / "staging", ORIGIN, "a" * 64),
                 )
 
     @staticmethod
@@ -186,9 +205,14 @@ class PublishingTest(unittest.TestCase):
         api.space_info.return_value = SimpleNamespace(
             sdk="static", host=ORIGIN, private=False, sha="revision"
         )
-        api.upload_folder.side_effect = lambda **options: shutil.copytree(
-            options["folder_path"], root / options["path_in_repo"]
-        )
+
+        def commit(*, operations, **options):
+            for operation in operations:
+                destination = root / operation.path_in_repo
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(operation.path_or_fileobj, destination)
+
+        api.create_commit.side_effect = commit
         api.list_repo_files.side_effect = lambda *args, **kwargs: [
             path.relative_to(root).as_posix() for path in root.rglob("*.eval")
         ]
