@@ -6,6 +6,8 @@ from pathlib import Path
 
 from inspect_ai.log import read_eval_log
 
+HERE = Path(__file__).resolve().parent
+
 
 def failed_checks(grade):
     if "failure_explanations" in grade:
@@ -24,6 +26,18 @@ def failed_checks(grade):
     )
 
 
+def local_diagnostics(artifact):
+    if not isinstance(artifact, str) or not artifact:
+        return None
+    try:
+        path = (HERE / artifact / "grade.json").resolve()
+        if path.parent.parent != (HERE / ".build" / "artifacts").resolve():
+            return None
+        return json.loads(path.read_text()).get("diagnostics")
+    except (OSError, ValueError, RuntimeError, AttributeError):
+        return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", type=Path, nargs="+")
@@ -40,7 +54,7 @@ def main():
             artifact = grade.get("artifact")
             if not artifact and metadata.get("worker"):
                 captured = Path(".build", "artifacts", metadata["worker"])
-                if (Path(__file__).resolve().parent / captured).is_dir():
+                if (HERE / captured).is_dir():
                     artifact = str(captured)
             print(
                 json.dumps(
@@ -59,7 +73,8 @@ def main():
                         "use": grade.get("use"),
                         "source": grade.get("sourceScore"),
                         "failed_checks": failed_checks(grade),
-                        "diagnostics": grade.get("diagnostics"),
+                        "diagnostics": grade.get("diagnostics")
+                        or local_diagnostics(artifact),
                         "artifact": artifact,
                     }
                 )

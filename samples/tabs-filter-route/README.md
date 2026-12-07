@@ -11,7 +11,7 @@ local to the active view.
 
 <!-- prompt: 20 -->
 
-In an empty React app, build tabs for Overview and Activity with a visible Filter field. Selecting Activity must set the `view=activity` query while keeping the filter independent. Typing “error” after switching tabs must preserve Activity selection and show the filtered Activity list.
+Build **Overview** and **Activity** tabs. Selecting Activity must set `view=activity` in the URL. Add a visible **Filter** field that filters the Activity list without changing the selected tab or its URL. Include both error entries and other activity.
 
 <!-- /prompt -->
 

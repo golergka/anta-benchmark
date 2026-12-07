@@ -13,7 +13,7 @@ selection on Enter.
 
 <!-- prompt -->
 
-In the existing delivery form, use a group of radio options named **delivery** with **Standard** (`standard`), disabled **Express** (`express`), and **Economy** (`economy`). Standard starts selected. Focus Standard and press ArrowDown; keyboard navigation must skip disabled Express and select Economy. Press Enter while the group is focused; the form must submit its current native FormData and show `Delivery: economy`.
+Fix keyboard interaction in the delivery form. Arrow-key navigation must skip disabled choices. Enter from the radio group must submit the current selection through native FormData and show it in the delivery receipt.
 
 <!-- /prompt -->
 

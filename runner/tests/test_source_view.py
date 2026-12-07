@@ -67,6 +67,7 @@ class SourceViewTest(unittest.TestCase):
             ],
             "diagnostics": {"visibleEventEcho": True},
             "browserErrors": ["Runtime error"],
+            "preview_error": "Vite stderr from the preview build",
         }
         with tempfile.TemporaryDirectory() as temp:
             write_source_view(
@@ -89,9 +90,11 @@ class SourceViewTest(unittest.TestCase):
             self.assertIn("<summary>Individual checks</summary>", page)
             self.assertIn("<td>Failed</td>", page)
             self.assertIn("<td>Passed</td>", page)
-            self.assertIn("click B — not found", page)
-            self.assertIn("<summary>Grader observations</summary>", page)
-            self.assertIn("Runtime error", page)
+            self.assertIn("click B</td><td>Could not check", page)
+            self.assertIn("The interactive preview could not be built.", page)
+            self.assertNotIn("not found", page)
+            self.assertNotIn("Runtime error", page)
+            self.assertNotIn("Vite stderr", page)
             self.assertNotIn("Full grader data", page)
             self.assertNotIn("<script>bad</script>", page)
             self.assertIn(

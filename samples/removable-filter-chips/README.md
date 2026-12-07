@@ -11,7 +11,7 @@ surrounding filter state synchronized.
 
 <!-- prompt: 20 -->
 
-Build a filter summary for a task list. Start with two removable chips, **Owner: Maya** and **Status: Failed**, and show three matching tasks. Each chip must have a clearly labeled keyboard-focusable remove action. Removing **Status: Failed** must update the list to show **All statuses** and five tasks; the remaining chip must stay usable. Chips must wrap naturally on a narrow width.
+Show the active **Owner: Maya** and **Status: Failed** filters as removable chips and show three matching tasks. Give each chip a clearly labeled, keyboard-operable remove action. Removing the status filter must show **All statuses** and five tasks while keeping the owner filter. Let the chips wrap at narrow widths so both controls stay in view.
 
 <!-- /prompt -->
 

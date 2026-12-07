@@ -1,6 +1,6 @@
 // Grade whether submitted code meets the `Reset an input and independent preview` task.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import {
   checkAntaInput,
   labeledInput,
@@ -23,12 +23,10 @@ export async function behavior({ page, check, failures }) {
     return (await name.inputValue()) === 'Ada'
   })
   await check('Editing and then resetting updates the preview', async () => {
-    await original
-      .first()
-      .waitFor({ state: 'visible', timeout: 750 })
-      .catch((error) => {
-        if (!(error instanceof TimeoutError)) throw error
-      })
+    await optionalTimeout(
+      () => original.first().waitFor({ state: 'visible', timeout: 750 }),
+      undefined,
+    )
     return previewWasEdited && (await attachedAndPainted(original))
   })
   return failures()

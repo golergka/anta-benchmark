@@ -75,7 +75,7 @@ test('exceptions include the requirement and do not prevent later checks', async
   )
   await requireUse('The footer is missing.', () => false)
   assert.deepEqual(useFailures, [
-    'The title is missing. (check could not complete: detached)',
+    'The grader could not check this requirement. The title is missing.',
     'The footer is missing.',
   ])
 })

@@ -13,7 +13,7 @@ omit disabled controls.
 
 <!-- prompt -->
 
-The existing profile form shows a **Country** selector (`ca`, enabled) and a **Region** selector (`west`, disabled) with visible label **West**. Submit and show the receipt: it must contain `country=ca` and omit the `region` key. Keep the disabled Region value visible.
+Add submission to the profile form. The receipt must show the enabled **Country** from native form data and omit the disabled **Region**. Keep the disabled selection visible.
 
 <!-- /prompt -->
 

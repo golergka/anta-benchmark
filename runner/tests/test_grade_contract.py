@@ -3,6 +3,7 @@
 import subprocess
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from grading import validate_outcome
 
@@ -13,6 +14,29 @@ class GradeContractTest(unittest.TestCase):
             ["node", "--test", str(Path(__file__).with_name("test_grade_checks.mjs"))],
             check=True,
         )
+
+    def test_sample_lint_allows_cleanup_and_rejects_exception_handlers(self):
+        repo = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "node_modules").symlink_to(
+                repo / "node_modules", target_is_directory=True
+            )
+            checker = root / "runner" / "check-grader-style.mjs"
+            checker.parent.mkdir()
+            checker.write_bytes((repo / "runner" / checker.name).read_bytes())
+            grader = root / "samples" / "fixture" / "grader.mjs"
+            grader.parent.mkdir(parents=True)
+            grader.write_text("try { run() } finally { cleanup() }")
+            subprocess.run(["node", str(checker)], check=True)
+            grader.write_text(
+                "try { run() } catch {}\n"
+                "run().catch(fallback)\n"
+                "run().then(done, fallback)\n"
+            )
+            bad = subprocess.run(["node", str(checker)], capture_output=True, text=True)
+            self.assertEqual(bad.returncode, 1)
+            self.assertEqual(bad.stderr.count("Use a runner helper"), 3)
 
     def test_requires_use_and_behavior(self):
         good = {
@@ -35,6 +59,7 @@ class GradeContractTest(unittest.TestCase):
             {"behaviorFailures": ["unexpected failure"]},
             {"steps": {}},
             {"steps": {"label": "not a check"}},
+            {"steps": {"valid": True, "app loads": {"error": "raw traceback"}}},
             {"useFailures": []},
             {"useFailures": [""]},
             {"use": True},

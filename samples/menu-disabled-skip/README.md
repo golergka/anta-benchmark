@@ -11,7 +11,7 @@ commands.
 
 <!-- prompt: 20 -->
 
-In an empty React app, build a Project actions menu in this order: Open, disabled Export, Delete. Open it with the keyboard from an Actions button. With Open initially focused, press ArrowDown once; focus must skip disabled Export and reach Delete. Press Enter to activate Delete and show “Project deleted”.
+Build a project menu opened by an **Actions** button. List **Open**, disabled **Export**, and **Delete** in that order. Opening by keyboard focuses the first command. Arrow navigation skips disabled commands, and Enter activates the focused command. Delete closes the menu and shows **Project deleted**.
 
 <!-- /prompt -->
 

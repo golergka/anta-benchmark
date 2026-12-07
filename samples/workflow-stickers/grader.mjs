@@ -1,5 +1,6 @@
 // Grade sticker placement and the success animation's one-shot keyboard replay.
 
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 export async function behavior({ page, check, failures }) {
   const card = page.locator('a-card').filter({ hasText: 'Workflow status' })
   const still = card.getByRole('img', { name: 'Coding' })
@@ -14,20 +15,22 @@ export async function behavior({ page, check, failures }) {
   )
   await check('success animation plays once and stops', async () => {
     await animation.waitFor({ state: 'visible' })
-    await page
-      .waitForFunction(
-        () => {
-          const player = document.querySelector('a-sticker-animated')?.player
-          return (
-            player?.isLoaded &&
-            player.isPaused &&
-            player.currentFrame >= player.totalFrames - 2
-          )
-        },
-        null,
-        { timeout: 8000 },
-      )
-      .catch(() => {})
+    await optionalTimeout(
+      () =>
+        page.waitForFunction(
+          () => {
+            const player = document.querySelector('a-sticker-animated')?.player
+            return (
+              player?.isLoaded &&
+              player.isPaused &&
+              player.currentFrame >= player.totalFrames - 2
+            )
+          },
+          null,
+          { timeout: 8000 },
+        ),
+      undefined,
+    )
     return await animation.evaluate((element) => {
       const player = element.player
       return (
@@ -39,7 +42,7 @@ export async function behavior({ page, check, failures }) {
   })
   await check('success animation replays with keyboard', async () => {
     const replay = card.getByRole('button', { name: 'Replay success' })
-    if (!(await replay.isVisible().catch(() => false))) return false
+    if (!(await optionalTimeout(() => replay.isVisible(), false))) return false
     await replay.focus()
     await page.keyboard.press('Enter')
     return await animation.evaluate((element) => {

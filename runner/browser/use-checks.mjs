@@ -1,5 +1,7 @@
 // Collect specific Anta-use and source-constraint failures from sample checks.
 
+import { recordDiagnostic, withDiagnosticLabel } from './interaction.mjs'
+
 export const styleOnlyAnta = {
   'a-breadcrumbs': ['components/Breadcrumbs.css', 'bundle.css'],
   'a-card': ['elements/a-card.css', 'bundle.css'],
@@ -11,6 +13,12 @@ export const styleOnlyAnta = {
 
 export function createUseChecks(isAnta, isInteractionFailure = () => false) {
   const useFailures = []
+  const recordIncomplete = (error, message) => {
+    if (!isInteractionFailure(error)) throw error
+    recordDiagnostic(error, message)
+    useFailures.push(message)
+    return false
+  }
   const requireUse = async (message, test) => {
     if (
       typeof message !== 'string' ||
@@ -22,12 +30,12 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
       )
     }
     try {
-      if ((await test()) === true) return true
+      if ((await withDiagnosticLabel(message, test)) === true) return true
       useFailures.push(message)
     } catch (error) {
-      if (!isInteractionFailure(error)) throw error
-      useFailures.push(
-        `${message} (check could not complete: ${error.message})`,
+      return recordIncomplete(
+        error,
+        `The grader could not check this requirement. ${message}`,
       )
     }
     return false
@@ -42,10 +50,10 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
     try {
       count = await locator.count()
     } catch (error) {
-      if (!isInteractionFailure(error)) throw error
-      return requireUse(`Could not locate the ${description} (${tag}).`, () => {
-        throw error
-      })
+      return recordIncomplete(
+        error,
+        `Could not locate the ${description} (${tag}).`,
+      )
     }
     if (count !== 1) {
       return requireUse(
@@ -57,12 +65,9 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
     try {
       actualTag = await locator.evaluate((element) => element.localName)
     } catch (error) {
-      if (!isInteractionFailure(error)) throw error
-      return requireUse(
+      return recordIncomplete(
+        error,
         `Could not inspect the ${description} (${tag}).`,
-        () => {
-          throw error
-        },
       )
     }
     if (actualTag !== tag) {
@@ -82,12 +87,9 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
           tag,
         )
       } catch (error) {
-        if (!isInteractionFailure(error)) throw error
-        return requireUse(
+        return recordIncomplete(
+          error,
           `Could not inspect registration of the ${description} (${tag}).`,
-          () => {
-            throw error
-          },
         )
       }
       if (!registered) {
@@ -122,15 +124,16 @@ export function createSourceChecks(isInteractionFailure = () => false) {
       )
     }
     try {
-      const passed = (await test()) === true
+      const passed = (await withDiagnosticLabel(message, test)) === true
       sourceResults.push(passed)
       if (!passed) sourceFailures.push(message)
       return passed
     } catch (error) {
       if (!isInteractionFailure(error)) throw error
       sourceResults.push(false)
+      recordDiagnostic(error, message)
       sourceFailures.push(
-        `${message} (check could not complete: ${error.message})`,
+        `The grader could not check this source requirement. ${message}`,
       )
       return false
     }

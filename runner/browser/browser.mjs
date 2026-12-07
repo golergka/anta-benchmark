@@ -7,17 +7,14 @@ import {
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { isAmbiguousControl } from './interaction.mjs'
 import { mergeRendererReports, startRendererSpy } from './renderer-spy.mts'
 import { styleOnlyAnta } from './use-checks.mjs'
 
 export const { TimeoutError } = errors
 
 export function isInteractionFailure(error) {
-  return (
-    error instanceof TimeoutError ||
-    (error instanceof Error &&
-      /^locator\.\w+: Error: strict mode violation:/.test(error.message))
-  )
+  return error instanceof TimeoutError || isAmbiguousControl(error)
 }
 
 export async function navigate(load) {
@@ -163,10 +160,7 @@ export function addSharedChecks(
   const failures = []
   const setupFailures = []
   const setupUseFailures = []
-  if (errors.length)
-    failures.push(
-      `No uncaught browser errors: ${[...new Set(errors)].join('; ')}`,
-    )
+  if (errors.length) failures.push('The submitted app threw a browser error.')
   if (shared.unregistered.size) {
     setupFailures.push(
       `Anta elements registered: ${[...shared.unregistered].sort().join(', ')}`,
@@ -354,7 +348,7 @@ export async function withBrowser(run, { appOrigin } = {}) {
       addInitScript: (content) => page.addInitScript({ content }),
     })
     const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
 
     const rules = await packageRules()
     const shared = {

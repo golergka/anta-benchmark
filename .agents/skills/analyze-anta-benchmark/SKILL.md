@@ -35,8 +35,8 @@ python3 -m http.server 18765 --bind 127.0.0.1 --directory .build/artifacts
 The sample's Inspect result links to the app and source browser. The browser
 separates agent-edited source from the rest of the project and shows the
 prompt, sample notes, and grade. Set `ANTA_PREVIEW_ORIGIN` before evaluation
-to use another origin. If the preview fails, read the build error in
-Inspect. [Grader fixture commands](../run-anta-benchmark/SKILL.md#run-grader-fixtures)
+to use another origin. If the preview fails, read the local `grade.json` in
+the sample artifact directory. [Grader fixture commands](../run-anta-benchmark/SKILL.md#run-grader-fixtures)
 
 ## Compare a change
 
@@ -66,6 +66,10 @@ outside the repository. Report a reproduction count or diagnostic as such
 when benchmark scores are unavailable.
 
 ## Read diagnostics
+
+Read raw grader diagnostics in `runner/.build/artifacts/<worker>/grade.json`.
+For an execution error, use the diagnostic ID from Inspect to find
+`runner/.build/errors/<id>.log`.
 
 In the toolbar migration, **Anta documentation exposure** in the transcript
 shows which tracked guide text appeared in tool output. Metadata includes the

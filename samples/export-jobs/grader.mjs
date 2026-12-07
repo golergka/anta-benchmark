@@ -1,4 +1,8 @@
 // Grade job actions, transfer feedback, undo, and design-system use.
+import {
+  optionalTimeout,
+  recoverInteraction,
+} from '../../runner/browser/interaction.mjs'
 const names = ['Sales report', 'Usage report']
 const row = (page, name) =>
   page
@@ -89,41 +93,67 @@ export async function use({
     'a-toaster',
     'Anta notification region',
   )
-  const trigger = r.getByRole('button', { name: `Actions for ${names[0]}` })
-  if ((await trigger.count()) === 1) await trigger.click()
-  const start = r.getByRole('menuitem', { name: 'Start export' })
-  await start.waitFor({ state: 'visible', timeout: 1000 }).catch(() => {})
-  if (await start.isVisible()) {
+  const progressReady = await recoverInteraction(async () => {
+    const trigger = r.getByRole('button', { name: `Actions for ${names[0]}` })
+    if ((await trigger.count()) === 1) await trigger.click()
+    const start = r.getByRole('menuitem', { name: 'Start export' })
+    await optionalTimeout(() =>
+      start.waitFor({ state: 'visible', timeout: 1000 }),
+    )
+    if (!(await start.isVisible())) return false
     await start.click()
+    return true
+  }, false)
+  if (progressReady) {
     await requireUse('Anta waiting indicator', () =>
       isAntaStyle(r.locator('a-loader'), 'a-loader'),
     )
-    await r.getByRole('progressbar').waitFor({ state: 'visible' })
-    await requireUse('Anta byte progress', () =>
-      isAntaStyle(r.getByRole('progressbar'), 'a-progress'),
+    const progressVisible = await recoverInteraction(async () => {
+      await r.getByRole('progressbar').waitFor({ state: 'visible' })
+      return true
+    }, false)
+    await requireUse(
+      progressVisible
+        ? 'Anta byte progress'
+        : 'The grader could not read byte progress for the Sales report.',
+      () =>
+        progressVisible &&
+        isAntaStyle(r.getByRole('progressbar'), 'a-progress'),
     )
   } else {
-    await requireUse('Anta waiting indicator', () => false)
-    await requireUse('Anta byte progress', () => false)
+    await requireUse(
+      'The grader could not start the Sales report export. It could not check the waiting indicator or byte progress.',
+      () => false,
+    )
   }
   const other = row(page, names[1])
-  const otherTrigger = other.getByRole('button', {
-    name: `Actions for ${names[1]}`,
-  })
-  if ((await otherTrigger.count()) === 1) await otherTrigger.click()
-  const remove = other.getByRole('menuitem', { name: 'Remove' })
-  await remove.waitFor({ state: 'visible', timeout: 1000 }).catch(() => {})
-  if (await remove.isVisible()) {
+  const undoReady = await recoverInteraction(async () => {
+    const otherTrigger = other.getByRole('button', {
+      name: `Actions for ${names[1]}`,
+    })
+    if ((await otherTrigger.count()) === 1) await otherTrigger.click()
+    const remove = other.getByRole('menuitem', { name: 'Remove' })
+    await optionalTimeout(() =>
+      remove.waitFor({ state: 'visible', timeout: 1000 }),
+    )
+    if (!(await remove.isVisible())) return false
     await remove.click()
-    await page
-      .locator('a-toast')
-      .waitFor({ state: 'attached', timeout: 1000 })
-      .catch(() => {})
+    await optionalTimeout(() =>
+      page.locator('a-toast').waitFor({ state: 'attached', timeout: 1000 }),
+    )
+    return true
+  }, false)
+  if (undoReady) {
+    await checkAntaComponent(
+      page.locator('a-toast'),
+      'a-toast',
+      'Anta undo notification',
+    )
+  } else {
+    await requireUse(
+      'Usage report undo notification could not be checked because the report could not be removed.',
+      () => false,
+    )
   }
-  await checkAntaComponent(
-    page.locator('a-toast'),
-    'a-toast',
-    'Anta undo notification',
-  )
   return failures()
 }

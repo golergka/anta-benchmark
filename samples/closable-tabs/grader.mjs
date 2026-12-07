@@ -1,5 +1,6 @@
 // Grade whether submitted code meets the `Select and close tabs` task.
 
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import {
   waitForContent,
   waitForVisible,
@@ -90,7 +91,7 @@ async function closeFile(page, file, tab) {
 
 async function showsFile(page, file) {
   const other = Object.keys(fileContents).find((key) => key !== file)
-  try {
+  return optionalTimeout(async () => {
     await page.waitForFunction(
       ({ expected, unexpected }) => {
         const normalize = (raw) => raw.replace(/\s+/g, ' ').trim()
@@ -109,10 +110,7 @@ async function showsFile(page, file) {
       { timeout: 1500 },
     )
     return true
-  } catch (error) {
-    if (error.name !== 'TimeoutError') throw error
-    return false
-  }
+  }, false)
 }
 
 export async function behavior({ page, check, reload, note, failures }) {

@@ -13,7 +13,7 @@ the intended region.
 
 <!-- prompt: 0, 20 -->
 
-The activity panel already has an “Activity synced” notification. Add a settings panel with its own “Save settings” action and a separate “Settings saved” notification region. Saving settings must show the new notice only in the settings region; the activity notice must remain. Dismissing “Settings saved” must not dismiss “Activity synced”.
+Show **Activity synced** in the existing Activity panel on load. Wire **Save settings** to show a dismissible **Settings saved** notice only in the Settings panel. Saving and dismissing the settings notice must leave the activity notice visible.
 
 <!-- /prompt -->
 

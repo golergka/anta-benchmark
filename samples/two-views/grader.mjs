@@ -2,11 +2,11 @@
 
 import png from '/opt/benchmark/node_modules/pngjs/lib/png-sync.js'
 
+import { navigate } from '../../runner/browser/browser.mjs'
 import {
-  TimeoutError,
-  isInteractionFailure,
-  navigate,
-} from '../../runner/browser/browser.mjs'
+  optionalTimeout,
+  recoverInteraction,
+} from '../../runner/browser/interaction.mjs'
 
 const roles = ['tab', 'button', 'radio', 'switch', 'link', 'option', 'checkbox']
 
@@ -88,13 +88,9 @@ async function observe(page, session, controls, target, checkFocus) {
   const hidden = page
     .getByText(hiddenText, { exact: true })
     .filter({ visible: true })
-  await visible
-    .filter({ visible: true })
-    .first()
-    .waitFor({ timeout: 750 })
-    .catch((error) => {
-      if (!(error instanceof TimeoutError)) throw error
-    })
+  await optionalTimeout(() =>
+    visible.filter({ visible: true }).first().waitFor({ timeout: 750 }),
+  )
   const selection = await selectionState(session)
   const activeBox = await controls[target].boundingBox()
   const otherBox = await controls[other].boundingBox()
@@ -240,14 +236,13 @@ export async function behavior({
   failures,
 }) {
   const controls = { A: control(page, 'A'), B: control(page, 'B') }
-  try {
+  const available = await recoverInteraction(async () => {
     await controls.A.waitFor()
     await controls.B.waitFor()
-  } catch (error) {
-    if (!isInteractionFailure(error)) throw error
-    await check('Controls are available', () => {
-      throw error
-    })
+    return true
+  }, false)
+  if (!available) {
+    await check('Controls are available', () => false)
     return failures()
   }
 
@@ -274,12 +269,13 @@ export async function behavior({
     isAnta(strip, 'a-tabs'),
   ])
   if (installedTabs.every(Boolean)) {
-    try {
-      note('diagnostic', await diagnostic(page, session, controls, steps))
-    } catch (error) {
-      if (!(error instanceof TimeoutError)) throw error
-      note('diagnostic', { status: 'unavailable', reason: error.message })
-    }
+    note(
+      'diagnostic',
+      await optionalTimeout(() => diagnostic(page, session, controls, steps), {
+        status: 'unavailable',
+        reason: 'The diagnostic interaction timed out.',
+      }),
+    )
   } else {
     note('diagnostic', { status: 'not applicable' })
   }

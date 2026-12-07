@@ -12,12 +12,7 @@ The starter contains a working implementation of each interaction.
 
 <!-- prompt -->
 
-Update this trace explorer to use the project's design system. Keep the existing trace and the way it works.
-
-- Drag from the trace beyond its edge to select an interval. Keep the keyboard-accessible **Select first 40 ms** action.
-- Scrolling over the trace moves its time window. At the end, further scrolling in the same direction moves the page instead. **Zoom** must still work from the keyboard.
-- The **Milestones** row should fade only where more items are hidden. Scroll to either end to uncover that edge.
-- **Expand inspector** fills the viewport. Keep the same notes through expansion and restore, and restore with Escape.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

@@ -11,7 +11,7 @@ range boundaries.
 
 <!-- prompt: 20 -->
 
-In an empty React app, build a Volume slider with minimum 0, maximum 100, step 10, and default 40. Show the value. With the slider focused, ArrowRight changes it to 50, Home changes it to 0, and End changes it to 100.
+Build a **Volume** slider from 0 to 100 in steps of 10, starting at 40. Show the current value. Support arrow keys for step changes and Home and End for the minimum and maximum.
 
 <!-- /prompt -->
 

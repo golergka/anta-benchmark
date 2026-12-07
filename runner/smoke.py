@@ -2,11 +2,13 @@
 
 import re
 import subprocess
+import traceback
 
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, accuracy, scorer
 
+from grading import output_text
 from workspace import docker, isolated_codex
 
 SSR = """
@@ -41,8 +43,18 @@ def verify(
             timeout=10,
             check=False,
         )
-    except subprocess.TimeoutExpired:
-        return {"passed": False, "explanation": "smoke.mjs timed out"}
+    except subprocess.TimeoutExpired as error:
+        return {
+            "passed": False,
+            "explanation": "smoke.mjs did not finish in time.",
+            "diagnostics": {
+                "traceback": traceback.format_exc(),
+                "stdout": output_text(error.stdout),
+                "stderr": output_text(error.stderr),
+            },
+        }
+    if result.returncode in {125, 126, 127}:
+        result.check_returncode()
     passed = result.returncode == 0 and bool(
         re.fullmatch(
             r"<a-button(?: [^>]*)?><a-button-label>Anta smoke</a-button-label></a-button>",
@@ -51,9 +63,12 @@ def verify(
     )
     return {
         "passed": passed,
-        "explanation": (result.stdout if passed else result.stderr or result.stdout)[
-            :1000
-        ],
+        "explanation": (
+            "The smoke script printed the Anta button with the label “Anta smoke”."
+            if passed
+            else "The smoke script must print an Anta button with the label “Anta smoke”."
+        ),
+        "diagnostics": {"stdout": result.stdout, "stderr": result.stderr},
     }
 
 

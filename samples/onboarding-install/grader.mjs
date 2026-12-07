@@ -1,9 +1,8 @@
 // Grade whether submitted code meets the `Install Anta in an empty project` task.
 
-import { withBrowser } from '../../runner/browser/browser.mjs'
+import { navigate, withBrowser } from '../../runner/browser/browser.mjs'
 import {
-  productionApp,
-  SubmissionBuildError,
+  checkProductionBuild,
   declaresRuntimeAnta,
 } from '../../runner/browser/onboarding.mjs'
 
@@ -18,15 +17,16 @@ export async function behavior({
   browserErrors,
   failures,
 }) {
-  try {
-    await productionApp('project-build', async (appOrigin) => {
+  const built = await checkProductionBuild(
+    'project-build',
+    async (appOrigin) => {
       await check(buildStep, () => true)
       await withBrowser(
         async ({ page, errors }) => {
           await check(emptyStep, async () => {
-            const response = await page.goto(appOrigin, {
-              waitUntil: 'networkidle',
-            })
+            const response = await navigate(() =>
+              page.goto(appOrigin, { waitUntil: 'networkidle' }),
+            )
             browserErrors.push(...errors)
             if (!response?.ok() || errors.length) return false
             return page.evaluate(() => {
@@ -48,16 +48,15 @@ export async function behavior({
         },
         { appOrigin },
       )
-    })
-  } catch (error) {
-    if (!(error instanceof SubmissionBuildError)) throw error
-    await check(buildStep, () => false, error.message)
+    },
+  )
+  if (!built) {
+    await check(buildStep, () => false, 'The project must build successfully.')
     await check(
       emptyStep,
       () => false,
       'The empty app could not be checked because the build failed.',
     )
-    diagnostics.buildError = error.message
     diagnostics.blockedChecks = { [emptyStep]: buildStep }
   }
   return failures()

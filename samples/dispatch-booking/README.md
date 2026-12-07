@@ -8,7 +8,7 @@ Exercise component choice across date, time, suggestions, constrained selection,
 
 <!-- prompt -->
 
-Modernize the existing dispatch desk while preserving the form and its submit and reset behavior. Keep the pickup day as an inline month grid and the paperwork deadline separately editable or choosable. The pickup time should have separate editable time segments. Offer destination suggestions but allow new text. Make the fixed carrier list searchable and submit its ID. Show delivery speeds together as exclusive choices, and keep the note multiline. A booking displays all submitted values; Reset restores the original values and clears the booking.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

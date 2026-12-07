@@ -1,8 +1,12 @@
 """Check that calibration output preserves current and historical failure reasons."""
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from calibration_results import failed_checks
+from calibration_results import failed_checks, local_diagnostics
 
 
 class CalibrationResultsTest(unittest.TestCase):
@@ -32,3 +36,17 @@ class CalibrationResultsTest(unittest.TestCase):
             ),
             ["Reported reason"],
         )
+
+    def test_reads_diagnostics_from_local_sample_artifact(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            local = Path(".build/artifacts/worker")
+            directory = root / local
+            directory.mkdir(parents=True)
+            diagnostics = {"exceptions": [{"message": "Raw timeout"}]}
+            (directory / "grade.json").write_text(
+                json.dumps({"diagnostics": diagnostics})
+            )
+            with patch("calibration_results.HERE", root):
+                self.assertEqual(local_diagnostics(str(local)), diagnostics)
+                self.assertIsNone(local_diagnostics(str(local / "..")))

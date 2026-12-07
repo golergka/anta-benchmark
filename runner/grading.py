@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import traceback
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from urllib.parse import urlparse
@@ -18,14 +19,12 @@ BROWSER_DIR = HERE / "browser"
 def validate_outcome(outcome):
     """Check the worker's JSON shape before using it as a grading result."""
 
-    def has_check(value):
-        if type(value) is bool:
-            return True
-        if isinstance(value, dict):
-            return bool(value.get("error")) or any(
-                has_check(item) for item in value.values()
-            )
-        return False
+    def valid_check(value):
+        return type(value) is bool or (
+            isinstance(value, dict)
+            and bool(value)
+            and all(type(item) is bool for item in value.values())
+        )
 
     def valid_score(value):
         return type(value) in (int, float) and 0 <= value <= 1
@@ -49,7 +48,8 @@ def validate_outcome(outcome):
         type(outcome.get("use")) is not bool
         or not valid_score(behavior)
         or not isinstance(outcome.get("steps"), dict)
-        or not has_check(outcome["steps"])
+        or not outcome["steps"]
+        or not all(valid_check(check) for check in outcome["steps"].values())
     ):
         raise ValueError("Grader must report separate Anta use and behavior checks")
 
@@ -159,6 +159,7 @@ def run_grader(worker, sample_id, grader, directory, mode, context_level):
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
     copy_browser_helpers(worker, runner_dir)
     docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
+    result = None
     try:
         result = docker(
             "exec",
@@ -179,7 +180,16 @@ def run_grader(worker, sample_id, grader, directory, mode, context_level):
         subprocess.TimeoutExpired,
         ValueError,
     ) as error:
-        details = getattr(error, "stderr", None) or str(error)
+        process = result if result is not None else error
+        details = "\n".join(
+            line
+            for line in (
+                str(error),
+                output_text(getattr(process, "stdout", None)),
+                output_text(getattr(process, "stderr", None)),
+            )
+            if line
+        )
         raise RuntimeError(f"{sample_id} grader failed: {details}") from error
     return outcome
 
@@ -196,6 +206,10 @@ def check_installed_package(outcome, files, worker, sample_id, directory):
     fingerprint = docker(
         "exec", worker, "python", "-I", script, package_path, check=False
     )
+    if fingerprint.returncode and (
+        fingerprint.returncode != 1 or fingerprint.stdout or fingerprint.stderr
+    ):
+        raise RuntimeError(f"Package fingerprint failed\n{fingerprint.stderr}")
     recorded_manifest = os.getenv("ANTA_BENCHMARK_MANIFEST")
     manifest = json.loads(recorded_manifest) if recorded_manifest else load_manifest()
     expected = manifest["anta_package_tree_sha256"]
@@ -249,7 +263,7 @@ def build_app_preview(worker, artifact, origin):
             check=False,
         )
         if result.returncode:
-            return {"preview_error": (result.stderr or result.stdout)[-2000:]}
+            return preview_failure({"stdout": result.stdout, "stderr": result.stderr})
         with TemporaryDirectory(dir=artifact) as staging:
             built = Path(staging) / "dist"
             docker("cp", f"{worker}:/workspace/dist", str(built))
@@ -259,8 +273,25 @@ def build_app_preview(worker, artifact, origin):
                 return {"preview_error": "The app preview contains symbolic links."}
             built.rename(artifact / "dist")
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-        return {"preview_error": str(error)}
+        return preview_failure(
+            {
+                "traceback": traceback.format_exc(),
+                "stdout": output_text(error.stdout),
+                "stderr": output_text(error.stderr),
+            }
+        )
     return {"preview_url": f"{origin}/{worker}/dist/"}
+
+
+def preview_failure(details):
+    return {
+        "preview_error": "The interactive preview could not be built.",
+        "preview_diagnostics": details,
+    }
+
+
+def output_text(output):
+    return output.decode(errors="replace") if isinstance(output, bytes) else output
 
 
 def verify(
@@ -316,7 +347,10 @@ def verify(
     outcome["source_url"] = f"{origin}/{worker}/source/"
     # Static preview hosting can serve Vite output. Next.js requires a server.
     if build_preview and sample_id != "onboarding-settings":
-        outcome.update(build_app_preview(worker, artifact, origin))
+        preview = build_app_preview(worker, artifact, origin)
+        if (details := preview.pop("preview_diagnostics", None)) is not None:
+            outcome.setdefault("diagnostics", {})["preview"] = details
+        outcome.update(preview)
     (artifact / "grade.json").write_text(
         json.dumps(outcome, indent=2) + "\n", encoding="utf-8"
     )

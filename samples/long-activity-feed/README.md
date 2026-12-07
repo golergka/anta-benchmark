@@ -10,7 +10,7 @@ Exercise a virtual list's bounded rendering and reveal request alongside faceted
 
 <!-- prompt -->
 
-Show the supplied events in a compact scrollable activity log. Let people filter by Team, with Alpha and Beta choices, and show the number of matching events. Add **Show event 4001** to bring that event into view when it is in the filtered results. The list must remain responsive with thousands of events and should not mount all rows at once.
+Keep the supplied activity log scrollable and responsive by mounting fewer than 100 event rows at a time. Add a **Team** filter for **Alpha** and **Beta** and show the matching count. **Show event 4001** scrolls to that event when it matches the filter.
 
 <!-- /prompt -->
 

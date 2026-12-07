@@ -8,7 +8,7 @@ Exercise SelectFaceted across single, multiple, text, and custom values, Tag for
 
 <!-- prompt -->
 
-Modernize the existing support queue filters. Keep one status, multiple owners, words in the subject, and a received date range. Let people search choices across categories. Show selected owners separately so removing one keeps the others. Each date picker should close after its own date is chosen while the range editor remains available for the other date. Keep the results in sync with the filters.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

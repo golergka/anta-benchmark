@@ -39,12 +39,20 @@ what mistake the sample can catch and what consequence makes it observable.
 - Start with the smallest task that preserves the Anta decision. Match the
   original request's specificity. Remove unrelated screens, branding, and
   requirements.
+- Read the agent-visible starter and the selected prompt before cutting a
+  detail. State the requested outcome and keep requirements the agent cannot
+  infer, including compatibility and accessibility contracts. Let the
+  starter show the existing workflow. Keep test inputs and action sequences in
+  the grader. If the grader requires a label, value, or structure that the
+  agent cannot infer, keep it in the prompt or flag the mismatch for review.
+  Preserve the differences between prompt variants.
 - Describe observable outcomes in product terms such as “date picker” or
   “status badge.” Keep Anta component names, API choices, failure hints, and
   grader rules out of agent prompts.
 - Keep the Anta cue in the runner's shared developer instructions. In
   `onboarding`, ask the agent to install `@antadesign/anta`. Omit package
-  names from regular prompts.
+  names from regular prompts. The existing UI migration prompt names Anta
+  directly.
 - Leave the app empty for greenfield samples. For tasks that extend an app,
   put its code in `starter/src/` and select `starter-apps` or `baseline`.
   Keep private files outside the starter.
@@ -54,6 +62,10 @@ what mistake the sample can catch and what consequence makes it observable.
   Greenfield samples use `starter-project`.
 
 ## Write a migration starter
+
+When the starter demonstrates the full workflow, use the shared task wording.
+
+> Migrate this UI to Anta. Preserve its existing behavior.
 
 Make the existing app pass the behavior checks before migration. Show each
 library decision through product behavior and accessible controls. Use product

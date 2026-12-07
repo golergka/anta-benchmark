@@ -8,7 +8,7 @@ Exercise Anta Menu composition, Progress, Loader, Toast, and Toaster in a workin
 
 <!-- prompt -->
 
-Refresh the export jobs screen with the project's design system. Preserve the actions for each report, their labeled groups and divider, the unavailable download action, and copying each report's URL. When an export starts, show its preparation state before the byte transfer progress. Removing two reports must offer two independent undo actions. Keep the screen functional and accessible.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

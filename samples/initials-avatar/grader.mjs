@@ -1,6 +1,6 @@
 // Grade whether submitted code meets the `Show initials in a circle` task.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import { attachedAndPainted } from '../../runner/browser/locators.mjs'
 
 function findInitials(waitForInitials) {
@@ -120,13 +120,15 @@ function findInitials(waitForInitials) {
 }
 
 export async function behavior({ page, check, failures }) {
-  const appearance = await page
-    .waitForFunction(findInitials, true, { timeout: 1500 })
-    .then((handle) => handle.jsonValue())
-    .catch((error) => {
-      if (!(error instanceof TimeoutError)) throw error
-      return { initials: false, circularFrame: false }
-    })
+  const appearance = await optionalTimeout(
+    async () => {
+      const handle = await page.waitForFunction(findInitials, true, {
+        timeout: 1500,
+      })
+      return handle.jsonValue()
+    },
+    { initials: false, circularFrame: false },
+  )
   await check('JD is visible', async () => appearance.initials)
   await check(
     'JD is inside one small circle',

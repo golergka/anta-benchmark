@@ -1,6 +1,6 @@
 // Grade whether submitted code meets the `Dismiss a notice` task.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import {
   visibleText,
   waitForContent,
@@ -49,12 +49,10 @@ export async function behavior({ page, reload, check, failures }) {
           return false
         await page.keyboard.press('Enter')
       }
-      await notice
-        .first()
-        .waitFor({ state: 'hidden', timeout: 1500 })
-        .catch((error) => {
-          if (!(error instanceof TimeoutError)) throw error
-        })
+      await optionalTimeout(
+        () => notice.first().waitFor({ state: 'hidden', timeout: 1500 }),
+        undefined,
+      )
       return !(await attachedAndPainted(notice))
     })
   }

@@ -11,7 +11,7 @@ the editable field.
 
 <!-- prompt: 20 -->
 
-Start from an account panel with the heading **Account contact** and supporting text: “We use this address for notifications.” Add an email field labeled **Email**. Keep the text the user types. After the field loses focus, show an accessible inline error **Enter a valid email address** when the value is malformed. When the user corrects it to `alex@example.com`, clear the error. Keep the heading and supporting text.
+Build an **Account contact** panel with the text “We use this address for notifications.” and an initially empty **Email** field. Keep the entered text. When a malformed address loses focus, show the accessible inline error **Enter a valid email address**. Clear the error as soon as the address becomes valid.
 
 <!-- /prompt -->
 

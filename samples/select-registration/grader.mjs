@@ -1,6 +1,6 @@
 // Grade whether submitted code meets the `Registered Anta Select keyboard behavior` task.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 
 export async function behavior({ page, check, failures }) {
   const select = page
@@ -39,12 +39,11 @@ export async function behavior({ page, check, failures }) {
         .getByText(/^(?:Assignee:\s*)?Bob$/i)
         .filter({ visible: true })
         .first()
-      try {
+      const visible = await optionalTimeout(async () => {
         await selection.waitFor({ timeout: 1500 })
         return true
-      } catch (error) {
-        if (!(error instanceof TimeoutError)) throw error
-      }
+      }, false)
+      if (visible) return true
       return await trigger.evaluate(
         (control) =>
           control.isConnected &&

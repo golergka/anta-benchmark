@@ -15,7 +15,12 @@ async function grade(html, run = async () => {}) {
       await run(page)
       await inspectShared()
       return addSharedChecks(
-        { behavior: true, behaviorScore: 1, steps: { task: true } },
+        {
+          behavior: true,
+          behaviorScore: 1,
+          behaviorFailures: [],
+          steps: { task: true },
+        },
         shared,
         errors,
       )
@@ -372,7 +377,7 @@ test('inspection retries after a page navigation destroys its context', async ()
   )
 })
 
-test('uncaught browser errors fail behavior with their message', async () => {
+test('uncaught browser errors fail behavior with a safe message', async () => {
   const error = await grade('<p>Ready</p>', async (page) => {
     const raised = page.waitForEvent('pageerror')
     await page.evaluate(() =>
@@ -383,10 +388,14 @@ test('uncaught browser errors fail behavior with their message', async () => {
     await raised
   })
   assert.equal(
-    hasFailure(error, 'No uncaught browser errors: Error: fixture error'),
+    hasFailure(error, 'The submitted app threw a browser error.'),
     true,
   )
   assert.equal(error.behaviorScore, 0.5)
+  assert.match(JSON.stringify(error.browserErrors), /fixture error/)
+  assert.deepEqual(error.behaviorFailures, [
+    'The submitted app threw a browser error.',
+  ])
 })
 
 test('checks retain a removed failure across a later healthy element', async () => {

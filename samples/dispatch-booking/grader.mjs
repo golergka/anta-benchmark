@@ -4,30 +4,27 @@ import {
   labeledInput,
   checkAntaInput,
 } from '../../runner/browser/input-field.mjs'
+import { parseSubmittedJson } from '../../runner/browser/submission-data.mjs'
 
 // Read the displayed receipt by field, allowing structured text or JSON.
 async function bookingValues(page) {
-  return page.getByLabel('Booking').evaluate((booking) => {
-    const text = booking.textContent.trim()
-    try {
-      return JSON.parse(text)
-    } catch {
-      const entries = Array.from(booking.querySelectorAll('dt')).flatMap(
-        (term) => {
-          const value = term.nextElementSibling
-          return value?.tagName === 'DD'
-            ? [
-                [
-                  term.textContent.trim().toLowerCase(),
-                  value.textContent.trim().replace(/^[—–-]$/, ''),
-                ],
-              ]
-            : []
-        },
-      )
-      return Object.fromEntries(entries)
-    }
-  })
+  const { text, entries } = await page
+    .getByLabel('Booking')
+    .evaluate((booking) => ({
+      text: booking.textContent.trim(),
+      entries: Array.from(booking.querySelectorAll('dt')).flatMap((term) => {
+        const value = term.nextElementSibling
+        return value?.tagName === 'DD'
+          ? [
+              [
+                term.textContent.trim().toLowerCase(),
+                value.textContent.trim().replace(/^[—–-]$/, ''),
+              ],
+            ]
+          : []
+      }),
+    }))
+  return parseSubmittedJson(text, Object.fromEntries(entries))
 }
 
 export async function behavior({ page, check, failures, reload }) {

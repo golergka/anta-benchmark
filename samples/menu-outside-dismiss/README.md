@@ -11,7 +11,7 @@ ordinary page content.
 
 <!-- prompt: 20 -->
 
-In an empty React app, build a Project actions menu with Rename and Archive. Open it from an Actions button, then click the noninteractive “Project details” text outside the menu. The menu should dismiss without choosing either action, and the status should remain blank.
+Build a project **Actions** menu with **Rename** and **Archive**. Show noninteractive **Project details** text outside the menu. Clicking outside dismisses the menu without running a command or changing the initially blank status.
 
 <!-- /prompt -->
 

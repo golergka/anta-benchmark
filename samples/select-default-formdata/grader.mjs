@@ -1,6 +1,6 @@
 // Grade whether submitted code meets the `Serialize an untouched Anta Select default` task.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import { attachedAndPainted } from '../../runner/browser/locators.mjs'
 
 export async function behavior({ page, check, note, failures }) {
@@ -21,12 +21,10 @@ export async function behavior({ page, check, note, failures }) {
   await check('Untouched default serializes on submit', async () => {
     const before = await receipt.count()
     await page.getByRole('button', { name: /^Submit\b/i }).click()
-    await receipt
-      .first()
-      .waitFor({ state: 'visible', timeout: 800 })
-      .catch((error) => {
-        if (!(error instanceof TimeoutError)) throw error
-      })
+    await optionalTimeout(
+      () => receipt.first().waitFor({ state: 'visible', timeout: 800 }),
+      undefined,
+    )
     const values = await page.evaluate(() => {
       const submitted = document.documentElement.dataset.submittedValues
       return submitted ? JSON.parse(submitted) : null

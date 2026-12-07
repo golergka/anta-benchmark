@@ -11,7 +11,7 @@ Cancel.
 
 <!-- prompt: 20 -->
 
-In an empty React app, build a dialog to edit a workspace name. Every time it opens, the Name field starts focused and shows the saved value “Workspace”. Change it to “Changed”, cancel, and reopen it. The draft must be discarded: the reopened field shows “Workspace” and has focus again.
+Build a workspace editor dialog opened by **Edit workspace**. Each time it opens, focus the **Name** field and show the saved value, initially **Workspace**. **Cancel** discards unsaved edits.
 
 <!-- /prompt -->
 

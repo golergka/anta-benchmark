@@ -5,6 +5,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
+from grade_report import explain_grade
 from grading import SAMPLES, verify
 from sample_attribution import SAMPLE_ATTRIBUTION, is_onboarding_sample, setup_mode
 from sample_prompts import sample_prompts
@@ -88,17 +89,6 @@ def benchmark_result() -> Scorer:
         source = grade.get("sourceScore")
         if source is not None and source != 1:
             failures.append("source")
-        details = grade.get("failure_explanations", [])
-        display = list(details)
-        if not failures:
-            display.append("All applicable checks passed.")
-        if grade.get("preview_url"):
-            display.append(f"[Open interactive app]({grade['preview_url']})")
-        elif grade.get("preview_error"):
-            display.append(grade["preview_error"])
-        if grade.get("source_url"):
-            display.append(f"[Browse submitted source]({grade['source_url']})")
-        explanation = "\n\n".join(display)
         return Score(
             value={
                 "behavior": grade["behaviorScore"],
@@ -107,7 +97,7 @@ def benchmark_result() -> Scorer:
                 "source": float("nan") if source is None else source,
             },
             answer=", ".join(failures) if failures else "All checks passed",
-            explanation=explanation,
+            explanation=explain_grade(grade, passed=not failures),
         )
 
     return score

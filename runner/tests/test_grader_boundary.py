@@ -1,12 +1,15 @@
 """Exercise the shared grader's exception boundary in Chromium."""
 
+import asyncio
 import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
-from grading import copy_browser_helpers
-from workspace import docker, load_manifest, sample_workspace
+from grading import SAMPLES, copy_browser_helpers, verify
+from suite import benchmark_result
+from workspace import docker, load_manifest, overlay_workspace, sample_workspace
 
 
 class GraderBoundary(unittest.TestCase):
@@ -40,7 +43,7 @@ class GraderBoundary(unittest.TestCase):
                     '<button>Duplicate test button</button><button>Duplicate test button</button>')
                 })
                 await check('Submit works', async () => {
-                  await page.getByRole('button', { name: 'Duplicate test button' }).click({ timeout: 50 })
+                  await page.getByRole('button', { name: 'Duplicate test button' }).click({ timeout: 1500 })
                   return true
                 })
                 return failures()
@@ -120,7 +123,22 @@ class GraderBoundary(unittest.TestCase):
                             if name.startswith("ambiguous")
                             else "Missing test button"
                         )
-                        self.assertIn(control, "\n".join(grade["behaviorFailures"]))
+                        report = "\n".join(grade["behaviorFailures"])
+                        label = (
+                            "behavior checks"
+                            if name == "missing control after a successful check"
+                            else "Submit works"
+                        )
+                        self.assertIn(label, report)
+                        diagnostics = json.dumps(grade["diagnostics"]["exceptions"])
+                        if name.startswith("ambiguous"):
+                            self.assertIn(
+                                "more than one matching control", report, diagnostics
+                            )
+                        self.assertNotIn(control, report)
+                        self.assertNotIn("Call log:", report)
+                        self.assertIn(control, diagnostics)
+                        self.assertIn("Call log:", diagnostics)
 
     def test_submitted_app_that_does_not_build_fails(self):
         with sample_workspace(load_manifest()) as worker, TemporaryDirectory() as temp:
@@ -145,4 +163,56 @@ class GraderBoundary(unittest.TestCase):
             ).stdout
             grade = json.loads(output)
             self.assertEqual(grade["behaviorScore"], 0)
-            self.assertIn("error", grade["steps"]["app loads"])
+            self.assertIs(grade["steps"]["The submitted app loads"], False)
+            self.assertEqual(
+                grade["behaviorFailures"], ["The submitted app did not build."]
+            )
+            diagnostics = json.dumps(grade["diagnostics"]["exceptions"])
+            self.assertIn("Production build", diagnostics)
+            self.assertIn("error", diagnostics.lower())
+
+    def test_export_jobs_blocked_interaction_stays_out_of_reports(self):
+        fixture = SAMPLES / "export-jobs" / "fixtures" / "pass"
+        with sample_workspace(load_manifest()) as worker, TemporaryDirectory() as temp:
+            overlay_workspace(worker, fixture)
+            source = (fixture / "src" / "App.tsx").read_text()
+            original = "<button>Actions for {name}</button>"
+            self.assertIn(original, source)
+            modified = source.replace(
+                original,
+                '<button disabled={name === "Sales report"}>Actions for {name}</button>',
+            )
+            app = Path(temp) / "App.tsx"
+            app.write_text(modified)
+            docker("cp", str(app), f"{worker}:/workspace/src/App.tsx")
+            grade = verify(worker, "export-jobs", build_preview=False)
+            score = asyncio.run(
+                benchmark_result()(
+                    SimpleNamespace(metadata={"verification": grade}), None
+                )
+            )
+            html = (
+                Path(__file__).resolve().parents[1]
+                / grade["artifact"]
+                / "source"
+                / "index.html"
+            ).read_text()
+            self.assertEqual(score.value["use"], 0)
+            for report in (score.explanation, html):
+                self.assertIn(
+                    "The grader could not start the Sales report export.", report
+                )
+                self.assertIn(
+                    "It could not check the waiting indicator or byte progress.", report
+                )
+                self.assertNotIn("Call log:", report)
+                self.assertNotIn("locator.click", report)
+            diagnostics = json.dumps(grade["diagnostics"]["exceptions"])
+            self.assertIn("Actions for Sales report", diagnostics)
+            self.assertIn("Call log:", diagnostics)
+            self.assertFalse(
+                any(
+                    "Usage report undo notification could not be checked" in f
+                    for f in grade["useFailures"]
+                )
+            )

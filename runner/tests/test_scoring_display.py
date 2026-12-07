@@ -7,15 +7,19 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from inspect_ai import Task, eval
 from inspect_ai.dataset import Sample
 from inspect_ai.log import bundle_log_dir, read_eval_log
+from inspect_ai.log._log import eval_error
 from inspect_ai.solver import solver
 
+from grade_report import reader_grade
 from publishing.viewer import prepare_viewer
 from suite import anta_benchmark, benchmark_result
 from two_views import two_views_score
+from workspace import BenchmarkExecutionError, report_execution_errors
 
 
 class ScoringDisplayTest(unittest.TestCase):
@@ -64,6 +68,45 @@ class ScoringDisplayTest(unittest.TestCase):
         self.assertEqual(verdict.value["behavior"], 1)
         self.assertEqual(verdict.value["use"], 0)
         self.assertNotIn('"behaviorScore"', standalone.explanation)
+
+    def test_preview_and_diagnostics_stay_out_of_both_score_explanations(self):
+        raw = "sentinel subprocess output"
+        grade = {
+            "use": True,
+            "behaviorScore": 1,
+            "steps": {"Open the menu": True},
+            "diagnostics": {
+                "preview": {"stderr": raw},
+                "blockedChecks": {"Open the menu": raw},
+            },
+            "browserErrors": [raw],
+            "preview_error": raw,
+        }
+        self.assertNotIn(raw, json.dumps(reader_grade(grade)))
+        state = SimpleNamespace(metadata={"verification": grade})
+        for scorer in (benchmark_result(), two_views_score()):
+            score = asyncio.run(scorer(state, None))
+            self.assertIn(
+                "The interactive preview could not be built.", score.explanation
+            )
+            self.assertNotIn(raw, score.explanation)
+            self.assertEqual(score.value["behavior"], 1)
+            self.assertEqual(score.value["use"], 1)
+
+    def test_inspect_execution_error_has_a_local_diagnostic_reference(self):
+        raw = " ".join(("sentinel", "worker", "error"))
+        with tempfile.TemporaryDirectory() as tmp, patch("workspace.BUILD", Path(tmp)):
+            try:
+                with report_execution_errors("The benchmark grader could not finish."):
+                    raise RuntimeError(raw)
+            except BenchmarkExecutionError as error:
+                stored = eval_error(error, type(error), error, error.__traceback__)
+            else:
+                self.fail("Expected an Inspect execution error")
+            (diagnostic,) = (Path(tmp) / "errors").glob("*.log")
+            self.assertIn(raw, diagnostic.read_text())
+            self.assertIn(diagnostic.stem, stored.message)
+            self.assertNotIn(raw, stored.model_dump_json())
 
     def test_one_score_preserves_metric_aggregation(self):
         navigation = "two-views"
