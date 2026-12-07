@@ -611,6 +611,31 @@ free disk space. The audit matched prompts, contexts, model, effort, shuffle
 seed, and runtime to task `FXSbb2MpzS8F`. All 214 Codex sessions contained
 the shared developer instruction. The benchmark stays pinned to `2c24e605`.
 
+### Controlled inputs and component composition
+
+The unchanged saved filter-chip app rose from zero Anta-use credit to a
+full pass. Behavior rose from 0/5 to 5/5. The app already used removable
+Anta Tags. The package now displays each key-value pair as one phrase and
+keeps the decorative remove mark out of that text. The isolated Tag fix
+and the full package produced the same result.
+
+Four saved apps kept Anta-use credit and passed every behavior check after
+changing only their selection callback. Switch, Calendar, and Steps rose
+from 1/3 to 3/3. RadioGroup rose from 2/3 to 3/3. The package adds
+`onValueRequest` for controlled Switch, Checkbox, RadioGroup, and Calendar.
+Steps now forwards its existing `onActivate`. Two saved FAQ apps kept
+Anta-use credit and rose from 0/3 to 3/3 after adding an accessible name to
+their Expander toggle. The same added name scored 0/3 on the original pin.
+
+An extensionless granular Button import from the saved kiosk worked in Vite
+and failed stock Astro prerendering on the prior package. The export fix
+resolved the same module in Node and Astro. Deep JSX imports still leave
+registration to the app. The exact benchmark tarball passed 185 production
+Astro checks in Chromium, Firefox, and WebKit. React and Preact preserved
+server-rendered nodes in both registration orders. The checks covered
+controlled requests, native form values, Steps focus, and Worker projection.
+[32214d3f](https://github.com/golergka/anta/commit/32214d3f63377996f0d6ac29e2a153f3edab4dea)
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
