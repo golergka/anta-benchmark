@@ -209,7 +209,7 @@ test('component CSS and tokens are checked separately from other styles', async 
       'a-select-leading,a-select-chevron,.extra{color:var(--text-3);flex:none}',
     )
     .replace(
-      /a-select-chevron\s*\{\s*display:\s*inline-flex;\s*transition:\s*transform 0?\.15s ease;?\s*\}/,
+      /a-select-chevron\s*\{\s*display:\s*inline-flex;\s*transition:\s*transform (?:0?\.15s|150ms) ease;?\s*\}/,
       '',
     )
   assert.notEqual(optimized, selectCss)
@@ -282,8 +282,8 @@ test('a production value transform retains component style coverage', async () =
 test('nested component declarations are checked', async () => {
   const tokens = await css('tokens.css')
   const capture = await css('elements/a-capture.css')
-  const nested = '&[pan=x]{touch-action:pan-y pinch-zoom}'
-  assert.ok(capture.includes(nested))
+  const nested = /&\[pan="?x"?\]\s*\{\s*touch-action:\s*pan-y pinch-zoom;?\s*\}/
+  assert.match(capture, nested)
   const register = (page) =>
     page.evaluate(() =>
       customElements.define('a-capture', class extends HTMLElement {}),
