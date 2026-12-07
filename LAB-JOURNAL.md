@@ -1260,6 +1260,29 @@ stayed in developer diagnostics. [Export Jobs test](runner/tests/test_grader_bou
 
 ## Past benchmark evaluations
 
+### December 7 two-sentence UI migration prompt
+
+Full Anta-use credit rose from 2/8 to 4/8. Mean scored behavior fell
+**14.2 points** (77.0% → 62.8%). Full passes fell from 2/8 to 1/8. Both
+groups had zero execution errors.
+
+| Prompt | Full passes | Full Anta-use credit | Mean behavior |
+| --- | ---: | ---: | ---: |
+| Detailed, saved submissions with corrected graders | 2/8 | 2/8 | 77.0% |
+| Two-sentence migration prompt, fresh submissions | 1/8 | 4/8 | 62.8% |
+
+The new prompt was “Migrate this UI to Anta. Preserve its existing behavior.”
+Runner `1e84071` used the same starters, corrected graders, Anta `2c24e605`,
+GPT-5.6 Luna at low effort, four concurrent workers, and shuffle seed `710`.
+Inspect task `3psBbNEh5Ynqx6DYzT3xSR` recorded one fresh submission per sample.
+The log and artifact ZIP are published in the benchmark dataset.
+
+Dispatch booking and incident detail gained full Anta-use credit. Workspace
+access passed every check. Dispatch booking's behavior score fell from 6/7
+to 0/7. Five of its checks timed out while looking for a receipt named
+**Booking**. The submission rendered the receipt in a status banner without
+that name.
+
 ### December 6 existing UI migration
 
 Grader corrections raised mean behavior **30.6 points** (46.4% → 77.0%) on
@@ -1274,7 +1297,8 @@ credit rose from 1/8 to 2/8.
 The live evaluation used GPT-5.6 Luna at low effort, Anta `2c24e605`,
 runner `bc351d1`, four concurrent workers, and shuffle seed `710`. The
 `migration` cohort supplied working native starters with Anta preconfigured.
-Inspect task `9Eqzj7vhHWo24ht9zprAZU` and its artifacts stayed local.
+Inspect task `9Eqzj7vhHWo24ht9zprAZU` and its artifact ZIP are published in
+the benchmark dataset.
 
 - Workspace access earned full credit after the grader found the working
   controls in headed articles and accepted their scoped Save actions.
@@ -1291,6 +1315,19 @@ Inspect task `9Eqzj7vhHWo24ht9zprAZU` and its artifacts stayed local.
 - Export jobs placed the trigger inside a closed Menu. Shift handoff used a
   copy selector that did not resolve to an ancestor. Trace explorer preserved
   every checked behavior with its native controls.
+
+The transcript audit found a production build in all eight submissions and no
+recorded browser interaction checks. In Export jobs, one inaccessible trigger
+blocked all four behavior checks. The transcript contained Anta's rule for
+placing the menu after its trigger. In Shift handoff, the transcript described
+the copy target as an ancestor. The footer button targeted a region inside
+the report body. The note stayed 110 px high through both toggle actions.
+
+Component exposure also varied. Support queue saw the SelectFaceted export
+and assembled the filter from separate Select, Input, and InputDate controls.
+Trace explorer saw the Capture, Panel, and Box exports and used Anta Button and
+Input around its native interaction code. Both passed every behavior check
+on replay and missed full Anta-use credit.
 
 On December 4, 2026, low-effort Luna completed both cohorts using Anta 0.3.39
 and runner revision `0d790e64`. The cohorts used different tasks and prompt cues.

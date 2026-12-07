@@ -58,7 +58,8 @@ quota.
 
 The runner publishes completed evaluations by default. Configure the
 destination first. If the run must remain local, pass `--no-publish` and record
-why. [Publishing and live viewing](references/publishing.md)
+why. Publish completed logs when a temporary publishing hold clears. Return the
+verified Hugging Face Inspect link. [Publishing and live viewing](references/publishing.md)
 
 ## Use hyperparallelization
 
