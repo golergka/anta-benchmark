@@ -23,7 +23,7 @@ export function App() {
     const increment = event.key === 'ArrowRight' ? 1 : -1
     const next =
       files[(files.indexOf(file) + increment + files.length) % files.length]
-    setActive(next)
+    // In manual activation mode, an arrow moves focus and Enter selects the tab.
     tabs.current.get(next)?.focus()
   }
 

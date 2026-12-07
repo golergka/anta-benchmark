@@ -8,6 +8,8 @@ export function App() {
     [receipt, setReceipt] = useState('')
   return (
     <main>
+      {/* A second Anta slider is unrelated to the submitted Volume field. */}
+      <Slider label="Balance" defaultValue={50} />
       <form
         onSubmit={(e) => {
           e.preventDefault()

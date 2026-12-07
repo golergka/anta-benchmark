@@ -1,6 +1,11 @@
 // Grade whether submitted code meets the `Password recovery in a sign-in form` task.
 
 import { TimeoutError } from '../../runner/browser/browser.mjs'
+import {
+  checkAntaInput,
+  labeledInput,
+} from '../../runner/browser/input-field.mjs'
+import { waitForContent } from '../../runner/browser/locators.mjs'
 
 export async function behavior({ page, check, failures }) {
   const action = page
@@ -28,19 +33,22 @@ export async function behavior({ page, check, failures }) {
   )
   await check('Enter goes to the password reset page', async () => {
     if (!focusable) return false
-    await page.keyboard.press('Enter')
-    return page
-      .waitForURL((url) => url.pathname === '/reset', {
-        timeout: 3000,
-        waitUntil: 'domcontentloaded',
-      })
-      .then(
-        () => true,
-        (error) => {
-          if (error instanceof TimeoutError) return false
-          throw error
-        },
-      )
+    const [navigated] = await Promise.all([
+      page
+        .waitForURL((url) => url.pathname === '/reset', {
+          timeout: 5000,
+          waitUntil: 'commit',
+        })
+        .then(
+          () => true,
+          (error) => {
+            if (error instanceof TimeoutError) return false
+            throw error
+          },
+        ),
+      page.keyboard.press('Enter'),
+    ])
+    return navigated
   })
   await check('Password recovery does not validate or submit the form', () =>
     page.evaluate(() => sessionStorage.getItem('form-interaction') === null),
@@ -59,8 +67,26 @@ export async function use({
     .getByRole('button', { name: /forgot password/i })
     .or(page.getByRole('link', { name: /forgot password/i }))
     .filter({ visible: true })
-  const email = page.locator('a-input').filter({ visible: true })
-  await checkAntaComponent(email, 'a-input', 'Anta email input')
+  const emailName =
+    /^(?:work )?e-?mail(?: address)?(?:\s*(?:\*|\(required\)))?$/i
+  // A shared label row may place the recovery link alongside the Email text.
+  const groupedEmailLabel = page.locator('[slot="label"]').filter({
+    has: page.getByText(emailName).filter({ visible: true }),
+  })
+  const groupedEmail = page
+    .locator('a-input')
+    .filter({ has: groupedEmailLabel })
+    .locator('[part~="input"]')
+    .filter({ visible: true })
+  const email = labeledInput(page, emailName).or(groupedEmail)
+  await waitForContent(email)
+  await checkAntaInput(
+    page,
+    email,
+    requireUse,
+    checkAntaComponent,
+    'Email field',
+  )
   const actionCount = await action.count()
   const actionUse =
     (await isAnta(action, 'a-button')) ||

@@ -29,7 +29,11 @@ Build a small file editor with closable tabs and a sidebar that can reopen close
 
 - **Anta use.** Use Anta Tabs for the file strip.
 
-- **Behavior.** Check the initial file content, then click the other filename and check its content. From each file control, press the arrow key toward the neighboring file. Check that focus moves and the neighboring content can be opened. Accept automatic activation and activation with Enter.
+- **Behavior.** Check the initial file content, select the other file by
+  pointer, and check arrow navigation in both directions. Accept automatic
+  activation and activation with Enter. Closing either tab leaves the other
+  file open. In context 2, use the sidebar to reopen a closed file. Check that
+  its tab returns and shows the correct content when selected.
 
 ## Expected failure
 
@@ -40,7 +44,8 @@ file, and the close controls still work.
 
 Use registered Tabs for selection and allow Anta to move focus between tabs.
 Give close actions their own activation targets. The grader accepts either
-automatic or Enter activation after focus moves.
+automatic or Enter activation after focus moves. The sidebar can select the
+reopened file immediately or restore its tab in the background.
 
 ## Origin
 
@@ -51,4 +56,8 @@ The [Anta Design Exploration editor strip](https://github.com/golergka/anta-desi
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
-[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
+[Native reference](fixtures/fail-native/) passes behavior with manual
+activation and fails Anta use. The [sidebar pass](fixtures/pass-sidebar/)
+reopens the file in the background. The
+[sidebar failure](fixtures/fail-sidebar-content/) restores the tab but
+loses the file's content.

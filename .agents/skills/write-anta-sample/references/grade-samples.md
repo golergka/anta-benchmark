@@ -37,6 +37,10 @@ The runner loads a fresh page before `use`. If that phase needs an open menu,
 dialog, or another state, set it up in `use`. Keep behavior assertions in
 `behavior` and Anta requirements in `use`.
 
+Resolve the same control in both phases. Check that the Anta component owns
+the control, popup, or panel relationship the grader exercises. For a
+composition, check each participating control.
+
 ```js
 export async function behavior({ page, check, failures }) {
   await check('Settings is visible', () =>
@@ -76,6 +80,8 @@ package against the evaluated Anta package.
 - When a prompt variant adds a requirement, read `ANTA_GRADER_CONTEXT_LEVEL`.
   Test the baseline. Set `context_level` in the variant fixture's
   `expected.json` to the matching README prompt block ID.
+- Check which prompt the full and baseline cohorts select after adding a
+  variant. Document how to run the new variant and any original variants.
 
 ## Handle failed checks
 

@@ -19,8 +19,10 @@ Create a report panel with Overview and Export log views. Let the user switch be
 
 **Anta use.** The report selector uses registered Anta Tabs.
 
-**Behavior.** The default tab is selected. Switching views changes the visible
-report, and keyboard activation of Export records the active view.
+**Behavior.** With Overview selected, pointer activation creates a receipt
+for Overview. Switching to Export log changes the visible report and selected
+tab. Keyboard activation creates a receipt for Export log. The receipt can
+use any wording that identifies the selected view.
 
 ## Expected failure
 
@@ -40,4 +42,8 @@ The production origin is unknown. [Replay results](../../LAB-JOURNAL.md#registra
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
+The [fixed receipt fixture](fixtures/fail-fixed-receipt/) switches views and
+records Overview on both exports. The
+[generic receipt fixture](fixtures/fail-generic-receipt/) updates a count
+but always names both views.
 The [historical registration fixture](fixtures/fail-unregistered/) shows the earlier failure.

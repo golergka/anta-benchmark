@@ -9,10 +9,21 @@ export function App() {
   return (
     <main>
       <form>
-        <Input label="Email" type="email" name="email" required />
+        {/* The label slot contains both Email text and a link that bypasses submission. */}
+        <Input
+          label={
+            <span style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>Email</span>
+              <Button label="Forgot password?" href="/reset" />
+            </span>
+          }
+          type="email"
+          name="email"
+          required
+        />
+        {/* The second Anta Input must not make the labeled Email field ambiguous. */}
+        <Input label="Password" type="password" name="password" required />
         <Button label="Sign in" type="submit" />
-        {/* Giving the Anta action a destination lets Enter navigate without submitting this form. */}
-        <Button label="Forgot password?" href="/reset" />
       </form>
     </main>
   )

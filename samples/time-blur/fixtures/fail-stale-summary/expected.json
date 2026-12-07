@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behaviorScore": 0.5,
+  "steps": {
+    "incomplete blur shows error without false time": true,
+    "correction clears error and updates summary": false
+  }
+}

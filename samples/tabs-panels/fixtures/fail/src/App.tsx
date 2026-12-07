@@ -1,32 +1,25 @@
-// Render the failing fixture for the tabs panels sample.
+// Render report tab markup without registering the elements that manage selection.
 
-import { useState } from 'react'
-// The wrappers are unregistered, so clicking the tabs cannot reveal the matching panel.
-import { TabPanel, Tabs } from '@antadesign/anta'
 import '@antadesign/anta/bundle.css'
 
 export function App() {
-  const [view, setView] = useState('overview')
   return (
     <main>
-      <Tabs
-        label="Report views"
-        value={view}
-        options={[
-          { value: 'overview', label: 'Overview' },
-          { value: 'activity', label: 'Activity' },
-        ]}
-        onStateChange={(_event, { next }) => {
-          if (next) setView(next)
-        }}
-      >
-        <TabPanel value="overview">
-          <h2>Project overview</h2>
-        </TabPanel>
-        <TabPanel value="activity">
-          <h2>Recent activity</h2>
-        </TabPanel>
-      </Tabs>
+      {/* Styles alone leave the tab controls and their panels unregistered. */}
+      <a-tabs role="tablist" aria-label="Report views" default-state="overview">
+        <a-tab role="tab" value="overview" tabIndex={0}>
+          <a-tab-label>Overview</a-tab-label>
+        </a-tab>
+        <a-tab role="tab" value="activity" tabIndex={-1}>
+          <a-tab-label>Activity</a-tab-label>
+        </a-tab>
+      </a-tabs>
+      <a-tabpanel role="tabpanel" value="overview">
+        <h2>Project overview</h2>
+      </a-tabpanel>
+      <a-tabpanel role="tabpanel" value="activity">
+        <h2>Recent activity</h2>
+      </a-tabpanel>
     </main>
   )
 }

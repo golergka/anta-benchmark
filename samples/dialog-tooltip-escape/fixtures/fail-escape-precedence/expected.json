@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behaviorScore": 0,
+  "steps": {
+    "First Escape closes only the tooltip": false,
+    "First Escape keeps Help focused": false,
+    "Second Escape closes Dialog and restores opener focus": false
+  }
+}

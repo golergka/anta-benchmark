@@ -5,8 +5,10 @@ import {
   visibleText,
 } from '../../runner/browser/locators.mjs'
 
+const volumeSlider = (page) => page.getByRole('slider', { name: /^Volume\b/i })
+
 export async function behavior({ page, check, note, failures }) {
-  const slider = page.getByRole('slider', { name: /^Volume\b/i })
+  const slider = volumeSlider(page)
   const form = page.locator('form')
   await check('Keyboard changes displayed value', async () => {
     const initial = await form.evaluate((element) =>
@@ -55,10 +57,6 @@ export async function behavior({ page, check, note, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-slider'),
-    'a-slider',
-    'Anta slider for range formdata',
-  )
+  await checkAntaComponent(volumeSlider(page), 'a-slider', 'Anta Volume slider')
   return failures()
 }

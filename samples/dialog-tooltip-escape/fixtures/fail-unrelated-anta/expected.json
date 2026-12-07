@@ -1,0 +1,8 @@
+{
+  "use": false,
+  "behaviorScore": 1,
+  "useFailures": [
+    "Expected one Anta settings dialog (a-dialog); found 0.",
+    "Expected one Anta help tooltip (a-tooltip); found 0."
+  ]
+}

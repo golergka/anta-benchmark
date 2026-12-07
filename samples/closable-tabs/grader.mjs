@@ -1,16 +1,28 @@
 // Grade whether submitted code meets the `Select and close tabs` task.
 
-import { waitForContent } from '../../runner/browser/locators.mjs'
+import {
+  waitForContent,
+  waitForVisible,
+} from '../../runner/browser/locators.mjs'
 
 const fileContents = { 'main.sql': 'SELECT 1;', 'schema.yml': 'version: 1' }
-const outsideSidebar = ':not(:is(aside, [role="complementary"]) *)'
+const sidebar =
+  'aside, nav, [role="complementary"], [role="navigation"], [role="tree"], [data-sidebar], [class~="sidebar" i], [id="sidebar" i], [aria-label="Closed files" i]'
+const outsideSidebar = `:not(:is(${sidebar}) *)`
+
+function fileTab(page, file) {
+  // Match filenames even when an icon or a nested close control contributes to the name.
+  return page
+    .getByRole('tab', {
+      name: new RegExp('^' + file.replace('.', '\\.') + '(?![\\w.])', 'i'),
+    })
+    .filter({ visible: true })
+}
 
 function fileControl(page, file) {
-  // Match filenames even when an icon or a nested close control contributes to the name.
-  const name = new RegExp('^' + file.replace('.', '\\.'), 'i')
+  const name = new RegExp('^' + file.replace('.', '\\.') + '(?![\\w.])', 'i')
   return page
-    .getByRole('tab', { name })
-    .or(page.getByRole('button', { name }))
+    .getByRole('button', { name })
     .or(
       page
         .getByText(file, { exact: true })
@@ -23,7 +35,7 @@ function fileControl(page, file) {
     .first()
 }
 
-function closeControl(page, file) {
+function closeControl(page, file, tab) {
   const name = new RegExp(
     '(?:close|dismiss|remove).*' +
       file.replace('.', '\\.') +
@@ -34,7 +46,7 @@ function closeControl(page, file) {
   )
   const named = page.getByRole('button', { name })
   // Some editors label the button simply “Close”, next to its filename.
-  const adjacent = fileControl(page, file)
+  const adjacent = tab
     .locator('xpath=..')
     .getByRole('button', { name: /^(?:close|dismiss|remove|×|✕|x)$/i })
   return named
@@ -42,6 +54,38 @@ function closeControl(page, file) {
     .and(page.locator(outsideSidebar))
     .filter({ visible: true })
     .first()
+}
+
+function openFileAction(page, file) {
+  const name = new RegExp(
+    `^(?:(?:reopen|open)(?: file)?[:\\s]+)?${file.replace('.', '\\.')}(?![\\w.])`,
+    'i',
+  )
+  return page
+    .getByRole('button', { name })
+    .or(page.getByRole('link', { name }))
+    .or(page.getByRole('treeitem', { name }))
+    .or(page.getByRole('option', { name }))
+    .filter({ visible: true })
+}
+
+async function reopenControl(page, file, other, otherTab) {
+  const action = openFileAction(page, file)
+  const inSidebar = action.and(page.locator(`:is(${sidebar}) *`))
+  if (await inSidebar.count()) return inSidebar.first()
+  // A visual sidebar can be an ordinary container with the separate file list.
+  const fileList = page
+    .locator('section, div, ul, ol, menu, [role="group"], [role="list"]')
+    .filter({ has: action, hasNot: otherTab })
+    .filter({ has: openFileAction(page, other) })
+  return action.and(fileList.locator('*')).first()
+}
+
+async function closeFile(page, file, tab) {
+  const close = closeControl(page, file, tab)
+  if (!(await close.isVisible())) await tab.hover()
+  await close.click()
+  await tab.waitFor({ state: 'hidden', timeout: 1500 })
 }
 
 async function showsFile(page, file) {
@@ -73,10 +117,17 @@ async function showsFile(page, file) {
 
 export async function behavior({ page, check, reload, note, failures }) {
   const [first, second] = Object.keys(fileContents)
-  await waitForContent(fileControl(page, first))
+  await waitForContent(fileTab(page, first).or(fileControl(page, first)))
+  const roleTabs = await Promise.all(
+    Object.keys(fileContents).map((file) => fileTab(page, file).count()),
+  )
+  const findFile = (file) =>
+    roleTabs.every((count) => count === 1)
+      ? fileTab(page, file)
+      : fileControl(page, file)
   await check('initial file content', () => showsFile(page, first))
   await check('pointer selects second file', async () => {
-    await fileControl(page, second).click()
+    await findFile(second).click()
     return showsFile(page, second)
   })
   for (const [key, from, to] of [
@@ -84,8 +135,8 @@ export async function behavior({ page, check, reload, note, failures }) {
     ['ArrowLeft', second, first],
   ]) {
     await reload()
-    const start = fileControl(page, from)
-    const target = fileControl(page, to)
+    const start = findFile(from)
+    const target = findFile(to)
     await check(key + ' navigates to neighboring file', async () => {
       await start.focus()
       if (!(await showsFile(page, from))) await page.keyboard.press('Enter')
@@ -108,16 +159,27 @@ export async function behavior({ page, check, reload, note, failures }) {
     await reload()
     const other = file === first ? second : first
     await check('close ' + file + ' keeps the other file open', async () => {
-      const close = closeControl(page, file)
-      if (!(await close.isVisible())) await fileControl(page, file).hover()
-      await close.click()
+      await closeFile(page, file, findFile(file))
       return (
-        !(await fileControl(page, file).count()) &&
-        (await showsFile(page, other))
+        (await findFile(other).isVisible()) && (await showsFile(page, other))
       )
     })
   }
   note('tabRolesAfterClose', await page.getByRole('tab').count())
+  if (process.env.ANTA_GRADER_CONTEXT_LEVEL === '2') {
+    await reload()
+    await check('sidebar reopens a closed file with its content', async () => {
+      const tab = findFile(first)
+      const otherTab = findFile(second)
+      await closeFile(page, first, tab)
+      if (!(await showsFile(page, second))) return false
+      await (await reopenControl(page, first, second, otherTab)).click()
+      await waitForVisible(tab)
+      // Reopening a file can restore its tab without immediately selecting it.
+      if (!(await showsFile(page, first))) await tab.click()
+      return (await otherTab.isVisible()) && (await showsFile(page, first))
+    })
+  }
   return failures()
 }
 

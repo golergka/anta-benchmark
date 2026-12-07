@@ -1,53 +1,127 @@
-// Grade whether submitted code meets the `Reveal only the selected report panel` task.
+// Grade report tab selection, panel visibility, and the ownership of both.
 
-export async function behavior({ page, check, note, failures }) {
-  const panels = page
+const reportTab = (page, name) =>
+  page.getByRole('tab', { name: new RegExp(`^${name}\\b`, 'i') })
+
+const visiblePanels = (page) =>
+  page
     .getByRole('tabpanel')
     .or(page.locator('a-tabpanel'))
     .filter({ visible: true })
-  async function activate(name) {
-    const tab = page.getByRole('tab', { name: new RegExp(`^${name}\\b`, 'i') })
-    await tab.click()
-    for (let offset = 0; offset < 20; offset++) {
-      if (await active(tab)) return true
-      await page.waitForTimeout(40)
-    }
+
+async function showsSelectedPanel(panels, tab, verifyOwnership) {
+  const control = await tab.elementHandle()
+  try {
+    return await panels.evaluateAll(
+      (elements, { control, verifyOwnership }) => {
+        if (elements.length !== 1) return false
+        const [panel] = elements
+        const selected =
+          control.getAttribute('aria-selected') === 'true' ||
+          control.matches('[selected],:state(selected)')
+        if (!selected) return false
+
+        const strip = control.closest('a-tabs')
+        const value = control.getAttribute('value')
+        if (verifyOwnership && strip?.value !== value) return false
+
+        const references = (from, attribute, reflected, to) =>
+          from[reflected]?.includes(to) ||
+          from
+            .getAttribute(attribute)
+            ?.split(/\s+/)
+            .some((id) => from.getRootNode().getElementById?.(id) === to)
+        if (
+          references(control, 'aria-controls', 'ariaControlsElements', panel) ||
+          references(
+            panel,
+            'aria-labelledby',
+            'ariaLabelledByElements',
+            control,
+          )
+        ) {
+          return true
+        }
+        if (value === null || panel.getAttribute('value') !== value)
+          return false
+        if (!verifyOwnership) return true
+
+        // Anta panels pair with the strip in their sibling group by value.
+        if (!panel.matches('a-tabpanel:state(active)')) return false
+        let nested = 0
+        for (
+          let sibling = panel.previousElementSibling;
+          sibling;
+          sibling = sibling.previousElementSibling
+        ) {
+          if (sibling.matches('template[data-anta-tabs-end]')) nested++
+          if (sibling.localName !== 'a-tabs') continue
+          if (nested === 0) return sibling === strip
+          nested--
+        }
+        return false
+      },
+      { control, verifyOwnership },
+    )
+  } finally {
+    await control.dispose()
+  }
+}
+
+async function activate(page, name, verifyOwnership = false) {
+  const tab = reportTab(page, name)
+  const panels = visiblePanels(page)
+  await tab.click()
+  for (let attempt = 0; attempt < 20; attempt++) {
+    if (await showsSelectedPanel(panels, tab, verifyOwnership)) return true
+    await page.waitForTimeout(40)
+  }
+  return false
+}
+
+export async function behavior({ page, check, note, failures }) {
+  async function checkSelection(name) {
+    if (await activate(page, name)) return true
     note(
       name + ' visible panels',
-      await panels.evaluateAll((elements) =>
+      await visiblePanels(page).evaluateAll((elements) =>
         elements.map((element) => element.getAttribute('value')),
       ),
     )
     return false
   }
-  async function active(tab) {
-    const selected = await tab.evaluate(
-      (element) =>
-        element.getAttribute('aria-selected') === 'true' ||
-        element.matches('[selected],:state(selected)'),
-    )
-    if (!selected || (await panels.count()) !== 1) return false
-    const controlId = await tab.getAttribute('aria-controls')
-    const value = await tab.getAttribute('value')
-    return (
-      (controlId !== null && (await panels.getAttribute('id')) === controlId) ||
-      (value !== null && (await panels.getAttribute('value')) === value)
-    )
-  }
   await check('Activity selection reveals only Activity', () =>
-    activate('Activity'),
+    checkSelection('Activity'),
   )
   await check('Overview selection restores only Overview', () =>
-    activate('Overview'),
+    checkSelection('Overview'),
   )
   return failures()
 }
 
-export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-tabs'),
-    'a-tabs',
-    'Anta tabs for tabs panels',
+export async function use({ page, checkAntaComponent, requireUse, failures }) {
+  const overview = reportTab(page, 'Overview')
+  const activity = reportTab(page, 'Activity')
+  const strip = overview.locator('xpath=ancestor::a-tabs[1]')
+  const components = await Promise.all([
+    checkAntaComponent(overview, 'a-tab', 'Anta Overview tab'),
+    checkAntaComponent(activity, 'a-tab', 'Anta Activity tab'),
+    checkAntaComponent(strip, 'a-tabs', 'Anta report tab strip'),
+  ])
+  if (!components.every(Boolean)) return failures()
+  const sharedStrip = await requireUse(
+    'Overview and Activity must belong to the same Anta tab strip.',
+    async () =>
+      (await strip
+        .and(activity.locator('xpath=ancestor::a-tabs[1]'))
+        .count()) === 1,
   )
+  if (!sharedStrip) return failures()
+  for (const name of ['Activity', 'Overview']) {
+    await requireUse(
+      `The Anta ${name} tab must be associated with its revealed panel.`,
+      () => activate(page, name, true),
+    )
+  }
   return failures()
 }

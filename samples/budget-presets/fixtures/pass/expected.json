@@ -1,1 +1,8 @@
-{"use":true,"behaviorScore":1,"diagnostics":{"eventInSummary":false}}
+{
+  "context_level": 12,
+  "use": true,
+  "behaviorScore": 1,
+  "diagnostics": {
+    "eventInSummary": false
+  }
+}

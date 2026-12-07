@@ -1,0 +1,8 @@
+{
+  "use": false,
+  "behaviorScore": 0.5,
+  "steps": {
+    "The history scrolls independently of Refresh": false,
+    "Refresh changes the visible timestamp": true
+  }
+}

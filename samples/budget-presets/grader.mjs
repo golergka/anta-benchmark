@@ -1,14 +1,12 @@
 // Grade whether submitted code meets the `Choose or adjust a budget limit` task.
 
-export async function behavior({ page, check, note, failures }) {
-  const slider = page.getByRole('slider', { name: 'Budget limit' })
-  const summary = page
-    .getByText(/^Limit:\s*/)
-    .filter({ visible: true })
-    .first()
-  const preset = page
-    .getByRole('combobox', { name: 'Budget preset' })
-    .and(page.locator('select'))
+import { menuAnchoredTo, visibleText } from '../../runner/browser/locators.mjs'
+
+const composition = process.env.ANTA_GRADER_CONTEXT_LEVEL === '30'
+
+function presetFields(page) {
+  const picker = page.getByRole('combobox', { name: /Budget preset/i })
+  const native = picker.and(page.locator('select')).filter({ visible: true })
   const presetLabel = page
     .locator('[slot="label"]')
     .and(page.getByText('Budget preset', { exact: true }))
@@ -16,10 +14,26 @@ export async function behavior({ page, check, note, failures }) {
     .locator('a-input')
     .filter({ has: presetLabel })
     .locator('button[part~="input"]')
-  const presetTrigger = page
+  const trigger = page
     .getByRole('button', { name: /Budget preset/i })
+    .or(picker.and(page.locator(':not(select)')))
     .or(antaTrigger)
     .filter({ visible: true })
+  return { native, trigger }
+}
+
+async function standardOption(page, trigger) {
+  const menu = await menuAnchoredTo(page.locator('a-menu'), trigger)
+  return visibleText(menu ?? page, 'Standard')
+}
+
+export async function behavior({ page, check, note, failures }) {
+  const slider = page.getByRole('slider', { name: 'Budget limit' })
+  const summary = page
+    .getByText(/^Limit:\s*/)
+    .filter({ visible: true })
+    .first()
+  const { native, trigger } = presetFields(page)
   const values = {}
   async function read(step, expected) {
     await page.evaluate(
@@ -33,14 +47,11 @@ export async function behavior({ page, check, note, failures }) {
   }
   await check('starts at 20', () => read('initial', 20))
   await check('selecting Standard sets the limit to 50', async () => {
-    if (await preset.count()) {
-      await preset.selectOption({ label: 'Standard' })
+    if (await native.count()) {
+      await native.selectOption({ label: 'Standard' })
     } else {
-      await presetTrigger.click()
-      await page
-        .getByText('Standard', { exact: true })
-        .filter({ visible: true })
-        .click()
+      await trigger.click()
+      await (await standardOption(page, trigger)).click()
     }
     return read('preset', 50)
   })
@@ -65,12 +76,39 @@ export async function behavior({ page, check, note, failures }) {
   return failures()
 }
 
-export async function use({ page, checkAntaComponent, failures }) {
+export async function use({
+  page,
+  checkAntaComponent,
+  isAnta,
+  requireUse,
+  failures,
+}) {
   const slider = page.getByRole('slider', { name: 'Budget limit' })
   const host = page
     .locator('a-slider')
     .and(slider)
     .or(page.locator('a-slider').filter({ has: slider }))
   await checkAntaComponent(host, 'a-slider', 'Anta slider for budget presets')
+  if (composition) {
+    await requireUse(
+      'The Budget preset picker must use an Anta Select menu.',
+      async () => {
+        const { native, trigger } = presetFields(page)
+        if (await native.count()) return false
+        await trigger.click()
+        const menu = await menuAnchoredTo(page.locator('a-menu'), trigger)
+        if (!menu || !(await isAnta(menu, 'a-menu'))) return false
+        const option = visibleText(menu, 'Standard')
+        await option.waitFor({ timeout: 1200 })
+        const row = menu
+          .locator('a-menu-item')
+          .filter({
+            has: visibleText(page, 'Standard'),
+          })
+          .or(menu.locator('a-menu-item').and(option))
+        return (await row.count()) === 1 && (await isAnta(row, 'a-menu-item'))
+      },
+    )
+  }
   return failures()
 }

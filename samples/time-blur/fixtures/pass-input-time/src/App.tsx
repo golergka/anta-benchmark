@@ -9,23 +9,31 @@ export function App() {
   const [error, setError] = useState('')
   return (
     <main>
-      <h1>Reminder time</h1>
-      {/* Segmented InputTime is accepted because incomplete edits stay uncommitted and the accessible error
-           clears after correction. */}
-      <InputTime
-        label="Reminder time"
-        defaultValue="09:30"
-        hour12={false}
-        onValueChange={(_, attrs) => {
-          setValue(attrs.value)
-          if (attrs.value) setError('')
-        }}
-        onBlur={(event) =>
-          setError(event.currentTarget.value ? '' : 'Enter a complete time')
-        }
-      />
-      {error && <p role="alert">{error}</p>}
-      <p>Time: {value}</p>
+      <section aria-labelledby="reminder">
+        <header>
+          <h1 id="reminder">Reminder time</h1>
+          {/* The Time group owns the description. Its label differs from the panel heading. */}
+          <InputTime
+            label="Time"
+            defaultValue="09:30"
+            hour12={false}
+            aria-describedby={error ? 'time-error' : undefined}
+            onValueChange={(_, attrs) => {
+              if (attrs.value) {
+                setValue(attrs.value)
+                setError('')
+              }
+            }}
+            onBlur={(event) =>
+              setError(event.currentTarget.value ? '' : 'Enter a complete time')
+            }
+          />
+          {error && <p id="time-error">{error}</p>}
+        </header>
+        <p>
+          Time: <output>{value}</output>
+        </p>
+      </section>
     </main>
   )
 }
