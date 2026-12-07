@@ -1,4 +1,4 @@
-"""Add Anta score labels and sample topics to Inspect's static viewer."""
+"""Add Anta run labels, score labels, and sample topics to Inspect's viewer."""
 
 import json
 import shutil
@@ -25,12 +25,18 @@ def prepare_viewer(viewer: Path) -> None:
     # Inspect's task listing contains the metric name (e.g. "mean"), without
     # the score key. Use the actual headline to label old and new runs.
     logs = viewer / "logs"
-    listing = json.loads((logs / "listing.json").read_text())
+    listing_path = logs / "listing.json"
+    listing = json.loads(listing_path.read_text())
     names = {}
     scores = {}
     failure_classes = {}
     for filename, entry in listing.items():
         header = read_eval_log(logs / filename, header_only=True)
+        if entry["model"] == "mockllm/model":
+            # Older runners recorded the Codex model as a task argument.
+            agent_model = (header.eval.task_args or {}).get("agent_model")
+            if isinstance(agent_model, str) and agent_model.strip():
+                entry["model"] = f"codex/{agent_model.strip()}"
         run_name = (header.eval.metadata or {}).get("run_name")
         if isinstance(run_name, str) and run_name.strip():
             names[filename] = run_name
@@ -65,6 +71,7 @@ def prepare_viewer(viewer: Path) -> None:
                     "label": label,
                     "value": entry["primary_metric"]["value"],
                 }
+    listing_path.write_text(json.dumps(listing, indent=2))
     (viewer / "run-names.json").write_text(json.dumps(names))
     (viewer / "score-headlines.json").write_text(json.dumps(scores))
     (viewer / "sample-topics.json").write_text(json.dumps(failure_classes))

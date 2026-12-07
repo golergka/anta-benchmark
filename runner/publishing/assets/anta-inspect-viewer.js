@@ -1,4 +1,4 @@
-// Display Anta scores, run names, and sample topics in the Inspect viewer.
+// Display Anta scores, run labels, and sample topics in the Inspect viewer.
 
 const scoreLabels = {
   behavior: 'Behavior',
@@ -32,6 +32,46 @@ function runFile(href) {
   return href?.match(
     /\/(?:tasks|logs|samples)\/([^/]+\.(?:eval|json))(?:\/|$)/,
   )?.[1]
+}
+
+let runListing
+let requestedRunListing = false
+let lastModelTitle
+
+function showRunModel() {
+  const file = runFile(location.hash)
+  if (!file) return
+  if (!requestedRunListing) {
+    requestedRunListing = true
+    fetch(new URL('./logs/listing.json', location.href))
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((listing) => {
+        runListing = listing
+        showRunModel()
+      })
+      .catch(() => {})
+  }
+  const model = runListing?.[file]?.model
+  if (!model) return
+
+  // Inspect reads detail labels from the archived log, rather than the index.
+  for (const element of document.querySelectorAll(
+    '#task-model, #task-model-collapsed, [class*="_metaLine_"] > span:last-child',
+  )) {
+    setText(element, model)
+    if (element.hasAttribute('title')) element.title = model
+  }
+
+  const title = document.title
+  const original = lastModelTitle?.shown === title ? lastModelTitle.raw : title
+  const shown = original.replace(
+    /(^| - )mockllm\/model(?= - |$)/,
+    (_, prefix) => prefix + model,
+  )
+  if (shown !== title) {
+    lastModelTitle = { raw: original, shown }
+    document.title = shown
+  }
 }
 
 let runNames
@@ -164,6 +204,7 @@ function showSampleFailureClasses() {
 }
 
 function formatBenchmarkScores() {
+  showRunModel()
   showRunNames()
   formatTaskList()
   showSampleFailureClasses()

@@ -27,6 +27,10 @@ output. Use `--exclude-sessions` for a manual publication without raw
 sessions. That option creates a separate publication for the same log. Use
 `--refresh-index` to update the published run list.
 
+Older Inspect logs used `mockllm/model` as a placeholder. The public viewer
+uses the recorded `agent_model` task argument for those Codex runs. Check
+both the run list and an older run's detail view after changing model labels.
+
 If a hosting limit prevents a full upload, stop publication and report the
 error. Keep the log, app previews, and source browsers together locally.
 Never bypass a limit by uploading only the log, stripping artifact links,

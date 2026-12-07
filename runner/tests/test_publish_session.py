@@ -1,6 +1,7 @@
 """Check that Anta artifacts and session choices reach the Coloph publisher."""
 
 import hashlib
+import json
 import shutil
 import tempfile
 import unittest
@@ -156,6 +157,39 @@ class PublishingTest(unittest.TestCase):
             self.assertIn("coloph-space-viewer.js", paths)
             self.assertIn("anta-inspect-viewer.js", paths)
             self.assertIn("score-headlines.json", paths)
+
+    def test_refresh_displays_the_recorded_codex_model_for_legacy_logs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            space = root / "space"
+            api = self.space(space)
+            log_dir = root / "storage" / "logs"
+            log_dir.mkdir(parents=True)
+            cases = (
+                ("mockllm/model", "gpt-5.6-terra", "codex/gpt-5.6-terra"),
+                ("mockllm/model", None, "mockllm/model"),
+                ("codex/gpt-5.6-luna", "gpt-5.6-luna", "codex/gpt-5.6-luna"),
+            )
+            expected = {}
+            for index, (saved_model, agent_model, display_model) in enumerate(cases):
+                log = self.evaluation([])
+                log.eval.eval_id = f"eval-{index}"
+                log.eval.model = saved_model
+                if agent_model:
+                    log.eval.task_args = {"agent_model": agent_model}
+                filename = f"{index:064x}.eval"
+                write_eval_log(log, log_dir / filename)
+                expected[filename] = display_model
+
+            refresh_index(api, "owner/space")
+
+            listing = json.loads((space / "logs/listing.json").read_text())
+            self.assertEqual(
+                {filename: entry["model"] for filename, entry in listing.items()},
+                expected,
+            )
+            legacy = read_eval_log(log_dir / f"{0:064x}.eval", header_only=True)
+            self.assertEqual(legacy.eval.model, "mockllm/model")
 
     def test_rejects_a_symlink_in_worker_output(self):
         with tempfile.TemporaryDirectory() as directory:
