@@ -1364,6 +1364,34 @@ stayed in developer diagnostics. [Export Jobs test](runner/tests/test_grader_bou
 
 ## Past benchmark evaluations
 
+### December 7 first full 128-sample run
+
+The expanded suite scored **75/128 (58.6%)** on Anta use, **73.5%** on
+mean behavior, and **55/128 (43.0%)** on full passes.
+
+| Samples | Anta use | Mean behavior | Full passes |
+| --- | ---: | ---: | ---: |
+| Full suite | 75/128 | 73.5% | 55/128 |
+| Earlier 107 sample IDs | 70/107 | 73.5% | 52/107 |
+| Existing UI migration additions | 3/8 | 79.5% | 2/8 |
+| Coverage additions | 2/13 | 70.3% | 1/13 |
+| Onboarding, included in the earlier 107 | 7/7 | 100% | 7/7 |
+
+On the shared 107 IDs, Anta use moved from 72/107 to 70/107. Mean
+behavior fell 4.9 percentage points, and full passes moved from 54 to 52.
+The runner and graders changed. The exact prompt matched on 74 of the
+107 shared IDs. These results describe the two runs at the same Anta pin.
+
+Nineteen Anta-use misses passed every behavior check. Five use misses
+named a required element that the app had left unregistered.
+
+Inspect task `m3DM2kGdutob9o7VY37RvD` used runner `a514719`, Anta
+`2fd5d188`, GPT-5.6 Luna at low effort, shuffle seed `710`, and six
+concurrent workers. The run completed in 22 minutes 42 seconds with zero
+execution errors. Each original session included `Use anta.design.`.
+The published archive contains 127 app previews, 128 source views, and
+128 raw sessions.
+
 ### December 7 two-sentence UI migration prompt
 
 Full Anta-use credit rose from 2/8 to 4/8. Mean scored behavior fell
