@@ -830,7 +830,8 @@ credit rose from 1/8 to 2/8.
 The live evaluation used GPT-5.6 Luna at low effort, Anta `2c24e605`,
 runner `bc351d1`, four concurrent workers, and shuffle seed `710`. The
 `migration` cohort supplied working native starters with Anta preconfigured.
-Inspect task `9Eqzj7vhHWo24ht9zprAZU` and its artifacts stayed local.
+Inspect task `9Eqzj7vhHWo24ht9zprAZU` and its artifact ZIP are published in
+the benchmark dataset.
 
 - Workspace access earned full credit after the grader found the working
   controls in headed articles and accepted their scoped Save actions.
