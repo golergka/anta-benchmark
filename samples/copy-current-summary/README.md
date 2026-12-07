@@ -9,18 +9,6 @@ rich formatting.
 
 ## Prompt
 
-### Copy a refreshed result
-
-<!-- prompt: 20 -->
-
-Add a Copy summary action to a result card. After the result is refreshed, copy the current heading, status, and formatted explanation—not the initial result and not the card's action labels. Verify the copied rich text and plain text represent the refreshed result.
-
-<!-- /prompt -->
-
-### Exact refreshed content
-
-<!-- prompt: 21 -->
-
 Build a result summary card with a copy action. The card
 starts with **Initial result** and **Old search**. **Refresh result** changes
 the heading to **Result updated**, shows **Ready for review**, and changes
@@ -29,8 +17,6 @@ the emphasized explanation to **Improved search**.
 **Copy summary** must copy the refreshed heading, status, and explanation
 in plain text and rich text. Keep the heading bold and the explanation
 emphasized. Leave action labels out of the clipboard.
-
-<!-- /prompt -->
 
 ## Scoring
 

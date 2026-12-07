@@ -1,4 +1,4 @@
-// Render the alternate copy fixture for the theme warning banner sample.
+// Render a readable theme warning banner with the wrong message.
 
 import { useState } from 'react'
 import { Banner, Button } from '@antadesign/anta/bundle'
@@ -18,8 +18,7 @@ export function App() {
         label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
         onClick={() => setDark(!dark)}
       />
-      {/* The grader accepts different warning wording when the registered Banner preserves contrast and the
-           action. */}
+      {/* The contrast passes, but the message and supporting text use different wording. */}
       <Banner
         style={{
           background: dark ? '#302615' : '#fff4cc',

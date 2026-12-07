@@ -11,11 +11,7 @@ synchronized when the form resets.
 
 ## Prompt
 
-<!-- prompt -->
-
 Add a live notification status beside the checkbox. The Reset button must restore both the checkbox and the status to their initial enabled state.
-
-<!-- /prompt -->
 
 ## Scoring
 
@@ -47,5 +43,5 @@ The production origin is unknown. [Replay results](../../LAB-JOURNAL.md#grader-r
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
 [Reset failure](fixtures/fail-reset/) toggles correctly and leaves the controlled state unchecked on
-reset. [Callback variant](fixtures/fail-callback/) reads the current event target and has the same
+reset. The [callback failure](fixtures/fail-callback/) reads the current event target and has the same
 post-change dependency as the reference failure.

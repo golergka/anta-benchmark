@@ -33,10 +33,12 @@ python3 -m http.server 18765 --bind 127.0.0.1 --directory .build/artifacts
 ```
 
 The sample's Inspect result links to the app and source browser. The browser
-separates agent-edited source from the rest of the project and shows the
-prompt, sample notes, and grade. Set `ANTA_PREVIEW_ORIGIN` before evaluation
-to use another origin. If the preview fails, read the build error in
-Inspect. [Grader fixture commands](../run-anta-benchmark/SKILL.md#run-grader-fixtures)
+separates agent-edited source from the rest of the project. It shows the
+sample README, which contains the prompt. It also shows the grade.
+
+To use another origin, set `ANTA_PREVIEW_ORIGIN` before evaluation. If the
+preview fails, read the build error in Inspect.
+[Grader fixture commands](../run-anta-benchmark/SKILL.md#run-grader-fixtures)
 
 ## Compare a change
 
@@ -47,10 +49,8 @@ both packages for a library comparison. Run fresh submissions to estimate
 changes in agent performance. For a grader comparison, replay the same saved
 apps with both graders.
 
-If you compare prompt variants, add one relevant dependency at a time. Start
-with the closest caller, neighboring control, or state transition. Run
-independent variants in parallel. For a reproduction rate, keep the inputs
-fixed and count every completed attempt.
+To measure a reproduction rate, use identical inputs and count every
+completed attempt.
 
 ## Report the result
 

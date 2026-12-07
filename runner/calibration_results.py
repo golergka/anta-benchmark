@@ -46,7 +46,6 @@ def main():
                 json.dumps(
                     {
                         "sample": sample.id,
-                        "context": metadata.get("context_level", 0),
                         "epoch": sample.epoch,
                         "model": metadata.get("model")
                         or getattr(sample.output, "model", None),

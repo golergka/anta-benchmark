@@ -9,65 +9,7 @@ controlled field to app state.
 
 ## Prompt
 
-### Default
-
-<!-- prompt -->
-
-Add a search field labeled **Search** to a feed sidebar.
-
-<!-- /prompt -->
-
-### Feed sidebar
-
-<!-- prompt: 1 -->
-
-Build a feed sidebar with a search field labeled **Search**.
-
-<!-- /prompt -->
-
-### Trending topics
-
-<!-- prompt: 2 -->
-
-Build a feed sidebar with a search field labeled **Search**. Below it, show **Trending topics** with **The creative process**, **Open source**, and **Architecture**.
-
-<!-- /prompt -->
-
-### Premium view
-
-<!-- prompt: 3 -->
-
 Build a feed with a compact sidebar search field. Use **Search** as its accessible name and placeholder. Below it, show **Subscribe to Premium** with a **Subscribe** action. The action opens a Premium view with a **Back to feed** button.
-
-<!-- /prompt -->
-
-### Notebook finder
-
-<!-- prompt: 4 -->
-
-Build a notebook finder with a search field named **Search**. Show the current query above the results while the user types. Begin with an empty query and show all three notebooks: **Design notes**, **Meeting notes**, and **Hello world**. Filter the list by title as the user types and restore all results when they clear the field.
-
-<!-- /prompt -->
-
-### Recent search and clear
-
-<!-- prompt: 10, 11 -->
-
-Build a notebook finder with a text field named **Search** and an adjacent **Clear** button. Start with **Design notes**, **Meeting notes**, and **Hello world**. While the user types, show the query above the results and filter the list by title. Selecting a recent search, **design** or **meeting**, fills the same field and updates the results. Clear empties the field and restores all notebooks.
-
-<!-- /prompt -->
-
-### Saved searches
-
-<!-- prompt: 13 -->
-
-Build a notebook search panel.
-
-Name the text field **Search** and start with an empty query. Give the **Saved search** picker three choices: **All notebooks**, **Design**, and **Meetings**. Choosing one sets Search to an empty string, **design**, or **meeting**, respectively.
-
-Filter the list as the query changes. Start with **Design notes**, **Meeting notes**, and **Hello world**. Show the query and the result count above the list.
-
-<!-- /prompt -->
 
 ## Scoring
 

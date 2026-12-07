@@ -10,11 +10,7 @@ Adapt Anta InputTime's callback to a shared draft updater that expects a value.
 
 ## Prompt
 
-<!-- prompt -->
-
 Add a start-time field beside the start date. Initialize it from the draft and save edits in HH:mm format.
-
-<!-- /prompt -->
 
 ## Scoring
 

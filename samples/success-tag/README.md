@@ -9,53 +9,7 @@ styling.
 
 ## Prompt
 
-### Default
-
-<!-- prompt -->
-
-Add a status badge labeled **Passed** to a query result summary. Give it the usual success styling.
-
-<!-- /prompt -->
-
-### Query summary
-
-<!-- prompt: 1 -->
-
-Build a query summary showing **5 rows returned · Just now**. Put a status badge labeled **Passed** next to the summary. Give it the usual success styling.
-
-<!-- /prompt -->
-
-### Results and Problems views
-
-<!-- prompt: 2 -->
-
-Build an output panel with **Problems** and **Query results** views. Open **Query results** first and show **5 rows returned** with a **Passed** badge. Use the standard badge styling for a query that returned rows without errors. Show **3 issues** in **Problems**.
-
-<!-- /prompt -->
-
-### Results table
-
-<!-- prompt: 3 -->
-
 Build an output panel with **Problems** and **Query results** views. Start on **Query results** and show a table with the columns **Month**, **Segment**, **Customers**, and **Revenue**. Put a **Passed** badge with a check mark next to the summary above the table. Use the standard badge styling for a query that returned rows without errors. Show **3 issues** in **Problems**.
-
-<!-- /prompt -->
-
-### Selectable test runs
-
-<!-- prompt: 4 -->
-
-Build a test-run summary with three selectable runs. **Unit tests** finished with zero failures. **Previous unit tests** finished with two failures. **Integration tests** is still in progress. Open **Unit tests** first. Beside the selected run name, show a badge labeled **Passed**, **Failed**, or **Running**. Style the badge to communicate the outcome.
-
-<!-- /prompt -->
-
-### Run history and filters
-
-<!-- prompt: 10, 11 -->
-
-Build a run history with status badges. Show three rows named **Integration tests**, **Build**, and **Type check**. Their badges read **Timed out**, **Passed**, and **Queued**, respectively. Give each outcome a distinct color that fits its status. Add a filter that switches between **All runs** and **Completed runs**. Show all three rows at first. Show only the first two rows when the user selects **Completed runs**.
-
-<!-- /prompt -->
 
 ## Scoring
 

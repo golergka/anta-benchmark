@@ -11,11 +11,7 @@ cannot flag passing the event to a formatter.
 
 ## Prompt
 
-<!-- prompt: 0, 1 -->
-
 Add a start-time field beside the start date. Initialize it from the draft and save edits in HH:mm format.
-
-<!-- /prompt -->
 
 ## Scoring
 

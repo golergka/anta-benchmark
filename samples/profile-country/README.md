@@ -12,11 +12,7 @@ preserve native form participation.
 
 ## Prompt
 
-<!-- prompt -->
-
 Make the profile country picker show the flag and country name like the dashboard picker. Keep the existing save behavior.
-
-<!-- /prompt -->
 
 ## Scoring
 

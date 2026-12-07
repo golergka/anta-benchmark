@@ -8,11 +8,7 @@ Register the menu behind Anta Select so its wrapper supports keyboard selection.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 In an empty React app, build an assignee selector with Alice, Bob, and Casey. Start with Alice. Open it with the keyboard, use ArrowDown to reach Bob, and press Enter to commit Bob in the visible field.
-
-<!-- /prompt -->
 
 ## Scoring
 

@@ -1,4 +1,4 @@
-// Render the context 7 failing fixture for the budget slider sample.
+// Render a working budget slider with no preset picker.
 
 import { useState } from 'react'
 import { Button, Slider } from '@antadesign/anta/bundle'
@@ -8,7 +8,6 @@ export function App() {
   const [limit, setLimit] = useState(20)
   return (
     <main style={{ maxWidth: 440, margin: '24px auto', paddingInline: 16 }}>
-      {/* The Slider works, but this variant also requires a preset picker and the fixture supplies none. */}
       <Slider
         label="Budget limit"
         min={0}

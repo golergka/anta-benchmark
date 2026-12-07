@@ -73,9 +73,6 @@ package against the evaluated Anta package.
   each affected named check in `steps`.
 - Start with fresh state if another check changes a prerequisite. If timing
   is specified, use the browser clock.
-- When a prompt variant adds a requirement, read `ANTA_GRADER_CONTEXT_LEVEL`.
-  Test the baseline. Set `context_level` in the variant fixture's
-  `expected.json` to the matching README prompt block ID.
 
 ## Handle failed checks
 
@@ -114,7 +111,6 @@ fixture. The assertions can cover these results:
 | `behaviorScore` | The fraction of behavior checks that pass. |
 | `steps` | Each listed named behavior check has the specified result. |
 | `sourceScore` | The submission meets any scored source constraint. |
-| `context_level` | The harness selects this prompt variant before grading. |
 
 Run both reference cases through the production grader. If a live verdict
 disagrees with the submission, replay the saved app before changing the

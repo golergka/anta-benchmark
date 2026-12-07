@@ -250,7 +250,7 @@ from 49/107 to 45/107. Six samples gained Anta-use credit and ten lost it.
 The benchmark keeps the higher-scoring `6d94b637` package pinned.
 
 Inspect task `d4AFhNpfHBUw` finished all 107 samples without execution
-errors. The audit matched every sample prompt and context, the shared
+errors. The audit matched every sample prompt and grader setting, the shared
 developer instruction in each original session, the runtime, and low-effort
 Luna settings against the pinned package. The public viewer keeps the complete
 log. Its app files, submitted sources, and original sessions share one archive
@@ -356,7 +356,7 @@ Six samples gained use credit in total and twelve lost it. The benchmark
 keeps its existing pin.
 
 Inspect task `NsvJeFyjumSg` finished all 107 samples without execution
-errors. The audit matched prompts, contexts, the shared instruction in
+errors. The audit matched prompts, grader settings, the shared instruction in
 all original sessions, runtime, model, and effort. The run took 12 minutes
 38 seconds. The live worker limit rose from eight to ten during the run.
 
@@ -369,7 +369,7 @@ notice submissions used the new JSX Toast and earned use credit. The queued
 notice and Card targets earned no additional use credit.
 
 Inspect task `CY4he52kF3yJ` finished all 107 samples without execution
-errors. The audit matched prompts, contexts, the shared instruction in
+errors. The audit matched prompts, grader settings, the shared instruction in
 original sessions, runtime, model, and effort. The benchmark keeps its
 existing pin.
 
@@ -407,7 +407,7 @@ earned use credit. Two used the Card regions and three used the
 declarative Toast. The queued Toast passed all its behavior checks.
 The full candidate run finished in 12 minutes 14 seconds with ten
 parallel slots and zero execution errors. Inspect task `hBqcARWqSJQW`
-matched the pinned prompts, contexts, developer instruction, runtime,
+matched the pinned prompts, grader settings, developer instruction, runtime,
 model, effort, and shuffle seed.
 [18bcf96a](https://github.com/golergka/anta/commit/18bcf96a7182b151c9d0d1ce254cd484c1b72e74)
 
@@ -415,9 +415,9 @@ A matched repeat of those five selected samples raised Anta use from
 1/5 to 4/5 and mean behavior from 50.0% to 63.3%. Full passes rose
 from 0/5 to 1/5. All three Toast submissions again used the new API
 and gained use credit. The scrolling Card again used the new regions
-and passed use in both variants. The other Card sample missed use in
-both variants. Inspect tasks `EbubLWkiAFc3` and `2d7g3vfYcjTs` used
-three slots each and finished without execution errors.
+and earned use credit in both runs. The other Card sample missed use in
+both runs. Inspect tasks `EbubLWkiAFc3` and `2d7g3vfYcjTs` used three
+slots each and finished without execution errors.
 
 The exact tarball passed Astro and Preact production checks in Chromium,
 Firefox, and WebKit. The checks covered server-rendered markup during
@@ -445,7 +445,7 @@ All 414 root tests passed. The production documentation site built all
 56 pages.
 
 Inspect tasks `JioinA7zPbta` and `gNT6xrQrwZXF` matched all eight prompts,
-contexts, developer instructions, runtime, model, effort, and worker
+grader settings, developer instructions, runtime, model, effort, and worker
 limits. Both finished with zero execution errors.
 [65901856](https://github.com/golergka/anta/commit/6590185687da26bc4f95d9321a016d9f1935982f)
 
@@ -482,7 +482,7 @@ reselection.
 Inspect task `mNKKNSnR6uhx` finished all 107 samples in 15 minutes 23 seconds.
 Inspect retried five browser navigation failures while ten workers were
 active. Concurrency dropped to eight. The run finished with zero execution
-errors. The audit matched all prompts, contexts, original developer
+errors. The audit matched all prompts, grader settings, original developer
 instructions, model, effort, shuffle seed, and runtime.
 
 Benchmark commit `8cb5831` pins the tested package. The rebuilt tarball
@@ -497,7 +497,7 @@ The two runs agreed on 88 samples. Both onboarding misses from the first
 run passed in the repeat.
 
 Inspect tasks `mNKKNSnR6uhx` and `FXSbb2MpzS8F` used the same `2c24e605`
-tarball and package tree. The audit matched all prompts, contexts, original
+tarball and package tree. The audit matched all prompts, grader settings, original
 session instructions, runtime, model, effort, and shuffle seed. The repeat
 used eight workers from the start and finished in 15 minutes 3 seconds
 with zero execution errors. The benchmark remains pinned to the same
@@ -530,7 +530,7 @@ element registration, app-owned elements, and keyboard interaction.
 
 Inspect tasks `QNiPhhKZSVyt` and `ZCqF3e55kKm7` tested Tabs with four
 workers. Tasks `7qyw2LZuGDKJ` and `KgGxXVX5etdy` tested Card with two.
-Each pair used the same prompts, contexts, original developer instruction,
+Each pair used the same prompts, grader settings, original developer instruction,
 runtime, model, effort, and worker limit. All four tasks finished without
 execution errors.
 
@@ -543,7 +543,7 @@ every check. Both had earned Anta-use credit with the pinned package.
 
 Inspect task `LK5kEu6ZgYpD` ran all 107 samples in 15 minutes 34 seconds
 with eight workers and zero execution errors. The audit matched prompts,
-contexts, the original developer instruction, model, effort, shuffle seed,
+grader settings, the original developer instruction, model, effort, shuffle seed,
 and runtime to task `FXSbb2MpzS8F`. The benchmark stays pinned to `2c24e605`.
 
 ### Raw Button and Checkbox setup
@@ -600,7 +600,7 @@ submissions used plain anchors and did not earn Anta use. Both packages
 passed toolbar use and behavior.
 
 Inspect tasks `TSMjVtZxFLRw` and `UGJRpfPToGG8` matched the prompts,
-contexts, developer instructions, runtime, model, effort, and four-worker
+grader settings, developer instructions, runtime, model, effort, and four-worker
 limits. Inspect retried two candidate browser navigation errors. Both
 tasks finished with zero execution errors. The focused results give no
 basis to replace the `2c24e605` pin.
@@ -614,7 +614,7 @@ from 49/107 to 45/107. Both runs remain below the 80% Anta-use target.
 
 Inspect tasks `hmbV9i5MD5Zx` and `cs2X45iNktQN` used the same
 `6d94b637` tarball, runner, Docker image, and six parallel slots. The audit
-matched all prompts, contexts, session instructions, model, effort, and
+matched all prompts, grader settings, session instructions, model, effort, and
 shuffle seed. Inspect retried one grader timeout.
 Both runs finished with zero execution errors. The repeat took 21 minutes
 36 seconds.
@@ -710,7 +710,7 @@ Six losses came from submissions that built their own tabs. The summary
 task switched to native clipboard code and passed behavior. The formatted
 release task used `copyFrom` and retained its full pass.
 
-Inspect task `Rx5M4328NjLH` matched the prompts, contexts, developer
+Inspect task `Rx5M4328NjLH` matched the prompts, grader settings, developer
 instructions, runtime, model, and effort. It finished all 107 samples
 with zero execution errors in 14 minutes 50 seconds at eight parallel
 slots. The benchmark retains the `6d94b637` pin.

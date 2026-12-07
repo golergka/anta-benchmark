@@ -9,37 +9,7 @@ card.
 
 ## Prompt
 
-### Default
-
-<!-- prompt -->
-
-Make a compact metric card headed **Request volume**. Under the heading show **Requests per second**, then the reading **3.56k**.
-
-<!-- /prompt -->
-
-### Single chart
-
-<!-- prompt: 1 -->
-
-Build a request-volume chart card. Show **Request volume**, then **Requests per second**, then the reading **3.56k**. Put a small trend chart below the reading.
-
-<!-- /prompt -->
-
-### Paired charts
-
-<!-- prompt: 2 -->
-
 Build two chart cards side by side. In the left card, show **Request volume**, **Requests per second**, and **3.56k** in that order. The right card shows **Latency** and **284 ms**. Give both cards a small trend chart with a legend.
-
-<!-- /prompt -->
-
-### Chart with legend
-
-<!-- prompt: 10, 11 -->
-
-Build a card for the request-volume chart. Show **Request volume** and **Requests per second** at the top. Below them, show the reading **3.56k** and a small trend chart. Put the chart legend at the bottom.
-
-<!-- /prompt -->
 
 ## Scoring
 

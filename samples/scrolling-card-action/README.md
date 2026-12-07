@@ -9,11 +9,7 @@ Updating the timestamp remains app-owned behavior.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 Build a service-health card with a title, short summary, and a Refresh action. Its body contains a long incident list that scrolls independently. Refresh updates a visible Last refreshed value and remains available while the incident list is scrolled.
-
-<!-- /prompt -->
 
 ## Scoring
 

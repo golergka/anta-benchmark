@@ -11,10 +11,10 @@ separate scores.
 ## Samples
 
 The suite includes tasks that start from an empty app, tasks that extend a
-starter app, and tasks that install Anta. Each sample contains an agent prompt,
-an automated grader, and passing and failing fixtures. The runner extracts
-the selected prompt block from the sample README and gives the agent that text
-and any starter app. Grading material stays outside the agent workspace.
+starter app, and tasks that install Anta. Each sample contains one prompt, an
+automated grader, and passing and failing fixtures. The runner reads the
+`## Prompt` section of the sample README. The agent receives that prompt and
+any starter app. Grading material stays outside the agent workspace.
 
 - Browse the [sample catalog](samples/README.md).
 - Write a sample with the [authoring guide](.agents/skills/write-anta-sample/SKILL.md).

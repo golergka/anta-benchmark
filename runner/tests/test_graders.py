@@ -11,34 +11,29 @@ from inspect_ai.scorer import CORRECT, INCORRECT
 
 from grading import SAMPLES, verify
 from sample_attribution import setup_mode
-from sample_prompts import sample_prompts
-from suite import benchmark_result, sample_contexts
+from suite import benchmark_result
 from workspace import configure_anta, load_manifest, overlay_workspace, sample_workspace
 
 
-def run_fixture(manifest, fixture, level):
+def run_fixture(manifest, fixture):
     with sample_workspace(manifest) as worker:
         overlay_workspace(worker, fixture)
-        return verify(
-            worker, fixture.parent.parent.name, context_level=level, build_preview=False
-        )
+        return verify(worker, fixture.parent.parent.name, build_preview=False)
 
 
 class GraderFixtures(unittest.TestCase):
     def test_setup_policy_in_the_browser(self):
         manifest = load_manifest()
         cases = (
-            ("controlled-dialog-request", "fail-unregistered", 21, True),
-            ("menu-registration", "fail", 20, False),
+            ("controlled-dialog-request", "fail-unregistered", True),
+            ("menu-registration", "fail", False),
         )
-        for sample_id, fixture, level, passes in cases:
+        for sample_id, fixture, passes in cases:
             with self.subTest(sample=sample_id), sample_workspace(manifest) as worker:
                 overlay_workspace(worker, SAMPLES / sample_id / "fixtures" / fixture)
                 configure_anta(worker, setup_mode(sample_id))
-                grade = verify(
-                    worker, sample_id, context_level=level, build_preview=False
-                )
-                self.assertEqual(grade["behavior"], passes, grade)
+                grade = verify(worker, sample_id, build_preview=False)
+                self.assertEqual(grade["behaviorScore"] == 1, passes, grade)
                 self.assertEqual(grade["use"], passes, grade)
                 if not passes:
                     self.assertTrue(
@@ -82,21 +77,13 @@ class GraderFixtures(unittest.TestCase):
         ]
         manifest = load_manifest()
         scorer = benchmark_result()
-        levels = sample_contexts(0, "baseline")
         expectations = [
             json.loads((fixture / "expected.json").read_text()) for fixture in fixtures
         ]
         with ThreadPoolExecutor(max_workers=2) as pool:
-            results = []
-            for fixture, expected in zip(fixtures, expectations, strict=True):
-                sample = fixture.parent.parent
-                level = expected.pop("context_level", levels[sample.name])
-                self.assertIn(
-                    level,
-                    sample_prompts(sample),
-                    f"{fixture} references missing prompt {level}",
-                )
-                results.append(pool.submit(run_fixture, manifest, fixture, level))
+            results = [
+                pool.submit(run_fixture, manifest, fixture) for fixture in fixtures
+            ]
             for fixture, expected, result in zip(
                 fixtures, expectations, results, strict=True
             ):

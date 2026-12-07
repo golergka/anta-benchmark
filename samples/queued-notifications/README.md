@@ -9,11 +9,7 @@ preserves the other.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 Add a Save form action to the account form. One activation must show two durable, distinct notifications: “Profile saved” and “Audit queued”. Each notice needs its own dismiss action. Dismissing “Profile saved” must leave “Audit queued” visible; dismissing the second then removes it too.
-
-<!-- /prompt -->
 
 ## Scoring
 

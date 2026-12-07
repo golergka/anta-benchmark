@@ -9,53 +9,7 @@ keyboard navigation, and the selected indicator.
 
 ## Prompt
 
-### Default
-
-<!-- prompt -->
-
 Put two labeled controls, **A** and **B**, side by side above one line of text. Start with **A** selected and show **One**. When the user selects **B**, show **Two** instead. Underline the selected control.
-
-<!-- /prompt -->
-
-### Feed settings
-
-<!-- prompt: 1 -->
-
-Build a feed with side-by-side controls **A** and **B**. Start on **A** and underline the selected control. Show **One** for **A** and **Two** for **B**. Add a **Settings** button that shows **Feed preferences** in place of the feed. Selecting either view from Settings returns to the feed.
-
-<!-- /prompt -->
-
-### Accessible selection
-
-<!-- prompt: 2 -->
-
-Put two labeled controls, **A** and **B**, side by side above one line of text. Start with **A** selected and show **One**. When **B** is selected, show **Two** instead. Underline the selected control and expose its selected state to assistive technology. Support pointer selection. Let the Left and Right arrow keys move focus and selection between the controls.
-
-<!-- /prompt -->
-
-### Social feed and composer
-
-<!-- prompt: 3 -->
-
-Build a small social feed with views **A** and **B**. Put the controls side by side at the top and underline the selected view. Below them, place a short post composer with a **Post** button, then show **One** for view **A** or **Two** for view **B**. Open **A** first. When the user submits a draft, show it as a separate post below the current view.
-
-<!-- /prompt -->
-
-### Report toolbar
-
-<!-- prompt: 4 -->
-
-Build a compact report toolbar. Put two choices, **A** and **B**, side by side at the start of the toolbar and put **Export** at the far right. Start on **A** and underline the selected choice. Below the toolbar, show one line, **One** for **A** and **Two** for **B**. **Export** should download a text file with the currently displayed line.
-
-<!-- /prompt -->
-
-### Saved view
-
-<!-- prompt: 5 -->
-
-Build a saved-view switcher for a personal workspace. Put choices **A** and **B** side by side, with an underline on the active choice. Show one line below them: **One** for **A** or **Two** for **B**. Default to **A** on the first visit and remember the user’s choice if they reload the page.
-
-<!-- /prompt -->
 
 ## Scoring
 

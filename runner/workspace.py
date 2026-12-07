@@ -348,9 +348,7 @@ def isolated_codex(
                 verify,
                 worker,
                 state.sample_id,
-                state.input if isinstance(state.input, str) else None,
                 baseline,
-                context_level=state.metadata.get("context_level", 0),
             )
         return state
 

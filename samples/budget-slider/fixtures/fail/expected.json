@@ -1,8 +1,12 @@
 {
   "use": true,
-  "behaviorScore": 0.5,
+  "behaviorScore": 0.6,
+  "steps": {
+    "increment updates the budget to 25": false,
+    "decrement updates the budget to 20": false,
+    "presets set the budget to 50 and 80 and restore 20": true
+  },
   "diagnostics": {
     "eventInSummary": true
-  },
-  "context_level": 6
+  }
 }

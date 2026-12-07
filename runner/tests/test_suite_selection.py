@@ -1,4 +1,4 @@
-"""Check that context and cohort selection only select prompts."""
+"""Check that cohorts select samples with their authored prompt and starter."""
 
 import re
 import unittest
@@ -8,12 +8,15 @@ from unittest.mock import patch
 
 import suite
 from sample_attribution import setup_mode
-from sample_prompts import agent_prompt, sample_prompts
+from sample_prompts import agent_prompt
 
 
 class SuiteSelection(unittest.TestCase):
-    def test_cohort_selects_each_prompt(self):
-        cohorts = {"example": {"card-regions": 2, "two-views": 0}}
+    def test_cohort_uses_the_same_prompts_as_the_full_benchmark(self):
+        cohorts = {"example": ("card-regions", "two-views")}
+        full = {
+            sample.id: sample for sample in suite.anta_benchmark(cohort="full").dataset
+        }
         with (
             patch.object(suite, "COHORTS", cohorts),
             patch.object(suite, "isolated_codex", wraps=suite.isolated_codex) as solver,
@@ -21,19 +24,12 @@ class SuiteSelection(unittest.TestCase):
             task = suite.anta_benchmark(cohort="example", agent_effort="low")
 
         card, tabs = task.dataset
-        self.assertEqual(card.input, agent_prompt(suite.SAMPLES / card.id, 2))
-        self.assertEqual(card.metadata["context_level"], 2)
+        self.assertEqual(card, full["card-regions"])
+        self.assertEqual(tabs, full["two-views"])
         self.assertEqual(card.metadata["failure_classes"], ["component-contract"])
-        self.assertEqual(tabs.input, agent_prompt(suite.SAMPLES / tabs.id))
-        self.assertNotIn("context_level", tabs.metadata)
         self.assertEqual(tabs.metadata["failure_classes"], ["component-choice"])
         self.assertTrue(tabs.metadata["application_behavior"])
-        solver.assert_called_once_with(
-            None,
-            suite.verify,
-            effort="low",
-            starters=None,
-        )
+        solver.assert_called_once_with(None, suite.verify, effort="low", starters={})
 
     def test_full_cohort_preserves_each_sample_prompt_and_starter(self):
         with patch.object(
@@ -137,8 +133,11 @@ class SuiteSelection(unittest.TestCase):
     def test_failure_class_filter_rejects_unknown_and_empty_matches(self):
         with self.assertRaisesRegex(ValueError, "Unknown failure class.*unknown"):
             suite.anta_benchmark(failure_class="unknown")
-        with self.assertRaisesRegex(ValueError, "No samples.*onboarding"):
-            suite.anta_benchmark(failure_class="onboarding")
+        with (
+            patch.object(suite, "COHORTS", {"example": ("two-views",)}),
+            self.assertRaisesRegex(ValueError, "No samples.*onboarding"),
+        ):
+            suite.anta_benchmark(cohort="example", failure_class="onboarding")
 
     def test_onboarding_class_covers_installation_and_registration(self):
         installs = suite.anta_benchmark(cohort="onboarding")
@@ -212,37 +211,27 @@ class SuiteSelection(unittest.TestCase):
             all((starter / "src").is_dir() for starter in starters.values())
         )
 
-    def test_extraction_returns_only_the_selected_prompt(self):
+    def test_extraction_returns_the_prompt_section(self):
         with TemporaryDirectory() as temporary:
             directory = Path(temporary)
             readme = directory / "README.md"
             contents = (
                 "# Example\n\n## Purpose\n\nPrivate purpose.\n\n"
-                "## Prompt\n\n### Default\n\n<!-- prompt: 0, 1 -->\n\n"
-                "Add a **widget**.\n\n## Options\n\nKeep this second paragraph.\n\n<!-- /prompt -->\n\n"
-                "### With sidebar\n\n<!-- prompt: 20 -->\n\n"
-                "Add a sidebar.\n\n<!-- /prompt -->\n\n"
+                "## Prompt\n\nAdd a **widget**.\n\n"
+                "### Options\n\nKeep this second paragraph.\n\n"
                 "## Scoring\n\nPrivate grader guidance.\n"
             )
             readme.write_text(contents)
-            default = "Add a **widget**.\n\n## Options\n\nKeep this second paragraph."
             self.assertEqual(
-                sample_prompts(directory),
-                {0: default, 1: default, 20: "Add a sidebar."},
+                agent_prompt(directory),
+                "Add a **widget**.\n\n### Options\n\nKeep this second paragraph.",
             )
-            self.assertEqual(agent_prompt(directory, 20), "Add a sidebar.")
-            with self.assertRaisesRegex(ValueError, "Missing prompt .* level 2"):
-                agent_prompt(directory, 2)
-
-            readme.write_text(contents.replace("<!-- /prompt -->", "", 1))
-            with self.assertRaisesRegex(ValueError, "Nested prompt"):
-                agent_prompt(directory)
-
-            readme.write_text(
-                contents.replace("<!-- /prompt -->\n\n## Scoring", "## Scoring")
-                + "\n<!-- /prompt -->\n"
-            )
-            with self.assertRaisesRegex(ValueError, "unclosed prompt"):
+            for invalid in ("## Scoring\n", f"{contents}\n## Prompt\n\nExtra."):
+                readme.write_text(invalid)
+                with self.assertRaisesRegex(ValueError, "Expected one Prompt section"):
+                    agent_prompt(directory)
+            readme.write_text("## Prompt\n\n## Scoring\nPrivate guidance.")
+            with self.assertRaisesRegex(ValueError, "Empty Prompt section"):
                 agent_prompt(directory)
 
     def test_sample_layout_and_reference_links(self):
@@ -250,15 +239,13 @@ class SuiteSelection(unittest.TestCase):
             with self.subTest(sample=sample):
                 readme = (sample / "README.md").read_text()
                 self.assertTrue((sample / "grader.mjs").is_file())
-                self.assertFalse((sample / "contexts").exists())
-                self.assertFalse((sample / "prompt.md").exists())
-                for text in sample_prompts(sample).values():
-                    if sample.name.startswith("onboarding-"):
-                        self.assertIn("@antadesign/anta", text)
-                        self.assertRegex(text, r"(?i)\binstall\b")
-                        self.assertNotRegex(text, r"@antadesign/anta/|<a-[a-z]")
-                    else:
-                        self.assertNotRegex(text, r"(?i)\banta\b|@antadesign/|<a-[a-z]")
+                text = agent_prompt(sample)
+                if sample.name.startswith("onboarding-"):
+                    self.assertIn("@antadesign/anta", text)
+                    self.assertRegex(text, r"(?i)\binstall\b")
+                    self.assertNotRegex(text, r"@antadesign/anta/|<a-[a-z]")
+                else:
+                    self.assertNotRegex(text, r"(?i)\banta\b|@antadesign/|<a-[a-z]")
                 for label, outcome in (("failure", "fail"), ("pass", "pass")):
                     if not sample.name.startswith("onboarding-"):
                         self.assertTrue(
@@ -273,34 +260,9 @@ class SuiteSelection(unittest.TestCase):
                 if (sample / "starter" / "src").is_dir():
                     self.assertTrue((sample / "starter" / "project.json").is_file())
 
-    def test_starter_app_context_keeps_its_starter(self):
-        with patch.object(
-            suite, "isolated_codex", wraps=suite.isolated_codex
-        ) as solver:
-            task = suite.anta_benchmark(cohort="starter-apps", context_level=1)
-
-        self.assertTrue(task.dataset)
-        for sample in task.dataset:
-            directory = suite.SAMPLES / sample.id
-            self.assertEqual(sample.input, agent_prompt(directory, 1))
-            self.assertEqual(
-                solver.call_args.kwargs["starters"][sample.id], directory / "starter"
-            )
-            self.assertEqual(sample.metadata["context_level"], 1)
-            self.assertTrue(
-                sample.metadata["failure_classes"]
-                or sample.metadata["application_behavior"]
-            )
-        greenfield_ids = {
-            sample.id for sample in suite.anta_benchmark(context_level=1).dataset
-        }
-        self.assertFalse(greenfield_ids & {sample.id for sample in task.dataset})
-
-    def test_cohort_rejects_a_global_context(self):
-        with self.assertRaisesRegex(
-            ValueError, "Select a calibrated cohort or a context level"
-        ):
-            suite.anta_benchmark(context_level=2, cohort="reproductions")
+    def test_unknown_cohort_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Unknown cohort 'unknown'"):
+            suite.anta_benchmark(cohort="unknown")
 
     def test_baseline_selects_one_prompt_per_sample_and_uses_its_starter(self):
         with patch.object(
@@ -326,11 +288,10 @@ class SuiteSelection(unittest.TestCase):
                 if (suite.SAMPLES / sample_id / "starter" / "src").is_dir()
             },
         )
-        contexts = {
-            sample.id: sample.metadata.get("context_level", 0)
-            for sample in task.dataset
-        }
+        greenfield = suite.anta_benchmark()
+        with_starters = suite.anta_benchmark(cohort="starter-apps")
         self.assertEqual(
-            contexts["card-regions"], suite.COHORTS["reproductions"]["card-regions"]
+            {sample.id for sample in greenfield.dataset}
+            | {sample.id for sample in with_starters.dataset},
+            set(ids),
         )
-        self.assertEqual(contexts["start-time-js"], 0)

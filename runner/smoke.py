@@ -27,9 +27,7 @@ try {
 """
 
 
-def verify(
-    container, _sample_id=None, _sample_input=None, _baseline=None, *, context_level=0
-):
+def verify(container, _sample_id=None, _baseline=None):
     try:
         result = docker(
             "exec",

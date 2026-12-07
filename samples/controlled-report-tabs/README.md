@@ -9,11 +9,7 @@ state.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 Create a report panel with Overview and Export log views. Let the user switch between them with tabs. Selecting a view must update the visible report and selected state. An Export current report action records which view was selected when activated. Keep the action usable by pointer and keyboard.
-
-<!-- /prompt -->
 
 ## Scoring
 

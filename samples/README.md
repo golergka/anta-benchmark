@@ -1,6 +1,7 @@
 # Sample catalog
 
-Each sample page describes the Anta decision it tests and links to its prompts, grader, and fixtures. [Failure class definitions](FAILURE-CLASSES.md)
+Each sample page describes the Anta decision it tests and links to its prompt,
+grader, and fixtures. [Failure class definitions](FAILURE-CLASSES.md)
 
 ## Greenfield tasks
 

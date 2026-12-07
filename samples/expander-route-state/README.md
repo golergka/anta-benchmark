@@ -9,11 +9,7 @@ exclusive disclosure state.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 In an empty React app, build a small report with “Summary” and “Details” expanders. The open panel is controlled by the `section` query in the visible URL. Clicking Details must update `section=details` and reveal only Details. If the page is cleanly reloaded at `section=summary`, only Summary is open.
-
-<!-- /prompt -->
 
 ## Scoring
 

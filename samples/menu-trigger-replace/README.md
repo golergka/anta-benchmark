@@ -9,11 +9,7 @@ sample checks the node lifecycle as well as command behavior.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 In an empty React app, build a Project actions menu. Its trigger initially says “More”. Choosing Rename must replace that mounted trigger with a “Rename options” trigger and show the renamed status. The same menu must still open from the replacement trigger, and choosing Archive must show “Archived”.
-
-<!-- /prompt -->
 
 ## Scoring
 

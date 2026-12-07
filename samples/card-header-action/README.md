@@ -11,11 +11,7 @@ subtitle in its title region.
 
 ## Prompt
 
-<!-- prompt -->
-
 Add a View report button to the API health card header, beside the title. Activating it should show “Report opened” in the card. Keep the title and subtitle together and keep the header readable at narrow widths.
-
-<!-- /prompt -->
 
 ## Scoring
 

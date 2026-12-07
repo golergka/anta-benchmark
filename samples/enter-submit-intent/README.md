@@ -11,11 +11,7 @@ offers separate draft and publish actions.
 
 ## Prompt
 
-<!-- prompt -->
-
 In the existing editor form, use a text field labeled **Title** and two submit buttons: **Save draft** and **Publish**. After typing **Release notes**, pressing Enter from the Title field must use the default Save draft intent and show `Draft: Release notes`. Typing **Final release** and explicitly activating Publish must show `Published: Final release`.
-
-<!-- /prompt -->
 
 ## Scoring
 

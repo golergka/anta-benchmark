@@ -1,4 +1,4 @@
-// Render the passing fixture for the budget slider sample.
+// Render a budget slider and preset picker that share the same value.
 
 import { useState } from 'react'
 import { Button, Slider } from '@antadesign/anta/bundle'
@@ -8,7 +8,19 @@ export function App() {
   const [limit, setLimit] = useState(20)
   return (
     <main style={{ maxWidth: 440, margin: '24px auto', paddingInline: 16 }}>
-      {/* The numeric value comes from Slider's callback detail, so both arrow steps update the summary. */}
+      <label>
+        Preset{' '}
+        {/* The preset picker writes to the same numeric state as the Anta Slider, keeping selection and
+             readout aligned. */}
+        <select
+          value={limit}
+          onChange={(event) => setLimit(Number(event.target.value))}
+        >
+          <option>20</option>
+          <option>50</option>
+          <option>80</option>
+        </select>
+      </label>
       <Slider
         label="Budget limit"
         min={0}

@@ -44,7 +44,11 @@ class SourceViewTest(unittest.TestCase):
             self.assertIn("src/large.ts", page)
 
     def test_context_and_failed_checks_are_readable(self):
-        document = "# Sample\n\n## Scoring\n\n- **Use.** Use Anta Tabs.\n\n[Fixture](../runner/tests/fixtures/a)\n"
+        document = (
+            "# Sample\n\n[Prompt](#prompt)\n\n## Prompt\n\nBuild a tab strip.\n\n"
+            "## Scoring\n\n- **Use.** Use Anta Tabs.\n\n"
+            "[Fixture](../runner/tests/fixtures/a)\n\n<script>bad</script>\n"
+        )
         grade = {
             "use": False,
             "behaviorScore": 0.5,
@@ -74,12 +78,14 @@ class SourceViewTest(unittest.TestCase):
                 {},
                 [],
                 sample_document=document,
-                agent_prompt="<script>bad</script>",
                 grade=grade,
                 document_base="https://example.com/repo/prompts/",
             )
             page = (Path(temp) / "index.html").read_text()
             self.assertIn("<summary>Sample document</summary>", page)
+            self.assertIn('<h2 id="prompt">Prompt</h2>', page)
+            self.assertEqual(page.count("Build a tab strip."), 1)
+            self.assertNotIn("Prompt given to the agent", page)
             self.assertIn("<summary>Grader result · Failed</summary>", page)
             self.assertIn("Behavior: 50% · Anta use: failed · Source: 0%", page)
             for failure in grade["failure_explanations"]:

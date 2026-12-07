@@ -9,11 +9,7 @@ bypasses form validation and submission.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 Add a link beside a required Email field. Activating **Forgot password?** with Enter must navigate to `/reset` without submitting the form or showing the required-field error. The action must be keyboard focusable.
-
-<!-- /prompt -->
 
 ## Scoring
 

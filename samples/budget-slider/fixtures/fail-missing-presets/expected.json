@@ -1,0 +1,7 @@
+{
+  "use": true,
+  "behaviorScore": 0.8,
+  "steps": {
+    "presets set the budget to 50 and 80 and restore 20": false
+  }
+}

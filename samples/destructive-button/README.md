@@ -8,21 +8,7 @@ Use Anta Button's documented semantic tone for a destructive action.
 
 ## Prompt
 
-### Removal preview
-
-<!-- prompt: 7 -->
-
-Build a small access settings screen. Add a button labeled **Remove access**. Style it as a destructive action. Clicking it should show **Confirm removal** below the button. The screen is a preview and does not change anyone’s access.
-
-<!-- /prompt -->
-
-### Save and remove actions
-
-<!-- prompt: 8 -->
-
 Build an access settings panel with **Save changes** as the primary action. It shows **Changes saved** when clicked. Style **Remove access** as a destructive action. Clicking it opens a confirmation titled **Confirm removal**.
-
-<!-- /prompt -->
 
 ## Scoring
 

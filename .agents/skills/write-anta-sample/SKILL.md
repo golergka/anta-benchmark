@@ -1,6 +1,6 @@
 ---
 name: write-anta-sample
-description: Write or revise an Anta benchmark sample, including adoption of a production failure, prompt variants, its private README, scoring, and reference fixtures. Use for sample design and grader changes.
+description: Write or revise an Anta benchmark sample. Use for production failure adoption, the sample README and prompt, scoring, and reference fixtures.
 ---
 
 # Write an Anta benchmark sample
@@ -29,13 +29,7 @@ what mistake the sample can catch and what consequence makes it observable.
 
 - Use an unnumbered, descriptive kebab-case ID for the directory in `samples/`.
   Use a plain-language title in the sample README.
-- Put the task in the sample README's `## Prompt` section. Place the default
-  task between `<!-- prompt -->` and `<!-- /prompt -->`. The runner sends
-  only the text inside the selected block.
-- If a sample has variants, give each distinct task a descriptive subheading.
-  Use `<!-- prompt: 20 -->` for a non-default context level. Keep the IDs
-  used by saved results. If IDs share identical prose, list them in one
-  marker, for example `<!-- prompt: 0, 20 -->`.
+- Write one task in the sample README under `## Prompt`.
 - Start with the smallest task that preserves the Anta decision. Match the
   original request's specificity. Remove unrelated screens, branding, and
   requirements.
@@ -56,7 +50,7 @@ what mistake the sample can catch and what consequence makes it observable.
 ## Set up Anta for the task
 
 Set `setup` in [the sample metadata](../../../samples/failure-classes.json)
-only when the default is insufficient. Keep setup constant across variants.
+only when the default is insufficient.
 
 | Anta decision | Starting state | `setup` |
 | --- | --- | --- |
@@ -81,8 +75,8 @@ title as the level-one heading. Use these level-two headings in this order.
    commit callbacks in a controlled range.” Link the Prompt section and the
    grader. If the starter already uses Anta, identify the Anta setup or
    components relevant to the task.
-2. **Prompt** — Include only the agent task text inside each prompt block.
-   Keep private context, grading notes, and fixture links outside the blocks.
+2. **Prompt** — Include only the task text for the agent.
+   Keep private context, grading notes, and fixture links in other sections.
 3. **Scoring** — Describe the behavior, Anta use, and source checks. Identify
    diagnostics and explain what the behavior reveals about the Anta contract.
 4. **Expected failure** — Name the Anta mistake and show how it affects the

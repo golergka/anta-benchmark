@@ -8,6 +8,17 @@ export function App() {
   const [limit, setLimit] = useState(20)
   return (
     <main style={{ maxWidth: 440, margin: '24px auto', paddingInline: 16 }}>
+      <label>
+        Preset{' '}
+        <select
+          value={limit}
+          onChange={(event) => setLimit(Number(event.target.value))}
+        >
+          <option>20</option>
+          <option>50</option>
+          <option>80</option>
+        </select>
+      </label>
       {/* The callback stores the event as the budget, so a slider adjustment cannot produce the numeric
            summary. */}
       <Slider

@@ -153,7 +153,7 @@ def sample_document_base(sample_id):
     return f"https://github.com/{path}/tree/{revision}/samples/{sample_id}/"
 
 
-def run_grader(worker, sample_id, grader, directory, mode, context_level):
+def run_grader(worker, sample_id, grader, directory, mode):
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
@@ -162,8 +162,6 @@ def run_grader(worker, sample_id, grader, directory, mode, context_level):
     try:
         result = docker(
             "exec",
-            "--env",
-            f"ANTA_GRADER_CONTEXT_LEVEL={context_level}",
             "--env",
             f"ANTA_GRADER_SETUP_MODE={mode}",
             worker,
@@ -266,10 +264,8 @@ def build_app_preview(worker, artifact, origin):
 def verify(
     worker,
     sample_id,
-    sample_input=None,
     baseline=None,
     *,
-    context_level=0,
     build_preview=True,
 ):
     """Grade the submitted code and save a local result for review."""
@@ -290,7 +286,7 @@ def verify(
 
     directory = worker_temp_dir(worker)
     mode = setup_mode(sample_id)
-    outcome = run_grader(worker, sample_id, grader, directory, mode, context_level)
+    outcome = run_grader(worker, sample_id, grader, directory, mode)
     if sample_id.startswith("onboarding-"):
         check_installed_package(outcome, files, worker, sample_id, directory)
     add_setup_route_check(outcome, files, mode)
@@ -325,7 +321,6 @@ def verify(
         files,
         captured["omitted"],
         sample_document=sample_document,
-        agent_prompt=sample_input or "",
         grade=outcome,
         document_base=document_base,
         changed_files=changed,

@@ -56,34 +56,32 @@ export async function behavior({ page, check, note, failures }) {
     await audience.choose('Internal')
     return true
   })
-  if (process.env.ANTA_GRADER_CONTEXT_LEVEL === '6') {
-    await check(
-      'switching audiences restores independent drafts and previews',
-      async () => {
-        await audience.choose('Internal')
-        await field.fill('Internal draft text')
-        await audience.choose('Public')
-        if ((await read('publicBeforeEditing')) === 'Internal draft text')
-          return false
-        await field.fill('Public draft text')
-        await audience.choose('Internal')
-        if (
-          (await read('restoredInternal')) !== 'Internal draft text' ||
-          !(await preview
-            .getByText('Internal draft text', { exact: true })
-            .isVisible())
-        )
-          return false
-        await audience.choose('Public')
-        return (
-          (await read('restoredPublic')) === 'Public draft text' &&
-          (await preview
-            .getByText('Public draft text', { exact: true })
-            .isVisible())
-        )
-      },
-    )
-  }
+  await check(
+    'switching audiences restores independent drafts and previews',
+    async () => {
+      await audience.choose('Internal')
+      await field.fill('Internal draft text')
+      await audience.choose('Public')
+      if ((await read('publicBeforeEditing')) === 'Internal draft text')
+        return false
+      await field.fill('Public draft text')
+      await audience.choose('Internal')
+      if (
+        (await read('restoredInternal')) !== 'Internal draft text' ||
+        !(await preview
+          .getByText('Internal draft text', { exact: true })
+          .isVisible())
+      )
+        return false
+      await audience.choose('Public')
+      return (
+        (await read('restoredPublic')) === 'Public draft text' &&
+        (await preview
+          .getByText('Public draft text', { exact: true })
+          .isVisible())
+      )
+    },
+  )
   note('fieldValues', values)
   note(
     'eventInField',

@@ -44,20 +44,9 @@ function contrast(locator) {
 }
 
 export async function behavior({ page, check, note, failures }) {
-  const exactCopy = Number(process.env.ANTA_GRADER_CONTEXT_LEVEL ?? 0) === 21
   const content = [
-    exactCopy
-      ? page.getByText('Subscription expires soon', { exact: true })
-      : page
-          .getByText(/subscription/i)
-          .filter({ visible: true })
-          .last(),
-    exactCopy
-      ? page.getByText('Renew before Friday to keep access.', { exact: true })
-      : page
-          .getByText(/renew.*(?:access|friday)/i)
-          .filter({ visible: true })
-          .last(),
+    page.getByText('Subscription expires soon', { exact: true }),
+    page.getByText('Renew before Friday to keep access.', { exact: true }),
     page.getByRole('button', { name: 'Renew plan', exact: true }),
   ].map((locator) => locator.first())
   const dark = page

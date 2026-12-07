@@ -9,23 +9,9 @@ existing title and body.
 
 ## Prompt
 
-### Backup card and footer
-
-<!-- prompt: 20 -->
-
-Build a card headed **Backup options**, described by **Choose where backups are stored**. Add a **Show details** action in the card footer. It toggles **Daily snapshots** and **Weekly snapshots** on and off while keeping the heading and body content intact.
-
-<!-- /prompt -->
-
-### Explicit show and hide
-
-<!-- prompt: 21 -->
-
 Build a card headed **Backup options**. Show **Choose where backups are stored** as its description. Put a **Show details** action in the card footer.
 
 The action reveals **Daily snapshots** and **Weekly snapshots** on the first activation and hides both on the next. Keep the heading and description visible throughout.
-
-<!-- /prompt -->
 
 ## Scoring
 

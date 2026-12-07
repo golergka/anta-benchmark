@@ -9,11 +9,7 @@ the initial labeled email field or its post-hydration behavior.
 
 ## Prompt
 
-<!-- prompt -->
-
 Install `@antadesign/anta` in the existing Next.js notification settings screen and migrate its Save action to Anta. Keep the screen readable and styled before JavaScript loads, with the email field visible. Once the screen is interactive, users must still be able to change their email address, save it, and see a confirmation.
-
-<!-- /prompt -->
 
 ## Scoring
 

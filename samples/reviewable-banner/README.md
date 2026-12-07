@@ -9,11 +9,7 @@ tied to the current message when it reopens.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 Build a release panel with an informational notice. Initially show **Export 12 is ready** with **Review export** and a way to dismiss it. Review shows **Export 12 includes 24 records** and keeps the notice visible. After dismissal, **Show export notice** shows **Export 12 is ready again**. Review still works.
-
-<!-- /prompt -->
 
 ## Scoring
 

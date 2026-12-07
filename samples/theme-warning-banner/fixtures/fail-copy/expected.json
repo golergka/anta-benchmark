@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behaviorScore": 0,
+  "steps": {
+    "light theme is readable": false,
+    "dark theme is readable": false
+  }
+}

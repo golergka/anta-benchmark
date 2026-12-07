@@ -9,21 +9,7 @@ between selectable files.
 
 ## Prompt
 
-### Default
-
-<!-- prompt: 0, 1 -->
-
-Build a small file editor with closable tabs for **main.sql** and **schema.yml**. Open **main.sql** first. Show the selected file’s content below the strip: `SELECT 1;` for **main.sql** and `version: 1` for **schema.yml**.
-
-<!-- /prompt -->
-
-### Reopen from a sidebar
-
-<!-- prompt: 2 -->
-
 Build a small file editor with closable tabs and a sidebar that can reopen closed files. Start with **main.sql** and **schema.yml** open, with **main.sql** selected. Show `SELECT 1;` for **main.sql** and `version: 1` for **schema.yml**.
-
-<!-- /prompt -->
 
 ## Scoring
 

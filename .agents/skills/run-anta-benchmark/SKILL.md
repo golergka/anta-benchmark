@@ -92,12 +92,13 @@ uv run --locked python run.py eval --name "Anta full benchmark" suite.py \
 
 | Cohort | What it selects |
 | --- | --- |
-| Default, with no cohort | Greenfield samples with the default prompt or the selected context level. |
-| `full` | One prompt per sample, including all regular and onboarding tasks. Publishes one Inspect log. |
-| `baseline` | One prompt per non-onboarding sample. Prefers the calibrated level, then the default, then the highest level. |
+| Default, with no cohort | Greenfield samples. |
+| `full` | All regular and onboarding samples. Publishes one Inspect log. |
+| `baseline` | All samples except onboarding. |
 | `onboarding` | Seven installation and migration samples that start without Anta. |
-| `starter-apps` | Non-onboarding samples with a starter app. Use `-T context_level=<level>` to select a variant. |
-| `reproductions` or `controls` | Recorded variants with a target failure or a passing control. Omit `context_level`. |
+| `starter-apps` | Samples with a starter app, except onboarding. |
+| `reproductions` | Samples with a recorded target failure. |
+| `controls` | Samples with a recorded passing control. |
 
 - Pick individual samples with `--sample-id`. Find IDs in the [sample catalog](../../../samples/README.md).
 - Filter a cohort with `-T failure_class=<class>`. Comma-separated classes require a sample to have all listed classes. [Failure class definitions](../../../samples/FAILURE-CLASSES.md)
@@ -105,7 +106,7 @@ uv run --locked python run.py eval --name "Anta full benchmark" suite.py \
 - Set concurrency with `--max-samples`, labels with `--tags`, and a log parent directory with `--log-dir`.
 - For a focused Tabs test, use `two_views.py` in place of `suite.py`.
 
-Each worker receives the selected prompt, its starting app, and the shared
+Each worker receives the sample prompt, its starting app, and the shared
 cue `Use anta.design.` The prompt comes from the sample README. The runner
 copies the grader after the agent turn ends.
 
@@ -122,8 +123,8 @@ the ChatGPT and authentication services.
 
 Use the last Inspect log and the same clean runner revision, Anta package,
 and Docker image. Inspect keeps completed submissions, including submissions
-with failed checks, and retries interrupted or errored samples. For historical
-sample IDs, use the runner revision recorded in the log.
+with failed checks, and retries interrupted or errored samples. For an
+older log, use the runner revision recorded in that log.
 
 ```sh
 uv run --locked python run.py retry path/to/run.eval --max-samples 10

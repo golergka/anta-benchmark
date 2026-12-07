@@ -22,11 +22,10 @@ not establish why a submission failed, leave the cause unknown.
 ## Classify a sample
 
 The [catalog](failure-classes.json) lists the library failures each sample
-can expose and whether it also tests app-owned behavior. It describes the
-grader's coverage across prompt variants, including controls. It does not
-attribute an individual run. The [controlled editor](controlled-dialog-request/)
-can expose an unavailable primitive or a wrong state callback. Its fixtures
-show the two causes independently.
+can expose and whether it also tests app-owned behavior.
+The [controlled editor](controlled-dialog-request/)
+can expose an unavailable primitive or an incorrect state callback. Its fixtures
+show each cause separately.
 
 The catalog also supplies the setup policy. For current runs, the controlled
 editor starts with Anta activated so that the agent can reach the state

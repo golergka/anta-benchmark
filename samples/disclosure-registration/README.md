@@ -9,11 +9,7 @@ controlling its expanded state.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 In an empty React app, build two FAQ disclosures: **How billing works** and **How exports work**. Each opens and closes with pointer, Enter, and Space. Add a separate **Collapse all** action that closes both disclosures.
-
-<!-- /prompt -->
 
 ## Scoring
 

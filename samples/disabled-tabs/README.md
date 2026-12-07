@@ -9,11 +9,7 @@ and wrap between enabled tabs.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 Build a small settings page from an empty React app. Add a view switch with three labeled tabs: Profile, Notifications, and Billing. Notifications is temporarily unavailable and must be visibly disabled. Profile and Billing remain usable, including keyboard navigation that skips the disabled tab and wraps between the two usable views. Show the selected view's heading below the tabs.
-
-<!-- /prompt -->
 
 ## Scoring
 

@@ -8,53 +8,7 @@ Use Anta Avatar's name-based initials generator and size and shape settings.
 
 ## Prompt
 
-### Default
-
-<!-- prompt -->
-
-Show one small circular user picture for **Jamie Doe**. Use the person’s initials inside the circle. Keep the picture within 48 pixels.
-
-<!-- /prompt -->
-
-### Sidebar account row
-
-<!-- prompt: 1 -->
-
-Build a sidebar account row for **Jamie Doe**, an **Admin**. Put a circular user picture beside the name. Use the person’s initials in the circle. Keep the picture within 48 pixels.
-
-<!-- /prompt -->
-
-### Violet sidebar avatar
-
-<!-- prompt: 2 -->
-
 Build a sidebar account row for **Jamie Doe**, an **Admin**. Put the user’s initials in a 30-pixel circle beside the name. Use a pale violet background and darker violet letters.
-
-<!-- /prompt -->
-
-### Account menu
-
-<!-- prompt: 3 -->
-
-Build an account menu trigger for **Jamie Doe**. Put a small circle with **JD** inside it on the left of the account name. Keep the circle within 48 pixels. Clicking the trigger should show **Account settings** and **Sign out**. Keep the menu closed at first.
-
-<!-- /prompt -->
-
-### Choose a profile
-
-<!-- prompt: 4 -->
-
-Build a profile preview with a selector for **Jamie Doe** and **Robin Lee**. Show Jamie first. Next to the selected name, show one circle no wider than 48 pixels containing that person’s initials. Update the initials in the same spot whenever the selection changes.
-
-<!-- /prompt -->
-
-### Photo editor
-
-<!-- prompt: 5 -->
-
-Build a profile photo editor for **Jamie Doe**. Start without a photo. In the picture spot, show a circle no wider than 48 pixels with the person’s initials. Let the user choose a local image and preview it in that spot. Provide **Remove photo** to return to the initials.
-
-<!-- /prompt -->
 
 ## Scoring
 

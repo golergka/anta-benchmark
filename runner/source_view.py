@@ -73,7 +73,6 @@ def write_source_view(
     omitted: list[str],
     *,
     sample_document="",
-    agent_prompt="",
     grade=None,
     document_base="",
     changed_files=None,
@@ -125,6 +124,13 @@ def write_source_view(
     if sample_document:
         markdown = MarkdownIt("commonmark", {"html": False})
         tokens = markdown.parse(sample_document)
+        for heading, title in zip(tokens, tokens[1:]):
+            if (
+                heading.type == "heading_open"
+                and heading.tag == "h2"
+                and title.content == "Prompt"
+            ):
+                heading.attrSet("id", "prompt")
         for token in tokens:
             unlinked = 0
             for child in token.children or []:
@@ -142,12 +148,7 @@ def write_source_view(
                     child.content = ""
                     unlinked -= 1
         rendered = markdown.renderer.render(tokens, markdown.options, {})
-        prompt = (
-            f"<h3>Prompt given to the agent</h3>{markdown.render(agent_prompt)}"
-            if agent_prompt
-            else ""
-        )
-        context += f'<details><summary>Sample document</summary><div class="detail-content">{prompt}{rendered}</div></details>'
+        context += f'<details><summary>Sample document</summary><div class="detail-content">{rendered}</div></details>'
     if grade is not None:
         failures = grade.get("failure_explanations", [])
         passed = (

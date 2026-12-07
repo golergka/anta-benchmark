@@ -9,11 +9,7 @@ usable across viewport sizes.
 
 ## Prompt
 
-<!-- prompt: 20 -->
-
 Build a settings workspace. Show **Workspace settings**, a short description, and fields for **Project name** and **Region** in a panel. The fields can share a row at wide widths. Below 520 px, keep both fields inside the panel without horizontal overflow. **Save settings** shows **Settings saved** at both widths.
-
-<!-- /prompt -->
 
 ## Scoring
 

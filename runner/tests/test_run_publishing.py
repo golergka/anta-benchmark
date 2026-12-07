@@ -608,7 +608,7 @@ class RunPublishing(unittest.TestCase):
                 "--agent-model",
                 "example-model",
                 "-T",
-                "context_level=2",
+                "cohort=reproductions",
             ]
             with (
                 patch.object(sys, "argv", argv),
@@ -632,7 +632,7 @@ class RunPublishing(unittest.TestCase):
                 command[command.index("--model") + 1], "codex/example-model"
             )
             self.assertIn("agent_model=example-model", command)
-            self.assertIn("context_level=2", command)
+            self.assertIn("cohort=reproductions", command)
 
     def test_conflicting_models_fail_before_infrastructure(self):
         argv = [

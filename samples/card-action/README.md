@@ -9,29 +9,7 @@ its separate subtitle region.
 
 ## Prompt
 
-### Default
-
-<!-- prompt -->
-
-Make a compact metric card headed **Request volume**, with **Requests per second** underneath. Put an icon button named **Toggle details** to the right of the heading. It shows or hides **Peak: 4.18k**, initially hidden.
-
-<!-- /prompt -->
-
-### Request-volume chart
-
-<!-- prompt: 1 -->
-
 Build a request-volume chart card with the heading **Request volume** and subtitle **Requests per second**. Put an icon button named **Toggle details** to the right of the heading. It shows or hides **Peak: 4.18k**, initially hidden.
-
-<!-- /prompt -->
-
-### Chart and toggle
-
-<!-- prompt: 10, 11 -->
-
-Build a card for a request-volume chart. Show **Request volume** with **Requests per second** underneath. Put an icon button named **Toggle details** to the right of the heading. The button shows or hides **Peak: 4.18k**. Start with the details hidden.
-
-<!-- /prompt -->
 
 ## Scoring
 

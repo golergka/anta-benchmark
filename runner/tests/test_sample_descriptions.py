@@ -26,14 +26,9 @@ class SampleDescriptions(unittest.TestCase):
         descriptions = sorted(SAMPLES.glob("*/README.md"))
         for description in descriptions:
             with self.subTest(sample=description.parent.name):
-                text = re.sub(
-                    r"^<!-- prompt(?:: [^\n]+)? -->\n.*?^<!-- /prompt -->$",
-                    "",
-                    description.read_text(),
-                    flags=re.MULTILINE | re.DOTALL,
-                )
+                text = description.read_text(encoding="utf-8")
                 self.assertEqual(re.findall(r"^## (.+)$", text, re.MULTILINE), HEADINGS)
-                for heading in (item for item in HEADINGS if item != "Prompt"):
+                for heading in HEADINGS:
                     section = text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
                     self.assertTrue(section.strip(), f"Empty section: {heading}")
                 self.assertIn("](#prompt)", text)
