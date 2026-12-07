@@ -45,6 +45,40 @@ omitted the Menu that Select uses. The route Tabs app loaded JSX and CSS
 without browser registration. Adding an explicit bundle import repaired
 both apps on the same package. These are replay results.
 
+### December 6 explicit-registration comparison
+
+Anta use rose **8.4 points** (63/107 to 72/107). Mean behavior rose
+**13.1 points** (65.3% to 78.3%). Full passes rose from 42/107 to 54/107.
+Seventeen samples gained use credit and eight lost it. The 90% target
+required 97 use passes. This candidate finished 25 passes short.
+
+| Anta revision | Anta use | Mean behavior | Full passes | Inspect task |
+| --- | ---: | ---: | ---: | --- |
+| Frozen reference `cb2704e0` | 63/107 (58.9%) | 65.3% | 42/107 | `co5SvRkj9yNEgiNyKiNXRb` |
+| Explicit registration `2fd5d188` | 72/107 (67.3%) | 78.3% | 54/107 | `5iZRaGGeA5Uw2zmz8riDiL` |
+
+The audit matched all prompts, contexts, model, effort, runtime, and shuffle
+seed. Each of the 214 original sessions contained `Use anta.design.`.
+The resumed run retained 82 scores and sessions. It finished the other
+25 samples in 6 minutes 50 seconds with six workers and zero execution
+errors. The two runs used the frozen grader at `3fee3a0`.
+
+Anta use reached 7/7 on onboarding, 28/32 with starter apps, and 37/68 from
+empty projects. Fifteen of the 35 use misses passed every behavior check.
+Four misses named an unregistered required element. The other misses
+included native substitutes, unrelated Anta controls, and incorrect
+composition. The import replays above repaired two registration misses.
+
+The controlled value APIs and managed Toast repair have direct replay
+evidence. General documentation had mixed results. The folder and queue
+transcripts show agents reading the relevant API and then choosing a
+different component. Exposure counts do not measure adoption.
+
+The integrated branch also takes the standalone Tooltip test repair.
+The source and installed-package suites each passed 247 checks. The
+rebuilt tarball matches the benchmark tarball byte for byte.
+[76b1dcdd](https://github.com/golergka/anta/commit/76b1dcdd)
+
 ### December 5 full-suite comparison
 
 The integrated package raised Anta use **14.0 points** (63/107 → 78/107).
