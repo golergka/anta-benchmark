@@ -559,6 +559,15 @@ contexts, developer instruction, runtime, model, effort, and three-worker
 limit. Both finished without execution errors. The benchmark keeps
 `2c24e605` pinned.
 
+Adding a `TabList` example to the existing `Tabs` declaration raised use
+from 1/8 to 3/8, matching the pinned control. Mean behavior fell from
+81.9% to 48.5%, and full passes stayed at 1/8. Four submissions saw the
+new example before their first patch. None used `TabList`.
+
+The packed files differ only in `dist/components/Tabs.d.ts`. Inspect task
+`9urmh43aZXUU` matched both earlier eight-sample runs and finished with
+zero execution errors. [b3a8e5b5](https://github.com/golergka/anta/commit/b3a8e5b516a5857635bffaac58fb60ee181e9d90)
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
