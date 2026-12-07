@@ -13,6 +13,110 @@ Documentation changes helped agents find examples, with mixed score changes.
 Several Tabs and Toast submissions used the new component APIs. The
 Tabs activation package reached 84/107 in its exact-package repeat.
 
+### December 7 readable package prototypes
+
+Offline replay of 311 historically noisy package searches reduced responses
+above 10,000 estimated tokens from 265 to zero with fully readable artifacts.
+Keeping minification with `lineLimit: 120` reduced that count to one.
+Adding only a search ignore file reduced it to 185.
+Fresh-agent score changes remain unmeasured for these packaging variants.
+
+| Temporary package | npm tarball | Installed files | Queries above 10,000 tokens |
+| --- | ---: | ---: | ---: |
+| Current | 791,848 bytes | 3,099,342 bytes | 265/311 |
+| Readable JS and CSS | 863,188 bytes | 3,624,693 bytes | 0/311 |
+| Minified with line breaks | 806,992 bytes | 3,106,589 bytes | 1/311 |
+| Current with `dist/.ignore` | 791,881 bytes | 3,099,353 bytes | 185/311 |
+
+The readable tarball grew 9.0%. The line-limited tarball grew 1.9%.
+The full browser JS bundle grew from 330,160 to 742,108 bytes when readable.
+Its gzip size grew from 102,070 to 167,333 bytes.
+The line-limited bundle was 333,095 bytes, or 107,330 bytes with gzip.
+
+The control used the prepared Anta `d4b19551` package. Temporary builds changed
+the full browser bundle and 48 CSS files. Granular JavaScript was already
+readable. Types, Markdown guides, entry points, dependencies, and exports
+matched the control. Re-minifying the line-limited bundle and all CSS reproduced
+the control after removing legal comments. The readable and formatted bundles
+had canonical JS differences, so consumer behavior still needs package checks.
+
+The npm pack check retained `dist/.ignore` containing `*.js` and `*.css`.
+All original files remained byte-identical. Explicit paths and positive search
+globs bypassed this filter. Two hundred replayed queries still returned giant
+lines with the filter. Line-limited output had no lines above 2,000 characters
+in these searches. The esbuild line limit is approximate.
+
+The output originated in installed runtime files. Direct file attribution found
+183 results containing `dist/bundle.js` and 54 containing `dist/bundle.css`.
+Additional results contained `dist/tokens.css` and granular component CSS.
+The full browser build enables `minify: true`; `build:css` uses `--minify`.
+Some workspace-wide searches also returned dependencies such as `tabbable`
+and `es-toolkit`. Thirty of the 393 long-code events lacked exact file attribution.
+
+Replay extracted 311 package-scoped ripgrep calls from the earlier 393-event
+audit. It preserved their patterns, globs, and `head` limits, with deterministic
+path ordering across variants. Queries ran against isolated package-only trees.
+Application source and transitive dependencies were absent in every tree.
+Token estimates used `o200k_base` before agent output caps. This replay tests
+search-output shape and volume, not agent implementation quality.
+
+The proposed agent comparison has four arms: current, fully readable,
+line-limited minification, and search filtering. Use the previous 24 samples
+with three fresh attempts per arm, for 288 attempts. Interleave the arms.
+Hold prompts, graders, model, effort, runtime, guides, declarations, and
+registration behavior fixed. Run packed consumer and explicit-registration
+checks before evaluation. Report scores, search truncation, returned tokens,
+peak input, guide opens, and search-result file types.
+
+Package manifests, source attribution, replay results, canonical checks, and
+temporary npm tarballs remain local in `readable-package-study`.
+
+### December 7 oversized package search audit
+
+Long generated or minified code appeared in **376/2,354 sessions (16.0%)**
+across 22 published full-suite runs. Every run contained this pattern.
+Truncated long-code output appeared in **330/2,354 sessions (14.0%)**.
+Package-search output of any kind was truncated in 364 sessions (15.5%).
+Per-run package-search truncation counts ranged from 10/107 to 23/107.
+
+The audit covered successful 107-sample evaluations listed in the public
+Hugging Face run index with locally available original sessions. All used
+Luna. Task IDs were matched to the published listing. Published logs from
+the first, last, and example runs confirmed the local original-record mappings.
+All 2,354 sessions were distinct and available.
+
+The largest search reported 288,862 raw tokens. It searched for Card exports
+and subtitles across the package and workspace, then applied `head -120`.
+The retained output was approximately 11,672 tokens. Recorded input grew
+from 8,628 to 20,417 tokens at the following model request.
+Line limits retained enormous lines from generated JavaScript and CSS.
+
+Across 393 long-code results, returned text contained a median of approximately
+11,434 tokens. The median following-request input increase was 11,579 tokens.
+These input changes include assistant call text and other intervening content.
+Returned-text estimates use `tiktoken` with `o200k_base`.
+
+Sessions with long-code output had a median peak input of 26,222 tokens.
+Other sessions had a median peak of 18,150 tokens. This comparison is
+observational and does not isolate the effect on accuracy.
+The largest input anywhere was 46,288 tokens, or 17.9% of the recorded
+258,400-token context window. No sessions recorded compaction or a
+context-length error. The searches consumed context without exhausting it
+in this cohort.
+
+Peak context uses `last_token_usage.input_tokens` from original session events.
+Cumulative input totals count repeated requests and do not measure peak context.
+Usage updates arrive after tool output and describe the request producing its
+call. The audit uses the next distinct usage update for following-request growth.
+
+Long-code detection required a package search or read returning a line of at
+least 2,000 characters, with JavaScript or CSS evidence in its command or output.
+Truncation applies to individual returned results. An unrelated truncated search
+does not invalidate a confirmed guide read elsewhere in the session.
+
+Raw sessions, the selected run inventory, public identifiers, per-command
+measurements, and the audit script remain outside Git in `oversized-search-audit`.
+
 ### Decision on automatic browser registration
 
 Automatic registration is retired. The app controls registration through an

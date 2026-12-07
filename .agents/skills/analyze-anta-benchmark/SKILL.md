@@ -47,6 +47,12 @@ both packages for a library comparison. Run fresh submissions to estimate
 changes in agent performance. For a grader comparison, replay the same saved
 apps with both graders.
 
+For package-format experiments, check normal consumer builds, SSR, worker
+imports, explicit registration, styles, exports, and dependency isolation.
+Report download and installed sizes with agent results. Keep packaging changes
+within standard build options and package metadata. Preserve the library's
+non-functional requirements when choosing a candidate.
+
 If you compare prompt variants, add one relevant dependency at a time. Start
 with the closest caller, neighboring control, or state transition. Run
 independent variants in parallel. For a reproduction rate, keep the inputs
