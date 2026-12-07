@@ -568,6 +568,30 @@ The packed files differ only in `dist/components/Tabs.d.ts`. Inspect task
 `9urmh43aZXUU` matched both earlier eight-sample runs and finished with
 zero execution errors. [b3a8e5b5](https://github.com/golergka/anta/commit/b3a8e5b516a5857635bffaac58fb60ee181e9d90)
 
+### Integrated composition and native labels
+
+The combined package adds app-owned tabs, named tab panels, wrapping Card
+actions, native Link, named Menu actions, and the surface and metadata
+options. It also fixes a native label association. Before the fix, an
+external HTML label could focus Input and InputTime without naming their
+shadow controls. The fix also names Select's default trigger.
+
+All 421 root tests, 285 Card, Menu, and Text checks, and 24 native-label
+checks passed. The production site built all 56 pages. The exact tarball
+passed 83 mixed Astro checks across Chromium, Firefox, and WebKit with
+zero page errors. Both registration orders kept the first class and
+preserved server-rendered nodes. Named panels, app-owned custom elements,
+native input labels, and Worker projection passed.
+
+The saved Card action and queued notifications kept Anta use on both
+packages. Behavior stayed at 6/6 and 3/3. The replays used the same
+submitted source and frozen graders with local host paths.
+
+All 415 paths from the pinned tarball remain present. The package keeps
+the same export conditions and all 238 named root exports. The native
+label fix delegates the label reference to the shadow control and
+preserves native label activation. [2dbe3b0f](https://github.com/golergka/anta/commit/2dbe3b0fc3f7ffe3058d0d4d27081a2393cf597a)
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
