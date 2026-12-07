@@ -816,6 +816,29 @@ keyboard sign-out by adding element registration.
 
 ## Past benchmark evaluations
 
+### December 7 two-sentence UI migration prompt
+
+Full Anta-use credit rose from 2/8 to 4/8. Mean scored behavior fell
+**14.2 points** (77.0% → 62.8%). Full passes fell from 2/8 to 1/8. Both
+groups had zero execution errors.
+
+| Prompt | Full passes | Full Anta-use credit | Mean behavior |
+| --- | ---: | ---: | ---: |
+| Detailed, saved submissions with corrected graders | 2/8 | 2/8 | 77.0% |
+| Two-sentence migration prompt, fresh submissions | 1/8 | 4/8 | 62.8% |
+
+The new prompt was “Migrate this UI to Anta. Preserve its existing behavior.”
+Runner `1e84071` used the same starters, corrected graders, Anta `2c24e605`,
+GPT-5.6 Luna at low effort, four concurrent workers, and shuffle seed `710`.
+Inspect task `3psBbNEh5Ynqx6DYzT3xSR` recorded one fresh submission per sample.
+The log and artifact ZIP are published in the benchmark dataset.
+
+Dispatch booking and incident detail gained full Anta-use credit. Workspace
+access passed every check. Dispatch booking's behavior score fell from 6/7
+to 0/7. Five of its checks timed out while looking for a receipt named
+**Booking**. The submission rendered the receipt in a status banner without
+that name.
+
 ### December 6 existing UI migration
 
 Grader corrections raised mean behavior **30.6 points** (46.4% → 77.0%) on
