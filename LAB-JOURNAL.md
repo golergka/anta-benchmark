@@ -13,6 +13,45 @@ Documentation changes helped agents find examples, with mixed score changes.
 Several Tabs and Toast submissions used the new component APIs. The
 Tabs activation package reached 84/107 in its exact-package repeat.
 
+### December 7 matched Anta 0.3.41 comparison
+
+Mean behavior rose **2.6 points**. The treatment lost **2 Anta-use passes**
+and **1 full pass**. Paired bootstrap intervals included zero for all three
+measures. This comparison does not establish an overall improvement.
+
+| Measure | Published Anta 0.3.41 | 0.3.41 with the selected changes | Change |
+| --- | ---: | ---: | ---: |
+| Anta use | 64/128 | 62/128 | −2 passes |
+| Full passes | 47/128 | 46/128 | −1 pass |
+| Mean behavior | 71.2% | 73.8% | +2.6 points |
+
+Both arms ran 128 fresh samples with zero execution errors. The comparison
+used one account, GPT-5.6 Luna at low effort, and shuffle seed `710`. Both
+arms used identical prompts, starters, graders, and runtime image
+`sha256:20b41dfb57d909b2f4c9f44dc30ebccd2eb2f44029c26fb159f1e299ab669343`.
+The benchmark checkouts differ only in the Anta submodule URL and revision.
+The shared upload grader checks actual Toast and Toaster use on both packages.
+
+| Arm | Benchmark commit | Anta commit | Inspect task |
+| --- | --- | --- | --- |
+| Published release | `89bd927` | `f86ca768` | `C2Fi7PEiebW6ZmajwJLeiR` |
+| Selected improvements | `d780f27` | `45be9ef3` | `iWzZjL72cuA8fkVJi9wdKh` |
+
+All 346 files in the control package matched the published npm package.
+The treatment adds the verified live clipboard fixes to `4ef15e21`, which
+already includes the component, setup, and documentation changes described
+in the [migration entry](#december-7-upstream-migration-and-branch-review).
+The treatment uses explicit custom element registration.
+
+The treatment earned full credit on formatted copy. It lost Anta-use credit
+on slider registration when the submission omitted registration. Both
+controlled report tabs submissions passed behavior and used native buttons.
+
+The final arms ran in parallel for part of the comparison. The runner
+adjusted worker limits in response to HTTP 429s. The analysis excludes an
+abandoned control attempt whose Docker image disappeared during evaluation.
+The final arms used one pinned replacement image.
+
 ### December 7 full 0.3.41 combo evaluation
 
 The combined package lost **9 Anta-use passes**, **10 full passes**, and
