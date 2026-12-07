@@ -1,5 +1,5 @@
 {
-  "use": true,
+  "use": false,
   "behaviorScore": 0.0,
   "steps": {
     "Keyboard opens the actions menu and focuses Duplicate": false,

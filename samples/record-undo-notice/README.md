@@ -30,7 +30,7 @@ Build a records page with **Archive selected**. Show one persistent notification
 **Anta use.** A registered Anta Toaster hosts the archive notification.
 
 **Behavior.** The app starts one durable notice with two rows. Undo on Alpha
-leaves Beta and its action. Undo on Beta closes the notice.
+leaves Beta and its action. Undo on Beta closes the notice. Context 20 accepts an Undo button in each record. Context 21 requires the named buttons.
 
 ## Expected failure
 
@@ -48,8 +48,9 @@ The production origin is unknown.
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
-
 [Reference failure](fixtures/fail/) · [Unresolved stylesheets](fixtures/fail-styles/) · [Reference pass](fixtures/pass/)
 
 The [native fixture](fixtures/fail-native-use/) verifies behavior independently of Anta use.
+
+[Separate notices](fixtures/fail-split-notices/) places the two records in different status entries under one live region.
+[Replacement notice](fixtures/fail-replaced-notice/) leaves the replacement visible after the last Undo.

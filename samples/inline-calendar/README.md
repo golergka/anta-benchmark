@@ -44,4 +44,6 @@ The production origin is unknown.
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/) · [Native inline picker](fixtures/fail-native/) with full behavior credit.
+
+The [frozen draft fixture](fixtures/fail-frozen-preview/) selects an ISO-labeled day while the visible draft retains its old date.

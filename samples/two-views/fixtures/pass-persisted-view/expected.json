@@ -1,0 +1,8 @@
+{
+  "context_level": 5,
+  "behavior": true,
+  "use": true,
+  "steps": {
+    "Reload restores the selected B view": true
+  }
+}

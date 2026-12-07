@@ -48,3 +48,5 @@ The production origin is unknown. [Replay results](../../LAB-JOURNAL.md#state-an
 
 The [callback fixture](fixtures/fail/) uses a notification that fires after a controlled selection
 applies.
+
+The native fixture includes a separate Anta display-density selector. Only the Open and Resolved tabs count toward Anta use.

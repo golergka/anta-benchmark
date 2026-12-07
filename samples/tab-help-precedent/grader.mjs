@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Tab hover explanation` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import {
   visibleText,
   attachedAndPainted,
@@ -54,7 +56,9 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  const tabs = page.locator('a-tabs')
-  await checkAntaComponent(tabs, 'a-tabs', 'Anta tabs for tab help precedent')
+  await checkTabStrip(page, checkAntaComponent, [
+    /^Recent\b/i,
+    /^Starred files and shared documents/i,
+  ])
   return failures()
 }

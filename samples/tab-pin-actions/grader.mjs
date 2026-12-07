@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Keep tab actions independent` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import { waitForVisible } from '../../runner/browser/locators.mjs'
 const tab = (page, name) =>
   page
@@ -80,6 +82,6 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(page.locator('a-tabs'), 'a-tabs', 'Anta pinned tabs')
+  await checkTabStrip(page, checkAntaComponent, [/Open/, /Shared/])
   return failures()
 }

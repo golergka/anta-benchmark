@@ -11,7 +11,7 @@ const options = [
 export function App() {
   const [channel, setChannel] = useState('email')
   return (
-    <main>
+    <section aria-label="Contact preferences">
       <h1>Contact preferences</h1>
       <form>
         {/* Apply the controlled selection request and let reset restore the original channel and readout. */}
@@ -25,6 +25,6 @@ export function App() {
         <output>{channel}</output>
         <Button type="reset">Reset</Button>
       </form>
-    </main>
+    </section>
   )
 }

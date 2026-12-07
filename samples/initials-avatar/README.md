@@ -62,6 +62,8 @@ Build a profile photo editor for **Jamie Doe**. Start without a photo. In the pi
 
 - **Appearance.** Check that **JD** is visible. Check that the initials sit inside one circular frame no wider than 48 CSS pixels.
 
+The account variants check the requested name and role or menu actions. Level 2 checks the circle size and the colors of its background and initials. The profile selector checks both sets of initials in the same position. The photo editor uploads a known image and removes it.
+
 ## Expected failure
 
 The reference draws the circle and initials with CSS and app markup. Its
@@ -79,3 +81,5 @@ The [Datadog account badge](https://github.com/golergka/anta-design-exploration/
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+The [variant reference](fixtures/pass-account-menu/) exercises the additional behavior at its selected prompt level.

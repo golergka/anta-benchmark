@@ -76,6 +76,8 @@ Filter the list as the query changes. Start with **Design notes**, **Meeting not
 
 - **Behavior.** Start with an empty field. Type a query, replace it, and clear it. Read the editable field after each action.
 
+The sidebar variants check their topics or subscription flow. Notebook variants check query changes and matching titles. Levels 10 and 11 exercise recent searches and Clear. Level 13 exercises all saved searches and result counts.
+
 ## Expected failure
 
 Passing the state setter directly to `onValueChange` saves an InputEvent. The
@@ -96,3 +98,5 @@ entered `hello` and read `[object InputEvent]` in the field.
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
 [Native input event](fixtures/on-input/) uses Anta Input and reads the text through `onInput`.
+
+The [variant reference](fixtures/pass-saved-search/) exercises the additional behavior at its selected prompt level.

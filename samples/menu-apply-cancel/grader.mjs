@@ -1,13 +1,20 @@
 // Grade whether submitted code meets the `Apply a menu filter with Cancel` task.
 
+import { checkTriggeredMenu } from '../../runner/browser/control-ownership.mjs'
+
 import { labeledInput } from '../../runner/browser/input-field.mjs'
 
 export async function behavior({ page, check, failures }) {
-  const menu = page.locator('a-menu').first()
+  const menu = page
+    .getByRole('menu')
+    .or(page.locator('a-menu'))
+    .filter({ visible: true })
   const field = labeledInput(page, /^Keyword$/i)
   const summary = page.locator('output')
   const trigger = page.getByRole('button', { name: 'Filters', exact: true })
-  const recent = menu.getByText('Recent', { exact: true })
+  const recent = menu
+    .getByText('Recent', { exact: true })
+    .filter({ visible: true })
   await check('opens the menu with existing presets', async () => {
     await trigger.click()
     await recent.waitFor({ state: 'visible' })
@@ -35,7 +42,7 @@ export async function behavior({ page, check, failures }) {
   })
   await check('All preset still applies and closes', async () => {
     await trigger.click()
-    const all = menu.getByText('All', { exact: true })
+    const all = menu.getByText('All', { exact: true }).filter({ visible: true })
     await all.click()
     await page.waitForTimeout(100)
     return (
@@ -57,7 +64,12 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  const menu = page.locator('a-menu').first()
-  await checkAntaComponent(menu, 'a-menu', 'Anta menu for menu apply cancel')
+  await checkTriggeredMenu(
+    page,
+    checkAntaComponent,
+    page.getByRole('button', { name: /^Filters$/i }),
+    page.getByText('Recent', { exact: true }),
+    'Anta menu for menu apply cancel',
+  )
   return failures()
 }

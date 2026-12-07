@@ -1,0 +1,9 @@
+{
+  "context_level": 2,
+  "behavior": true,
+  "use": true,
+  "steps": {
+    "Request volume shows a trend chart below the reading": true,
+    "Latency has a separate trend chart": true
+  }
+}

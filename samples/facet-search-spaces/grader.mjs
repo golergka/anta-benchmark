@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Team filter search` task.
 
+import { parseSubmittedJson } from '../../runner/browser/submission-data.mjs'
+
 export async function behavior({ page, check, failures }) {
   const output = page.locator('output')
   const root = page
@@ -31,7 +33,9 @@ export async function behavior({ page, check, failures }) {
     await search.fill('al')
     await dialog.getByText('Alpha', { exact: true }).click()
     await page.waitForTimeout(100)
-    return JSON.parse(await output.textContent()).team === 'alpha'
+    return (
+      parseSubmittedJson(await output.textContent(), null)?.team === 'alpha'
+    )
   })
   return failures()
 }

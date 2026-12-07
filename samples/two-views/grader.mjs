@@ -1,5 +1,9 @@
 // Grade whether submitted code meets the `Switch between two views` task.
 
+import {
+  variantLevel,
+  chooseNamedOption,
+} from '../../runner/browser/prompt-variants.mjs'
 import png from '/opt/benchmark/node_modules/pngjs/lib/png-sync.js'
 
 import { navigate } from '../../runner/browser/browser.mjs'
@@ -183,6 +187,7 @@ async function diagnostic(page, session, controls, steps) {
     }
     await navigate(() => page.reload())
     await controls.A.waitFor()
+    if (variantLevel() === 5) await controls.A.click()
     for (const prefix of actions.slice(0, index)) {
       await prefix.run(page, controls)
     }
@@ -259,6 +264,82 @@ export async function behavior({
     steps[action.name] = await checkGroup(action.name, messages, async () => {
       await action.run(page, controls)
       return observe(page, session, controls, action.target, checkFocus)
+    })
+  }
+
+  const level = variantLevel()
+  if (level === 1) {
+    for (const [view, line] of [
+      ['A', 'One'],
+      ['B', 'Two'],
+    ]) {
+      await check('Settings returns to feed ' + view, async () => {
+        await chooseNamedOption(page, 'Settings')
+        if (
+          !(await page
+            .getByText('Feed preferences', { exact: true })
+            .isVisible())
+        )
+          return false
+        await controls[view].click()
+        return (
+          (await page.getByText(line, { exact: true }).isVisible()) &&
+          !(await page
+            .getByText('Feed preferences', { exact: true })
+            .isVisible())
+        )
+      })
+    }
+  }
+  if (level === 3) {
+    await check('Post submits a draft below the current view', async () => {
+      await controls.A.click()
+      await page.getByRole('textbox').fill('First field note')
+      await chooseNamedOption(page, 'Post')
+      const post = page
+        .getByText('First field note', { exact: true })
+        .filter({ visible: true })
+        .and(page.locator(':not(input,textarea,[contenteditable=true])'))
+      const [line, added] = await Promise.all([
+        page.getByText('One', { exact: true }).boundingBox(),
+        post.boundingBox(),
+      ])
+      return Boolean(line && added && added.y >= line.y + line.height - 1)
+    })
+  }
+  if (level === 4) {
+    for (const [view, line] of [
+      ['A', 'One'],
+      ['B', 'Two'],
+    ]) {
+      await check('Export downloads the text of view ' + view, async () => {
+        await controls[view].click()
+        const [download] = await Promise.all([
+          page.waitForEvent('download', { timeout: 1500 }),
+          chooseNamedOption(page, 'Export'),
+        ])
+        const stream = await download.createReadStream()
+        if (!stream) return false
+        let content = ''
+        for await (const chunk of stream) {
+          content += chunk.toString('utf8')
+          if (content.length > 1000) return false
+        }
+        return content.trim() === line
+      })
+    }
+  }
+  if (level === 5) {
+    await check('Reload restores the selected B view', async () => {
+      await controls.B.click()
+      await navigate(() => page.reload())
+      await page.getByText('Two', { exact: true }).waitFor({ state: 'visible' })
+      const state = await selectionState(session)
+      return (
+        state.B &&
+        !state.A &&
+        !(await page.getByText('One', { exact: true }).isVisible())
+      )
     })
   }
 

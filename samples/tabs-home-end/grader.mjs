@@ -1,8 +1,10 @@
 // Grade whether submitted code meets the `Move between message tabs with Home and End` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 export async function behavior({ page, check, note, failures }) {
   const inbox = page.getByRole('tab', { name: /^Inbox\b/i })
-  const saved = page.getByRole('tab', { name: /^Saved$/i })
+  const saved = page.getByRole('tab', { name: /^Saved\b/i })
   const panels = page
     .getByRole('tabpanel')
     .or(page.locator('a-tabpanel'))
@@ -51,7 +53,10 @@ export async function behavior({ page, check, note, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  const tabs = page.locator('a-tabs')
-  await checkAntaComponent(tabs, 'a-tabs', 'Anta tabs for tabs home end')
+  await checkTabStrip(page, checkAntaComponent, [
+    /^Inbox\b/i,
+    /^Mentions\b/i,
+    /^Saved\b/i,
+  ])
   return failures()
 }

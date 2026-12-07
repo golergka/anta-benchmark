@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Preview alert settings` task.
 
+import { parseSubmittedJson } from '../../runner/browser/submission-data.mjs'
+
 import { labeledInput } from '../../runner/browser/input-field.mjs'
 
 export async function behavior({ page, check, note, failures }) {
@@ -36,7 +38,7 @@ export async function behavior({ page, check, note, failures }) {
         ),
     )
     const text = await preview.innerText()
-    values[step] = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? 'null')
+    values[step] = parseSubmittedJson(text.match(/\{[\s\S]*\}/)?.[0], null)
     return values[step]
   }
   await check('starts with the expected settings', async () => {

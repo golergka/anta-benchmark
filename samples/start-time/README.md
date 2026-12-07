@@ -43,3 +43,5 @@ The production origin is unknown.
 ## Grader reference cases
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+
+The [malformed receipt](fixtures/fail-malformed-receipt/) preserves time editing but fails the save check.

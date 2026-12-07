@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Switch an incident list between Open and Resolved` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 export async function behavior({ page, check, reload, failures }) {
   const tab = (name) => page.getByRole('tab', { name, exact: true })
   const search = page.getByRole('textbox', { name: 'Search incidents' })
@@ -47,10 +49,6 @@ export async function behavior({ page, check, reload, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-tabs'),
-    'a-tabs',
-    'Anta tab strip for incident views',
-  )
+  await checkTabStrip(page, checkAntaComponent, ['Open', 'Resolved'])
   return failures()
 }

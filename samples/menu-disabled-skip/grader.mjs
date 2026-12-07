@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Skip a disabled menu command` task.
 
+import { checkTriggeredMenu } from '../../runner/browser/control-ownership.mjs'
+
 export async function behavior({ page, check, failures }) {
   const trigger = page.getByRole('button', { name: /^Actions$/i })
   const exportItem = page.getByRole('menuitem', { name: /^Export$/i })
@@ -30,9 +32,11 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-menu'),
-    'a-menu',
+  await checkTriggeredMenu(
+    page,
+    checkAntaComponent,
+    page.getByRole('button', { name: /^Actions$/i }),
+    page.getByRole('menuitem', { name: 'Delete', exact: true }),
     'Anta menu for menu disabled skip',
   )
   return failures()

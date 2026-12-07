@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Select and close tabs` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import {
   waitForContent,
@@ -182,10 +184,9 @@ export async function behavior({ page, check, reload, note, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-tabs'),
-    'a-tabs',
-    'Anta document tabs',
-  )
+  await checkTabStrip(page, checkAntaComponent, [
+    /^main\.sql\b/i,
+    /^schema\.yml\b/i,
+  ])
   return failures()
 }

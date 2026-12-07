@@ -45,3 +45,5 @@ The [interactive-details fixture](fixtures/fail-interactive-details/) dismisses 
 plain text with a button.
 
 [Unregistered Menu](fixtures/fail/) loads the styles but leaves the Menu and its items undefined.
+
+The [unrelated-menu fixture](fixtures/fail-unrelated-menu/) uses native project actions and an Anta menu for preferences. Only project actions count toward Anta use.

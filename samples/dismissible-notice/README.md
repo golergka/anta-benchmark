@@ -73,6 +73,8 @@ Build a compact card titled **Delivery schedule**. Inside the card, put **Exampl
 
 - **Behavior.** Start each input on a fresh load with the notice and **Dismiss** button visible. Click the button in one trial. Focus the button and press Enter in the other trial. Check that each action hides the notice.
 
+The dashboard variants exercise Refresh after dismissal. The channel header variant checks both remaining actions. The service variant follows the details link and dismisses the whole strip. The delivery variant checks that the schedule survives dismissal.
+
 ## Expected failure
 
 A custom notice with a native button dismisses correctly through both inputs. It
@@ -96,3 +98,5 @@ notice](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/da
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
 [Custom close](fixtures/fail-custom-close/) hides an Anta Banner through app state without a Banner close request. The [marked action](fixtures/pass-dismiss-action/) uses the public dismissal mechanism.
+
+The [refresh fixture](fixtures/pass-refresh/) restores the notice after dismissal.

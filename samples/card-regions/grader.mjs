@@ -1,6 +1,11 @@
 // Grade whether submitted code meets the `Show a card title and subtitle` task.
 
 import {
+  variantLevel,
+  hasChartBelow,
+} from '../../runner/browser/prompt-variants.mjs'
+
+import {
   visibleText,
   waitForContent,
   attachedAndPainted,
@@ -36,6 +41,40 @@ export async function behavior({ page, check, failures }) {
     )
     return title.bottom <= subtitle.top + 2 && subtitle.bottom <= body.top + 2
   })
+
+  const level = variantLevel()
+  if ([1, 2, 10, 11].includes(level)) {
+    await check(
+      'Request volume shows a trend chart below the reading',
+      async () => hasChartBelow(visible[2].first(), 'Request volume'),
+    )
+  }
+  if (level === 2) {
+    const latency = visibleText(page, 'Latency')
+    const reading = visibleText(page, '284 ms')
+    await check(
+      'Latency and its reading appear to the right of Request volume',
+      async () => {
+        const [left, right, value] = await Promise.all(
+          [visible[0].first(), latency, reading].map((node) =>
+            node.boundingBox(),
+          ),
+        )
+        return Boolean(
+          left &&
+          right &&
+          value &&
+          right.x >= left.x + left.width &&
+          right.y < left.y + left.height &&
+          value.y >= right.y,
+        )
+      },
+    )
+    await check('Latency has a separate trend chart', async () =>
+      hasChartBelow(reading, 'Latency'),
+    )
+  }
+
   return failures()
 }
 

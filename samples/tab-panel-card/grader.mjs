@@ -1,7 +1,11 @@
 // Grade whether submitted code meets the `Settings panel card` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 export async function behavior({ page, check, failures }) {
-  const tabs = page.locator('a-tabs')
+  const strip = page
+    .getByRole('tab', { name: 'Profile', exact: true })
+    .locator('xpath=ancestor::*[self::a-tabs or @role="tablist"][1]')
   const profile = page.getByText('Profile preferences', { exact: true })
   const security = page.getByText('Security preferences', { exact: true })
   async function hasCard(content) {
@@ -23,7 +27,7 @@ export async function behavior({ page, check, failures }) {
   }
   await check(
     'tab strip stays outside the card',
-    async () => !(await hasCard(tabs)),
+    async () => !(await hasCard(strip)),
   )
   await check(
     'profile starts visible',
@@ -49,8 +53,7 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  const tabs = page.locator('a-tabs')
-  await checkAntaComponent(tabs, 'a-tabs', 'Anta settings tabs')
+  await checkTabStrip(page, checkAntaComponent, ['Profile', 'Security'])
   for (const name of ['Profile', 'Security']) {
     const content = page.getByText(`${name} preferences`, { exact: true })
     const panel = page.locator('a-tabpanel').filter({ has: content })

@@ -38,7 +38,7 @@ emphasized. Leave action labels out of the clipboard.
 Anta Button.
 
 **Behavior.** After Refresh result, the plain text contains only the current
-summary. The rich HTML also preserves the requested formatting.
+summary. The rich HTML also preserves the requested formatting. Context 20 checks both clipboard formats before and after refresh, using the text chosen by the app. Context 21 checks the supplied copy.
 
 ## Expected failure
 
@@ -56,6 +56,6 @@ The production origin is unknown. [Replay results](../../LAB-JOURNAL.md#registra
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+[Open-ended copy](fixtures/pass-open-copy/) uses a different heading, status, and explanation for context 20. [Initial copy failure](fixtures/fail-initial-copy/) copies the refreshed result correctly but omits the initial summary. [Incomplete copy](fixtures/fail-incomplete-open/) includes unrelated page text and omits two summary fields.
 
 [Reference failure](fixtures/fail/) · [Empty clipboard](fixtures/fail-unregistered/) · [Reference pass](fixtures/pass/)

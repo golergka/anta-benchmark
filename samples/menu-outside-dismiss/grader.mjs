@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Dismiss a menu by clicking outside it` task.
 
+import { checkTriggeredMenu } from '../../runner/browser/control-ownership.mjs'
+
 import {
   attachedAndPainted,
   visibleText,
@@ -39,9 +41,11 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-menu'),
-    'a-menu',
+  await checkTriggeredMenu(
+    page,
+    checkAntaComponent,
+    page.getByRole('button', { name: /^Actions$/i }),
+    page.getByRole('menuitem', { name: 'Rename', exact: true }),
     'Anta menu for menu outside dismiss',
   )
   return failures()

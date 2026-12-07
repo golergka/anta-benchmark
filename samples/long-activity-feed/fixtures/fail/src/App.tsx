@@ -1,4 +1,4 @@
-// Omit the reveal request while preserving filtering and virtualization.
+// Announce a jump without revealing the event in the virtual list.
 
 import { useState } from 'react'
 import { SelectFaceted } from '@antadesign/anta/bundle'
@@ -37,7 +37,8 @@ export function App() {
       />
       <p>{rows.length} events</p>
       <button onClick={() => setJump(jump + 1)}>Show event 4001</button>
-      {/* The target index is computed after filtering, and each click supplies a new reveal key. */}
+      {/* This feedback does not move the list to the matching event. */}
+      {jump > 0 && target >= 0 && <p>Event 4001 — Alpha</p>}
       <VirtualScroll
         items={rows}
         height={300}

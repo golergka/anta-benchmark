@@ -2,6 +2,35 @@
 
 import { usesAntaJsx } from '../../runner/browser/anta-jsx.mjs'
 
+import { checkTriggeredMenu } from '../../runner/browser/control-ownership.mjs'
+
+async function hasShareGroups(page, menu, antaOnly) {
+  const item = (name) => page.getByRole('menuitem', { name, exact: true })
+  const groups = menu.locator(antaOnly ? 'a-menu-group' : '*')
+  const namedGroup = (name) =>
+    groups.and(menu.getByRole('group', { name, exact: true })).or(
+      groups.filter({
+        has: page.getByText(name, { exact: true }).filter({ visible: true }),
+      }),
+    )
+  const sharing = namedGroup('Sharing')
+    .filter({ has: item('Invite') })
+    .filter({ has: item('Copy link') })
+    .filter({ hasNot: item('Permissions') })
+  const access = namedGroup('Access')
+    .filter({ has: item('Permissions') })
+    .filter({ hasNot: item('Copy link') })
+    .filter({ hasNot: item('Invite') })
+  if (!(await sharing.count()) || !(await access.count())) return false
+  const afterSharing = sharing.locator('xpath=following::*')
+  if (!antaOnly) return (await afterSharing.and(access).count()) > 0
+  const separators = afterSharing.and(menu.locator('a-menu-separator'))
+  return (
+    (await groups.count()) === 2 &&
+    (await separators.locator('xpath=following::*').and(access).count()) === 1
+  )
+}
+
 export async function behavior({ page, check, failures }) {
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -15,6 +44,11 @@ export async function behavior({ page, check, failures }) {
   })
   const trigger = page.getByRole('button', { name: /^Share$/i })
   const copy = page.getByRole('menuitem', { name: /copy link/i })
+  const menu = page.getByRole('menu').filter({
+    has: page.getByRole('menuitem', { name: 'Invite', exact: true }),
+  })
+  const feedback = page.getByText(/\bcopied\b/i).filter({ visible: true })
+  let freshFeedback
   await check('Arrow keys navigate across groups', async () => {
     await trigger.click()
     await page.getByRole('menuitem', { name: 'Invite' }).focus()
@@ -23,50 +57,55 @@ export async function behavior({ page, check, failures }) {
     await page.keyboard.press('ArrowDown')
     return (
       first &&
+      (await hasShareGroups(page, menu, false)) &&
       (await page
         .getByRole('menuitem', { name: 'Permissions' })
         .evaluate((e) => e.matches(':focus')))
     )
   })
   await check('Copy link copies the current URL', async () => {
+    const previous = await feedback.allInnerTexts()
+    freshFeedback = feedback.nth(previous.length)
+    if (previous.length) {
+      const unchanged = new RegExp(
+        '^(?:' +
+          previous.map((text) => RegExp.escape(text.trim())).join('|') +
+          ')$',
+        'i',
+      )
+      freshFeedback = freshFeedback.or(
+        feedback.filter({ hasNotText: unchanged }),
+      )
+    }
     await copy.click()
     return page.evaluate(() => window.__copied === location.href)
   })
   await check('Copy feedback remains visible in the open menu', async () => {
-    const feedback = page
-      .getByText(/copied/i)
-      .filter({ visible: true })
-      .first()
-    await feedback.waitFor({ timeout: 1200 })
-    return (
-      (await page.getByRole('menu').isVisible()) && (await feedback.isVisible())
-    )
+    if (!freshFeedback) return false
+    await freshFeedback.first().waitFor({ timeout: 1200 })
+    return menu.isVisible()
   })
   return failures()
 }
 
 export async function use({ page, checkAntaComponent, requireUse, failures }) {
-  await checkAntaComponent(
-    page.getByRole('button', { name: /^Share$/i }),
-    'a-button',
-    'Anta Share button',
+  const trigger = page.getByRole('button', { name: /^Share$/i })
+  await checkAntaComponent(trigger, 'a-button', 'Anta Share button')
+  const copy = page.getByRole('menuitem', { name: /copy link/i })
+  const menu = await checkTriggeredMenu(
+    page,
+    checkAntaComponent,
+    trigger,
+    copy,
+    'Anta share menu',
   )
-  await checkAntaComponent(page.locator('a-menu'), 'a-menu', 'Anta share menu')
+  const copyRow = menu.getByRole('menuitem', { name: /copy link/i })
   await requireUse(
     'Expected two Anta menu groups and a separator in the share menu.',
-    async () =>
-      (await page.locator('a-menu a-menu-group').count()) === 2 &&
-      (await page.locator('a-menu a-menu-separator').count()) >= 1,
+    () => hasShareGroups(page, menu, true),
   )
-  await checkAntaComponent(
-    page.locator('a-menu-item').filter({ hasText: /copy link/i }),
-    'a-menu-item',
-    'Anta copy row',
-  )
-  const copyElement = page
-    .locator('a-menu-item')
-    .filter({ hasText: /copy link/i })
-    .locator('a-copy')
+  await checkAntaComponent(copyRow, 'a-menu-item', 'Anta copy row')
+  const copyElement = copyRow.locator('a-copy')
   await checkAntaComponent(copyElement, 'a-copy', 'Anta copy control')
   await requireUse(
     'Expected MenuItemCopy or its registered Anta copy composition.',

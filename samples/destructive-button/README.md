@@ -33,6 +33,8 @@ Build an access settings panel with **Save changes** as the primary action. It s
 
 **Anta use.** The grader requires an Anta Button with the `critical` tone for Remove access.
 
+Level 8 also checks the Save changes action and its confirmation.
+
 ## Expected failure
 
 The reference supplies `danger`. It still opens the confirmation but fails the
@@ -49,3 +51,5 @@ The production origin is unknown.
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+The [variant reference](fixtures/pass-save-action/) exercises the additional behavior at its selected prompt level.

@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Registered Anta tabs keyboard behavior` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 export async function behavior({ page, check, failures }) {
   const tab = (name) => page.getByRole('tab', { name, exact: true })
   const active = async (name) => {
@@ -45,12 +47,10 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page
-      .locator('a-tabs')
-      .filter({ has: page.getByRole('tab', { name: 'Overview' }) }),
-    'a-tabs',
-    'Anta Overview tabs',
-  )
+  await checkTabStrip(page, checkAntaComponent, [
+    'Overview',
+    'Activity',
+    'Settings',
+  ])
   return failures()
 }

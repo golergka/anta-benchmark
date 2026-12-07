@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Setup phase preview` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import { waitForVisible } from '../../runner/browser/locators.mjs'
 
 export async function behavior({ page, check, failures }) {
@@ -33,8 +35,6 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  const phase = (name) => page.getByRole('tab', { name, exact: true })
-  const tabs = page.locator('a-tabs').filter({ has: phase('Details') })
-  await checkAntaComponent(tabs, 'a-tabs', 'Anta tabs for steps preview')
+  await checkTabStrip(page, checkAntaComponent, ['Details', 'Review', 'Finish'])
   return failures()
 }

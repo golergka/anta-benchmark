@@ -1,5 +1,10 @@
 // Grade whether submitted code meets the `Dismiss a notice` task.
 
+import {
+  variantLevel,
+  chooseNamedOption,
+} from '../../runner/browser/prompt-variants.mjs'
+
 import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import {
   visibleText,
@@ -56,6 +61,59 @@ export async function behavior({ page, reload, check, failures }) {
       return !(await attachedAndPainted(notice))
     })
   }
+
+  const level = variantLevel()
+  const shown = (name) => attachedAndPainted(visibleText(page, name))
+  if (level === 1 || level === 2) {
+    await check(
+      'System overview and Refresh restore the dismissed notice',
+      async () => {
+        if (!(await shown('System overview'))) return false
+        await chooseNamedOption(page, 'Refresh')
+        return shown('Example notice')
+      },
+    )
+  }
+  if (level === 4) {
+    for (const [action, message] of [
+      ['Huddle', 'Huddles are a preview'],
+      ['More channel options', 'Channel options are a preview'],
+    ]) {
+      await check(action + ' still works after dismissal', async () => {
+        await chooseNamedOption(page, action)
+        return shown(message)
+      })
+    }
+  }
+  if (level === 5) {
+    await reload()
+    const link = page.getByRole('link', { name: 'View details' })
+    await check(
+      'View details reveals Service details and preserves the notice',
+      async () => {
+        await link.click()
+        const target = visibleText(page, 'Service details')
+        return (
+          (await target.evaluate((el) => {
+            const box = el.getBoundingClientRect()
+            return box.bottom > 0 && box.top < innerHeight
+          })) && (await shown('Example notice'))
+        )
+      },
+    )
+    await check('Dismissing hides the whole notice strip', async () => {
+      await dismiss.click()
+      return !(await link.isVisible()) && !(await shown('Example notice'))
+    })
+  }
+  if (level === 6) {
+    await check(
+      'Delivery schedule and Monday delivery survive dismissal',
+      async () =>
+        (await shown('Delivery schedule')) && (await shown('Monday delivery')),
+    )
+  }
+
   return failures()
 }
 

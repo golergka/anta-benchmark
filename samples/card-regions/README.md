@@ -47,6 +47,8 @@ Build a card for the request-volume chart. Show **Request volume** and **Request
 
 - **Appearance.** Check that **Request volume**, **Requests per second**, and **3.56k** are visible. Check that their text appears in that order from top to bottom.
 
+The chart variants check for a plotted trend below the reading. Level 2 also checks the second card, its reading, and its chart.
+
 ## Expected failure
 
 A custom stack in the Card body can reproduce the visual order. It leaves the
@@ -67,3 +69,5 @@ cards](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/dat
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+The [variant reference](fixtures/pass-chart-pair/) exercises the additional behavior at its selected prompt level.

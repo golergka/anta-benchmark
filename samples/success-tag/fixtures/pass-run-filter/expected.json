@@ -1,0 +1,9 @@
+{
+  "context_level": 11,
+  "behavior": true,
+  "use": true,
+  "steps": {
+    "Initial history pairs all three runs with their statuses": true,
+    "Completed runs filters the in-progress row and All runs restores it": true
+  }
+}

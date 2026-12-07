@@ -39,6 +39,8 @@ Build a card for a request-volume chart. Show **Request volume** with **Requests
 
 - **Behavior.** Check that the icon-only button sits to the right of **Request volume** on the same row. Check that **Requests per second** sits below the title row. Check that **Peak: 4.18k** starts hidden. Click **Toggle details** and check that **Peak: 4.18k** appears. Click it again and check that **Peak: 4.18k** disappears.
 
+The chart variants also check for a request-volume chart below the subtitle.
+
 ## Expected failure
 
 Putting the full heading and action in the Card body preserves layout and
@@ -61,3 +63,5 @@ composition.
 
 [Animated details](fixtures/fail-animated-details) tests behavior credit when the details panel takes time to
 close.
+
+The [variant reference](fixtures/pass-chart-action/) exercises the additional behavior at its selected prompt level. The [blank chart fixture](fixtures/fail-blank-chart/) leaves the chart area empty.

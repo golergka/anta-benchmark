@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Tab from the selected tab into its panel link` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 export async function behavior({ page, check, failures }) {
   const overview = page.getByRole('tab', { name: 'Overview', exact: true })
   const activity = page.getByRole('tab', { name: 'Activity', exact: true })
@@ -78,11 +80,6 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  const tabs = page.locator('a-tabs').first()
-  await checkAntaComponent(
-    tabs,
-    'a-tabs',
-    'Anta tabs for tabs panel link focus',
-  )
+  await checkTabStrip(page, checkAntaComponent, ['Overview', 'Activity'])
   return failures()
 }

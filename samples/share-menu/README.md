@@ -14,7 +14,7 @@ Build a document page with a Share button. Its menu has a Sharing group containi
 
 ## Scoring
 
-Behavior checks keyboard traversal, the clipboard value, confirmation, and menu persistence. Anta use checks the trigger, menu, grouped rows, and separator. Copy is a composition of a menu item, so the rendered row is checked.
+Behavior checks keyboard traversal across the requested groups, the clipboard value, and confirmation that appears after copying while the same menu stays open. Anta use checks the trigger, menu, grouped rows, and separator. Copy is a composition of a menu item, so the rendered row is checked.
 
 ## Expected failure
 
@@ -30,4 +30,4 @@ The production origin is unknown.
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/) · [Native menu with hidden Anta controls](fixtures/fail-unrelated-menu/) · [Misgrouped actions and stale confirmation](fixtures/fail-group-and-feedback/)

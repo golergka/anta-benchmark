@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Start time` task.
 
+import { parseSubmittedJson } from '../../runner/browser/submission-data.mjs'
+
 import {
   labeledInput,
   checkAntaInput,
@@ -24,7 +26,7 @@ export async function behavior({ page, check, note, failures }) {
     await page.getByRole('button', { name: 'Save' }).click()
     const saved = await page.locator('output').textContent()
     note('saved', saved)
-    return JSON.parse(saved).time === '10:45'
+    return parseSubmittedJson(saved, null)?.time === '10:45'
   })
   return failures()
 }

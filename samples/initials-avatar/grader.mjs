@@ -1,9 +1,14 @@
 // Grade whether submitted code meets the `Show initials in a circle` task.
 
+import {
+  variantLevel,
+  chooseNamedOption,
+} from '../../runner/browser/prompt-variants.mjs'
+import png from '/opt/benchmark/node_modules/pngjs/lib/png-sync.js'
 import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import { attachedAndPainted } from '../../runner/browser/locators.mjs'
 
-function findInitials(waitForInitials) {
+function findInitials({ text, waitForInitials }) {
   const normalize = (value) => (value ?? '').trim().replace(/\s+/g, '')
   const textContent = (node) =>
     normalize(node instanceof HTMLElement ? node.innerText : node.textContent)
@@ -40,9 +45,9 @@ function findInitials(waitForInitials) {
         if (!fill && !stroke) continue
       }
       const exactText =
-        textContent(node) === 'JD' &&
+        textContent(node) === text &&
         !Array.from(node.children).some(
-          (child) => textContent(child) === 'JD' && painted(child),
+          (child) => textContent(child) === text && painted(child),
         )
       if (exactText) {
         const range = new Range()
@@ -54,7 +59,7 @@ function findInitials(waitForInitials) {
         ['::before', '::after'].some((pseudo) => {
           const style = getComputedStyle(node, pseudo)
           return (
-            /^["']JD["']$/.test(style.content) &&
+            [JSON.stringify(text), "'" + text + "'"].includes(style.content) &&
             style.display !== 'none' &&
             style.visibility === 'visible' &&
             Number(style.opacity) > 0
@@ -116,15 +121,25 @@ function findInitials(waitForInitials) {
     }
   }
   if (waitForInitials && !initials.length) return null
-  return { initials: initials.length > 0, circularFrame: frames.size === 1 }
+  const box =
+    frames.size === 1 ? [...frames][0].getBoundingClientRect().toJSON() : null
+  return {
+    initials: initials.length > 0,
+    circularFrame: frames.size === 1,
+    box,
+  }
 }
 
 export async function behavior({ page, check, failures }) {
   const appearance = await optionalTimeout(
     async () => {
-      const handle = await page.waitForFunction(findInitials, true, {
-        timeout: 1500,
-      })
+      const handle = await page.waitForFunction(
+        findInitials,
+        { text: 'JD', waitForInitials: true },
+        {
+          timeout: 1500,
+        },
+      )
       return handle.jsonValue()
     },
     { initials: false, circularFrame: false },
@@ -134,6 +149,150 @@ export async function behavior({ page, check, failures }) {
     'JD is inside one small circle',
     async () => appearance.circularFrame,
   )
+  const level = variantLevel()
+  const shown = (text) =>
+    page
+      .getByText(text, { exact: true })
+      .filter({ visible: true })
+      .first()
+      .isVisible()
+  if (level === 1 || level === 2) {
+    await check(
+      'The account row identifies Jamie Doe as Admin',
+      async () => (await shown('Jamie Doe')) && (await shown('Admin')),
+    )
+  }
+  if (level >= 1 && level <= 3) {
+    await check('The account picture sits beside the name', async () => {
+      if (!appearance.box) return false
+      const name = await page
+        .getByText('Jamie Doe', { exact: true })
+        .filter({ visible: true })
+        .first()
+        .boundingBox()
+      if (!name) return false
+      const picture = appearance.box
+      return (
+        name.y < picture.y + picture.height &&
+        picture.y < name.y + name.height &&
+        (picture.x + picture.width <= name.x + 1 ||
+          (level !== 3 && name.x + name.width <= picture.x + 1))
+      )
+    })
+  }
+  if (level === 2) {
+    await check('Initials fit the requested 30-pixel picture', async () =>
+      Boolean(
+        appearance.box &&
+        Math.abs(appearance.box.width - 30) <= 1 &&
+        Math.abs(appearance.box.height - 30) <= 1,
+      ),
+    )
+  }
+  if (level === 2) {
+    await check('Pale violet picture has darker violet initials', async () => {
+      if (!appearance.box) return false
+      const { x, y, width, height } = appearance.box
+      const shot = png.read(
+        await page.screenshot({ clip: { x, y, width, height }, scale: 'css' }),
+      )
+      let pale = 0
+      let dark = 0
+      for (let i = 0; i < shot.data.length; i += 4) {
+        const [red, green, blue] = shot.data.subarray(i, i + 3)
+        if (blue <= green + 4 || red <= green + 1 || blue < red - 20) continue
+        if (Math.min(red, green, blue) >= 172) pale++
+        else if (green < 145) dark++
+      }
+      return pale >= shot.width * shot.height * 0.15 && dark >= 3
+    })
+  }
+  if (level === 3) {
+    await check(
+      'The account menu starts closed and opens both actions',
+      async () => {
+        if ((await shown('Account settings')) || (await shown('Sign out')))
+          return false
+        await page
+          .getByText('Jamie Doe', { exact: true })
+          .or(page.getByRole('button', { name: /Jamie Doe/i }))
+          .first()
+          .click()
+        return (await shown('Account settings')) && (await shown('Sign out'))
+      },
+    )
+  }
+  if (level === 4) {
+    await check(
+      'Switching profiles replaces initials in the same spot',
+      async () => {
+        await chooseNamedOption(
+          page,
+          'Robin Lee',
+          /profile|user|person|Jamie Doe/i,
+        )
+        const robin = await page.evaluate(findInitials, { text: 'RL' })
+        const jamie = await page.evaluate(findInitials, { text: 'JD' })
+        if (
+          !robin.box ||
+          !appearance.box ||
+          jamie.circularFrame ||
+          Math.abs(robin.box.x - appearance.box.x) > 2 ||
+          Math.abs(robin.box.y - appearance.box.y) > 2
+        )
+          return false
+        await chooseNamedOption(
+          page,
+          'Jamie Doe',
+          /profile|user|person|Robin Lee/i,
+        )
+        return (await page.evaluate(findInitials, { text: 'JD' })).circularFrame
+      },
+    )
+  }
+  if (level === 5) {
+    await check(
+      'Uploading a photo previews it in the initials spot',
+      async () => {
+        if (!appearance.box) return false
+        const pixels = Buffer.from([255, 0, 255, 255])
+        const image = png.write({ width: 1, height: 1, data: pixels })
+        await page.locator('input[type=file]').setInputFiles({
+          name: 'picture.png',
+          mimeType: 'image/png',
+          buffer: image,
+        })
+        const { x, y, width, height } = appearance.box
+        return optionalTimeout(async () => {
+          await page.waitForFunction(
+            () => [...document.images].every((image) => image.complete),
+            undefined,
+            { timeout: 1000 },
+          )
+          const shot = png.read(
+            await page.screenshot({
+              clip: { x, y, width, height },
+              scale: 'css',
+            }),
+          )
+          let colored = 0
+          for (let i = 0; i < shot.data.length; i += 4) {
+            if (
+              shot.data[i] > 220 &&
+              shot.data[i + 1] < 45 &&
+              shot.data[i + 2] > 220
+            )
+              colored++
+          }
+          return colored > (shot.width * shot.height) / 4
+        }, false)
+      },
+    )
+    await check('Remove photo restores the initials', async () => {
+      await chooseNamedOption(page, 'Remove photo')
+      return (await page.evaluate(findInitials, { text: 'JD' })).circularFrame
+    })
+  }
   return failures()
 }
 

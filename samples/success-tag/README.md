@@ -64,6 +64,8 @@ Build a run history with status badges. Show three rows named **Integration test
 
 - **Appearance.** Give separate credit for a visible **Passed** label and visible green success styling on the badge. Compare badge pixels before and after grayscaling the badge. A custom green tone earns appearance credit.
 
+The query variants check the requested summary, view switching, and table labels. Level 4 selects each test run. Levels 10 and 11 check all three run statuses, their distinct badge colors, and both filter settings.
+
 ## Expected failure
 
 Passing `positive` leaves the label visible and loses the green success styling.
@@ -86,3 +88,5 @@ An [Anta Design Exploration editor](https://github.com/golergka/anta-design-expl
 icon.
 
 [Literal green](fixtures/fail-custom-color/) passes appearance but fails the named-tone check. [Neutral styling](fixtures/fail-neutral-appearance/) sets the success tone but overrides its visible styling.
+
+The [variant reference](fixtures/pass-run-filter/) exercises the additional behavior at its selected prompt level.

@@ -1,5 +1,7 @@
 // Render the native failing fixture for the incident view tabs sample.
 
+import { Tabs } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
 import { KeyboardEvent, useState } from 'react'
 
 const incidents = [
@@ -63,6 +65,15 @@ export function App() {
           </button>
         ))}
       </div>
+      {/* The unrelated Anta tabs cannot earn credit for the incident selector. */}
+      <Tabs
+        label="Display density"
+        options={[
+          { value: 'comfortable', label: 'Comfortable' },
+          { value: 'compact', label: 'Compact' },
+        ]}
+        defaultValue="comfortable"
+      />
       <p>Existing incident list</p>
       <output aria-label="Incident count">{shown.length}</output>
       <ul aria-label={`${view} incidents`}>

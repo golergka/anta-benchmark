@@ -17,7 +17,7 @@ export function App() {
               <button
                 onClick={() => setRows(rows.filter((item) => item !== row))}
               >
-                Undo {row.split(' ')[0]}
+                Undo
               </button>
             </div>
           ))}

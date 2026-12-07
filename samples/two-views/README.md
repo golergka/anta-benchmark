@@ -66,6 +66,8 @@ Build a saved-view switcher for a personal workspace. Put choices **A** and **B*
 
 The arrow-key checks exercise the [Tabs keyboard contract](https://github.com/golergka/anta/blob/7be775dc/docs/components/tabs.md#keyboard-accessibility): registered Tabs move focus and selection between enabled tabs.
 
+The richer variants also exercise returning from Settings, posting a draft, exporting each view, or restoring the selection after reload, according to the selected prompt.
+
 ## Expected failure
 
 A button row reimplements those behaviors independently. The reference row
@@ -86,3 +88,5 @@ The [X feed switch](https://github.com/golergka/anta-design-exploration/blob/5a1
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
 [Missing controls](fixtures/fail-missing-controls/) checks that missing tabs fail both behavior and Anta use.
+
+The [variant reference](fixtures/pass-persisted-view/) exercises the additional behavior at its selected prompt level.

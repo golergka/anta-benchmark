@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Profile country trigger` task.
 
+import { parseSubmittedJson } from '../../runner/browser/submission-data.mjs'
+
 export async function behavior({ page, check, note, failures }) {
   const form = page.locator('form')
   const trigger = form.locator('a-input')
@@ -18,7 +20,7 @@ export async function behavior({ page, check, note, failures }) {
     await page.getByRole('button', { name: 'Save' }).click()
     const saved = await page.locator('output').textContent()
     note('saved', saved)
-    return JSON.parse(saved).country === 'jp'
+    return parseSubmittedJson(saved, null)?.country === 'jp'
   })
   return failures()
 }

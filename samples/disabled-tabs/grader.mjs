@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Skip a disabled tab` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import { waitForContent } from '../../runner/browser/locators.mjs'
 
 const control = (page, name) =>
@@ -108,12 +110,10 @@ export async function behavior({ page, session, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page
-      .locator('a-tabs')
-      .filter({ has: page.getByRole('tab', { name: 'Profile' }) }),
-    'a-tabs',
-    'Anta Profile tabs',
-  )
+  await checkTabStrip(page, checkAntaComponent, [
+    'Profile',
+    'Notifications',
+    'Billing',
+  ])
   return failures()
 }

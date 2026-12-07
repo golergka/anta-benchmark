@@ -16,7 +16,7 @@ Keep the supplied activity log scrollable and responsive by mounting fewer than 
 
 ## Scoring
 
-**Behavior.** Check the initial count, bounded mounted rows, Alpha filter count and contents, and that the button reveals event 4001 after filtering. **Anta use.** Check the registered virtual list and the faceted menu.
+**Behavior.** Check the initial count, bounded mounted rows, the count and contents for each team, and that event 4001 enters the viewport after the button press. **Anta use.** Check the registered virtual list and the faceted menu.
 
 ## Expected failure
 

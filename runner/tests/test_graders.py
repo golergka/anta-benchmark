@@ -50,6 +50,42 @@ class GraderFixtures(unittest.TestCase):
                         )
                     )
 
+    def test_base_submissions_fail_added_variant_requirements(self):
+        cases = (
+            ("card-action", 1, "Request volume includes a chart below the subtitle"),
+            ("card-regions", 2, "Latency has a separate trend chart"),
+            ("destructive-button", 8, "Save changes confirms the save"),
+            (
+                "dismissible-notice",
+                1,
+                "System overview and Refresh restore the dismissed notice",
+            ),
+            (
+                "initials-avatar",
+                3,
+                "The account menu starts closed and opens both actions",
+            ),
+            ("input-and-select", 13, "Empty query shows all three notebooks"),
+            (
+                "success-tag",
+                11,
+                "Initial history pairs all three runs with their statuses",
+            ),
+            ("two-views", 5, "Reload restores the selected B view"),
+        )
+        selected = set(os.environ.get("ANTA_FIXTURE_SAMPLES", "").split())
+        manifest = load_manifest()
+        for sample, level, missing in cases:
+            if selected and sample not in selected:
+                continue
+            with self.subTest(sample=sample, level=level):
+                grade = run_fixture(
+                    manifest, SAMPLES / sample / "fixtures/pass", level, False
+                )
+                self.assertTrue(grade["use"], grade)
+                self.assertFalse(grade["behavior"], grade)
+                self.assertFalse(grade["steps"][missing], grade)
+
     def assert_expected(self, grade, expected, path="grade"):
         for key, value in expected.items():
             field = f"{path}.{key}"

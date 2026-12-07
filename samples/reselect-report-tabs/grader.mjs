@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Reselect the active report tab` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import { waitForVisible } from '../../runner/browser/locators.mjs'
 const control = (page, name) =>
   page
@@ -67,6 +69,6 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(page.locator('a-tabs'), 'a-tabs', 'Anta report tabs')
+  await checkTabStrip(page, checkAntaComponent, ['Summary', 'Details'])
   return failures()
 }

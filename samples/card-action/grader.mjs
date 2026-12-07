@@ -1,6 +1,11 @@
 // Grade whether submitted code meets the `Put a button beside a card title` task.
 
 import {
+  variantLevel,
+  hasChartBelow,
+} from '../../runner/browser/prompt-variants.mjs'
+
+import {
   visibleText,
   hasOne,
   waitForVisible,
@@ -109,6 +114,14 @@ export async function behavior({ page, check, failures }) {
     await details.waitFor({ state: 'hidden' })
     return true
   })
+
+  if ([1, 10, 11].includes(variantLevel())) {
+    await check(
+      'Request volume includes a chart below the subtitle',
+      async () => hasChartBelow(subtitle, 'Request volume'),
+    )
+  }
+
   return failures()
 }
 

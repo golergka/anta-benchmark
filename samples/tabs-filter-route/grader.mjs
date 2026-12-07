@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Keep the Activity route while filtering` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import { labeledInput } from '../../runner/browser/input-field.mjs'
 
 export async function behavior({ page, check, failures }) {
@@ -41,7 +43,6 @@ export async function behavior({ page, check, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  const tabs = page.locator('a-tabs')
-  await checkAntaComponent(tabs, 'a-tabs', 'Anta tabs for tabs filter route')
+  await checkTabStrip(page, checkAntaComponent, ['Overview', 'Activity'])
   return failures()
 }

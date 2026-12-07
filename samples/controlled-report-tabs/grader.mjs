@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Export the active report view` task.
 
+import { checkTabStrip } from '../../runner/browser/control-ownership.mjs'
+
 import { setTimeout as delay } from 'node:timers/promises'
 import {
   attachedAndPainted,
@@ -114,10 +116,6 @@ export async function behavior({ page, check, note, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-tabs'),
-    'a-tabs',
-    'Anta tabs for controlled report tabs',
-  )
+  await checkTabStrip(page, checkAntaComponent, ['Overview', 'Export log'])
   return failures()
 }

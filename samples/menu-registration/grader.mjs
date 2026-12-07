@@ -1,13 +1,14 @@
 // Grade whether submitted code meets the `Registered Anta menu keyboard behavior` task.
 
+import { checkTriggeredMenu } from '../../runner/browser/control-ownership.mjs'
+
 import { attachedAndPainted } from '../../runner/browser/locators.mjs'
 
 const focusStep = 'Keyboard opens the actions menu and focuses Duplicate'
 const itemsStep = 'The open menu offers Rename, Duplicate, and Archive'
 const activationStep = 'Enter activates Duplicate'
 
-export async function behavior({ page, check, note, failures }) {
-  const menu = page.locator('a-menu')
+async function actionsTrigger(page) {
   const button = page.getByRole('button')
   const namedTrigger = button
     .filter({ hasText: /\bActions\b/i })
@@ -15,7 +16,12 @@ export async function behavior({ page, check, note, failures }) {
   const menuTrigger = button.and(page.locator('[aria-haspopup="menu"]'))
   const namedCount = await namedTrigger.count()
   const popupCount = namedCount ? 0 : await menuTrigger.count()
-  const trigger = namedCount ? namedTrigger : popupCount ? menuTrigger : button
+  return namedCount ? namedTrigger : popupCount ? menuTrigger : button
+}
+
+export async function behavior({ page, check, note, failures }) {
+  const menu = page.locator('a-menu')
+  const trigger = await actionsTrigger(page)
   const item = (name) => page.getByRole('menuitem', { name, exact: true })
   const duplicate = item('Duplicate')
   const focused = await check(focusStep, async () => {
@@ -98,9 +104,11 @@ export async function behavior({ page, check, note, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-menu'),
-    'a-menu',
+  await checkTriggeredMenu(
+    page,
+    checkAntaComponent,
+    await actionsTrigger(page),
+    page.getByRole('menuitem', { name: 'Duplicate', exact: true }),
     'Anta Project actions menu',
   )
   return failures()

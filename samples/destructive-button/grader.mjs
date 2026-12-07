@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Style an access removal action` task.
 
+import { variantLevel } from '../../runner/browser/prompt-variants.mjs'
+
 export async function behavior({ page, check, failures }) {
   const action = page
     .getByRole('button', { name: 'Remove access', exact: true })
@@ -7,6 +9,16 @@ export async function behavior({ page, check, failures }) {
   const confirmation = page
     .getByText('Confirm removal', { exact: true })
     .filter({ visible: true })
+
+  if (variantLevel() === 8) {
+    await check('Save changes confirms the save', async () => {
+      await page
+        .getByRole('button', { name: 'Save changes', exact: true })
+        .click()
+      return page.getByText('Changes saved', { exact: true }).isVisible()
+    })
+  }
+
   await check(
     'confirmation starts closed',
     async () => (await confirmation.count()) === 0,
