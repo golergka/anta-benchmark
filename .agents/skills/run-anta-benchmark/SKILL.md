@@ -137,18 +137,28 @@ uv run --locked python run.py retry path/to/run.eval --max-samples 10
 
 ## Run grader fixtures
 
-Prepare the runtime image first. From `runner/`, prepare the Anta package
-and run the fixtures. Fixtures use authored apps and make no model calls.
+From the repository root, run the full test suite after you install the
+pinned dependencies.
+
+```sh
+pnpm test
+```
+
+This command builds the matching runtime image, prepares the checked-out Anta
+package, and runs the runner tests and all regular and onboarding fixtures.
+It clears both fixture selection variables. The tests make no model calls.
+
+For a focused test, prepare the runtime and package first. From `runner/`,
+select regular fixtures with `ANTA_FIXTURE_SAMPLES` or onboarding fixtures
+with `ANTA_ONBOARDING_SAMPLES`. Both variables take space-separated sample IDs.
 
 ```sh
 uv run --locked python checkout_package.py
-uv run --locked python -m unittest discover -s tests -v
+ANTA_FIXTURE_SAMPLES=menu-registration uv run --locked python -m unittest discover -s tests -p test_graders.py -v
 ```
 
-For regular fixtures, use `ANTA_FIXTURE_SAMPLES` with space-separated sample
-IDs and filter the test files with `-p test_graders.py`. For installation and
-migration, use `-p test_onboarding.py`. Each fixture's `expected.json` lists the
-score and named checks to compare with the grader result.
+For onboarding fixtures, use `-p test_onboarding.py`. Each fixture's
+`expected.json` lists the score and named checks to compare with the result.
 
 For score analysis and change comparisons, use the
 [analysis skill](../analyze-anta-benchmark/SKILL.md).

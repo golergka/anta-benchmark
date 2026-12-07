@@ -1,15 +1,6 @@
 // Render the report with Anta surfaces, regions, copy, and disclosures.
 import { useState } from 'react'
-import {
-  Card,
-  CardLayout,
-  CardHeader,
-  CardBody,
-  CardFooter,
-  ButtonCopy,
-  Expander,
-  Text,
-} from '@antadesign/anta/bundle'
+import { Card, ButtonCopy, Expander, Text } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
 import { HandoffLog, shortNote } from './Shift'
 import './handoff.css'
@@ -21,36 +12,37 @@ export function App() {
   return (
     <main>
       <h1>Shift Handoff</h1>
-      <CardLayout className="brief">
-        <CardHeader
-          className="brief-heading"
-          actions={
+      <Card
+        className="brief"
+        header={
+          <div className="brief-heading">
+            <h2>Operations report</h2>
             <button type="button" onClick={() => setRevision(revision + 1)}>
               Refresh report
             </button>
-          }
-        >
-          <h2>Operations report</h2>
-        </CardHeader>
-        <CardBody
-          scroll
+          </div>
+        }
+        footer={
+          <div className="brief-actions">
+            <ButtonCopy
+              label="Copy handoff"
+              copyNode=".brief"
+              onCopied={(ok) => {
+                if (ok) setNotice('Handoff copied')
+              }}
+            />
+          </div>
+        }
+      >
+        <div
           className="brief-log"
           role="region"
           aria-label="Shift log"
           tabIndex={0}
         >
           <HandoffLog revision={revision} />
-        </CardBody>
-        <CardFooter className="brief-actions">
-          <ButtonCopy
-            label="Copy handoff"
-            copyNode=".brief"
-            onCopied={(ok) => {
-              if (ok) setNotice('Handoff copied')
-            }}
-          />
-        </CardFooter>
-      </CardLayout>
+        </div>
+      </Card>
       <Card className="coverage" header={<h2>Overnight coverage</h2>}>
         <Text className="shift-note" truncate={2} expandable collapsible>
           {shortNote}

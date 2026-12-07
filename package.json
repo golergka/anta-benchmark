@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.11.1",
   "scripts": {
+    "test": "cd runner && unset ANTA_FIXTURE_SAMPLES ANTA_ONBOARDING_SAMPLES && uv run --locked python build_runtime.py && uv run --locked python checkout_package.py && uv run --locked python -m unittest discover -s tests -v",
     "lint": "node runner/check-grader-style.mjs && prettier --check --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}' && uv run --project runner --locked ruff check runner && uv run --project runner --locked ruff format --check runner",
     "format": "prettier --write --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}' && uv run --project runner --locked ruff format runner"
   },

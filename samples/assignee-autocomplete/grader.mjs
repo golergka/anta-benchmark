@@ -16,7 +16,19 @@ export async function behavior({ page, check, failures }) {
       await input.press('ArrowDown')
       await input.press('ArrowDown')
       await input.press('Enter')
-      return (await input.inputValue()) === 'Casey'
+      const field = await input.elementHandle()
+      try {
+        await page.waitForFunction(
+          (element) => element.value === 'Casey',
+          field,
+          {
+            timeout: 1200,
+          },
+        )
+        return true
+      } finally {
+        await field.dispose()
+      }
     },
   )
   await check('Free text can be submitted', async () => {

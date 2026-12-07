@@ -1,8 +1,8 @@
 // Render the as observed failing fixture for the tabs panel link focus sample.
 
 import { TabPanel, Tabs } from '@antadesign/anta'
-// The private bundle stylesheet cannot resolve, leaving neither tab panel available to the keyboard.
-import '@antadesign/anta/dist/bundle.css'
+// This private stylesheet path prevents the app from rendering either tab panel.
+import '@antadesign/anta/dist/elements/a-tabs.css'
 import './app.css'
 
 const tabOptions = [

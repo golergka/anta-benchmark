@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 // The passive component entry leaves Tabs unregistered even with the callback wired.
-import { Tabs, Button } from '@antadesign/anta/components'
+import { Tabs, Button } from '@antadesign/anta'
 import '@antadesign/anta/bundle.css'
 export function App() {
   const [v, setV] = useState('overview'),
