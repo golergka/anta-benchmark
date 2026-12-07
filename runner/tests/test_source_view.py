@@ -44,7 +44,11 @@ class SourceViewTest(unittest.TestCase):
             self.assertIn("src/large.ts", page)
 
     def test_context_and_failed_checks_are_readable(self):
-        document = "# Sample\n\n## Scoring\n\n- **Use.** Use Anta Tabs.\n\n[Fixture](../runner/tests/fixtures/a)\n"
+        document = (
+            "# Sample\n\n[Prompt](#prompt)\n\n## Prompt\n\nBuild a tab strip.\n\n"
+            "### Alternate prompt\n\nUse this only in a separate run.\n\n"
+            "## Scoring\n\n- **Use.** Use Anta Tabs.\n\n[Fixture](../runner/tests/fixtures/a)\n"
+        )
         grade = {
             "use": False,
             "behaviorScore": 0.5,
@@ -75,12 +79,16 @@ class SourceViewTest(unittest.TestCase):
                 {},
                 [],
                 sample_document=document,
-                agent_prompt="<script>bad</script>",
+                agent_prompt="Build a tab strip.\n\n<script>bad</script>",
                 grade=grade,
                 document_base="https://example.com/repo/prompts/",
             )
             page = (Path(temp) / "index.html").read_text()
             self.assertIn("<summary>Sample document</summary>", page)
+            self.assertIn('<h3 id="prompt">Prompt given to the agent</h3>', page)
+            self.assertEqual(page.count("Build a tab strip."), 1)
+            self.assertNotIn("Use this only in a separate run.", page)
+            self.assertIn("<h2>Scoring</h2>", page)
             self.assertIn("<summary>Grader result · Failed</summary>", page)
             self.assertIn("Behavior: 50% · Anta use: failed · Source: 0%", page)
             for failure in grade["failure_explanations"]:
@@ -100,6 +108,16 @@ class SourceViewTest(unittest.TestCase):
             self.assertIn(
                 'href="https://example.com/repo/runner/tests/fixtures/a"', page
             )
+
+    def test_sample_prompt_remains_available_without_a_recorded_prompt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            write_source_view(
+                output, {}, [], sample_document="## Prompt\n\nBuild a tab strip."
+            )
+            page = (output / "index.html").read_text()
+            self.assertIn('<h2 id="prompt">Prompt</h2>', page)
+            self.assertEqual(page.count("Build a tab strip."), 1)
 
     def test_old_record_keeps_failed_score_without_inventing_an_explanation(self):
         with tempfile.TemporaryDirectory() as temp:

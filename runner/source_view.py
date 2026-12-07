@@ -13,6 +13,30 @@ from pygments.util import ClassNotFound
 from grade_report import reader_grade
 
 
+def sample_document_tokens(markdown, document, agent_prompt):
+    tokens = markdown.parse(document)
+    for index, (heading, title) in enumerate(zip(tokens, tokens[1:])):
+        if heading.type != "heading_open" or heading.tag != "h2":
+            continue
+        if heading.level != 0 or title.content != "Prompt":
+            continue
+        if not agent_prompt:
+            heading.attrSet("id", "prompt")
+            return tokens
+        end = next(
+            (
+                offset
+                for offset in range(index + 1, len(tokens))
+                if tokens[offset].type == "heading_open"
+                and tokens[offset].tag in {"h1", "h2"}
+                and tokens[offset].level == 0
+            ),
+            len(tokens),
+        )
+        return tokens[:index] + tokens[end:]
+    return tokens
+
+
 def check_results(steps, labels, blocked_checks):
     rows = []
     for stage, result in steps.items():
@@ -97,9 +121,9 @@ def write_source_view(
             + "</p>"
         )
     context = ""
-    if sample_document:
+    if sample_document or agent_prompt:
         markdown = MarkdownIt("commonmark", {"html": False})
-        tokens = markdown.parse(sample_document)
+        tokens = sample_document_tokens(markdown, sample_document, agent_prompt)
         for token in tokens:
             unlinked = 0
             for child in token.children or []:
@@ -118,7 +142,7 @@ def write_source_view(
                     unlinked -= 1
         rendered = markdown.renderer.render(tokens, markdown.options, {})
         prompt = (
-            f"<h3>Prompt given to the agent</h3>{markdown.render(agent_prompt)}"
+            f'<h3 id="prompt">Prompt given to the agent</h3>{markdown.render(agent_prompt)}'
             if agent_prompt
             else ""
         )
