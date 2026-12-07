@@ -849,6 +849,19 @@ the benchmark dataset.
   copy selector that did not resolve to an ancestor. Trace explorer preserved
   every checked behavior with its native controls.
 
+The transcript audit found a production build in all eight submissions and no
+recorded browser interaction checks. In Export jobs, one inaccessible trigger
+blocked all four behavior checks. The transcript contained Anta's rule for
+placing the menu after its trigger. In Shift handoff, the transcript described
+the copy target as an ancestor. The footer button targeted a region inside
+the report body. The note stayed 110 px high through both toggle actions.
+
+Component exposure also varied. Support queue saw the SelectFaceted export
+and assembled the filter from separate Select, Input, and InputDate controls.
+Trace explorer saw the Capture, Panel, and Box exports and used Anta Button and
+Input around its native interaction code. Both passed every behavior check
+on replay and missed full Anta-use credit.
+
 On December 4, 2026, low-effort Luna completed both cohorts using Anta 0.3.39
 and runner revision `0d790e64`. The cohorts used different tasks and prompt cues.
 

@@ -8,7 +8,7 @@ Exercise Anta Avatar, Checkbox, Switch, Icon, and Tooltip in an existing setting
 
 <!-- prompt -->
 
-Refresh the existing workspace access screen with the project's design system. Preserve the profile photos and initials, selection of eligible people including its mixed state, and each person's independently saved Email activity setting. The icon-only action must explain itself on both hover and keyboard focus. Keep the screen functional and accessible.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

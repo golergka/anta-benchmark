@@ -59,7 +59,7 @@ class SuiteSelection(unittest.TestCase):
             },
         )
 
-    def test_migration_cohort_uses_working_starters_without_package_hints(self):
+    def test_migration_cohort_uses_short_prompt_and_unhinted_starters(self):
         with patch.object(
             suite, "isolated_codex", wraps=suite.isolated_codex
         ) as solver:
@@ -73,7 +73,10 @@ class SuiteSelection(unittest.TestCase):
         for sample in migration.dataset:
             with self.subTest(sample=sample.id):
                 self.assertEqual(sample.metadata["anta_setup"], "preconfigured")
-                self.assertEqual(sample.input, agent_prompt(suite.SAMPLES / sample.id))
+                self.assertEqual(
+                    sample.input,
+                    "Migrate this UI to Anta. Preserve its existing behavior.",
+                )
                 starter_source = starters[sample.id] / "src"
                 self.assertTrue(starter_source.is_dir())
                 for source in starter_source.rglob("*"):
@@ -281,7 +284,7 @@ class SuiteSelection(unittest.TestCase):
                         self.assertIn("@antadesign/anta", text)
                         self.assertRegex(text, r"(?i)\binstall\b")
                         self.assertNotRegex(text, r"@antadesign/anta/|<a-[a-z]")
-                    else:
+                    elif sample.name not in suite.MIGRATION_SAMPLES:
                         self.assertNotRegex(text, r"(?i)\banta\b|@antadesign/|<a-[a-z]")
                 for label, outcome in (("failure", "fail"), ("pass", "pass")):
                     if not sample.name.startswith("onboarding-"):

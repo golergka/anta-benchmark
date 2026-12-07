@@ -44,7 +44,8 @@ what mistake the sample can catch and what consequence makes it observable.
   grader rules out of agent prompts.
 - Keep the Anta cue in the runner's shared developer instructions. In
   `onboarding`, ask the agent to install `@antadesign/anta`. Omit package
-  names from regular prompts.
+  names from regular prompts. The existing UI migration cohort names Anta
+  directly in its shared task wording.
 - Leave the app empty for greenfield samples. For tasks that extend an app,
   put its code in `starter/src/` and select `starter-apps` or `baseline`.
   Keep private files outside the starter.
@@ -54,6 +55,12 @@ what mistake the sample can catch and what consequence makes it observable.
   Greenfield samples use `starter-project`.
 
 ## Write a migration starter
+
+Give every sample in the existing UI migration cohort the same prompt.
+
+> Migrate this UI to Anta. Preserve its existing behavior.
+
+The starter supplies the workflows. Keep the checks in the grader.
 
 Make the existing app pass the behavior checks before migration. Show each
 library decision through product behavior and accessible controls. Use product
