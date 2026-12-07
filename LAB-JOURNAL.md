@@ -13,6 +13,19 @@ Documentation changes helped agents find examples, with mixed score changes.
 Several Tabs and Toast submissions used the new component APIs. The
 Tabs activation package reached 84/107 in its exact-package repeat.
 
+### Decision on automatic browser registration
+
+We retired automatic registration from the browser package root as a release
+candidate. The package root must preserve the app's control over custom
+element registration. The Worker projection fix restored direct rendering
+without a DOM. In the browser, a render can still claim tags before the app
+registers its own classes. See the [Astro review](#astro-review-of-the-integrated-package).
+
+The existing browser bundle gives apps an explicit way to register elements.
+Promoting that bundle in install examples or starters has no measured score
+in this comparison. The 84/107 result includes automatic registration. The
+combined changes still need a full evaluation with the declarative root.
+
 ### December 5 full-suite comparison
 
 The integrated package raised Anta use **14.0 points** (63/107 → 78/107).
