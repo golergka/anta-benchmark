@@ -531,6 +531,23 @@ shared the same sample IDs, prompts, grader, developer instruction, model,
 effort, runtime image, and shuffle seed. The audit checked the instruction
 in each original Codex session. Worker limits ranged from six to ten.
 
+### App-owned tab markup and actions
+
+Anta use rose from 0/4 to 4/4 in saved-app replays after migrating the tab
+markup and navigation to `TabList` and `Tab`. Close and pin behavior stayed
+at 3/3 and 6/6. Disabled Tabs stayed at 6/7. The remaining selector matched
+both the disabled tab and the unchanged Notifications button in the header.
+Tabs registration rose from 1/2 to 2/2 and preserved external Jump focus.
+Each replay kept the frozen grader, original CSS, and app state.
+
+The candidate accepts app-defined labels and commands beside each tab.
+The commands sit outside the accessible tablist. The existing `Tabs`
+options API and its direct Worker projection remain compatible. The
+exact tarball passed 249 Astro checks across Chromium, Firefox, and
+WebKit, including React and Preact hydration, registration, keyboard
+navigation, and focus recovery. All 416 root tests passed.
+[6bcc41b1](https://github.com/golergka/anta/commit/6bcc41b124361b09c583ff4464fe03cadee3bb6e)
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
