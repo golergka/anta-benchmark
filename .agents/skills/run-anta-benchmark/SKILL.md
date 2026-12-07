@@ -7,6 +7,8 @@ description: Set up, run, resume, or publish Anta benchmark evaluations. Use for
 
 Use the pinned Anta submodule, the locked runner dependencies, and Luna at low
 effort for comparison runs. Keep everything except the tested change fixed.
+Before a comparison, run `pnpm test` on both Anta revisions and inspect
+any fixture mismatch.
 Use the Kiri skill for Docker work.
 
 ## Prepare the runner
