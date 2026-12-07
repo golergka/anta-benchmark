@@ -17,8 +17,9 @@ incomplete logs locally for retry. To publish a completed log manually:
 uv run --locked python publish.py logs/run-id/your-run.eval
 ```
 
-Coloph Agent Inspect publishes one `.eval` file per run and one shared viewer
-for the Space. When a run has artifacts, Coloph stores them in one ZIP.
+Coloph Agent Inspect publishes one shared viewer to the Space. It stores one
+`.eval` file per run in the public dataset. When a run has artifacts, Coloph
+stores them in one ZIP in the same dataset.
 Anta adds built apps and source browsers to the ZIP and updates their links
 in Inspect. The viewer opens them directly from the ZIP. Raw Codex
 sessions are included by default and can contain sensitive prompts or tool
