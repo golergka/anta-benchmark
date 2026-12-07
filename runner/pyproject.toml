@@ -23,5 +23,5 @@ target-version = "py311"
 extend-select = ["I"]
 
 [tool.uv.sources]
-coloph-agent-inspect = { git = "https://github.com/golergka/coloph-agent-inspect", rev = "463beb9bcbe43cd7627361ded937582fb496a683" }
+coloph-agent-inspect = { git = "https://github.com/golergka/coloph-agent-inspect", rev = "bb37e377b96489a2216698494591000d3df15e00" }
 coloph-agent-runtime = { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.3/coloph_agent_runtime-0.3.3-py3-none-any.whl" }

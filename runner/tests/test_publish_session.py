@@ -88,7 +88,8 @@ class PublishingTest(unittest.TestCase):
             for run_id in (normal_id, excluded_id):
                 with self.subTest(run_id=run_id):
                     space = runner / "space"
-                    archive_path = space / "runs" / run_id / "artifacts.zip"
+                    storage = runner / "storage"
+                    archive_path = storage / "runs" / run_id / "artifacts.zip"
                     link_base = f"{ORIGIN}/artifact.html#{run_id}"
                     session_member = "sessions/trial-demo/session.jsonl"
                     with ZipFile(archive_path) as archive:
@@ -104,7 +105,7 @@ class PublishingTest(unittest.TestCase):
                             self.assertNotIn(session_member, archive.namelist())
 
                     (published_sample,) = read_eval_log(
-                        space / f"logs/{run_id}.eval"
+                        storage / f"logs/{run_id}.eval"
                     ).samples
                     verification = published_sample.metadata["verification"]
                     preview_url = f"{link_base}/apps/worker/index.html"
@@ -134,10 +135,10 @@ class PublishingTest(unittest.TestCase):
             self.assertTrue((space / "coloph-space-viewer.js").is_file())
             self.assertTrue((space / "anta-inspect-viewer.js").is_file())
             self.assertEqual(
-                set((space / "runs").rglob("*.*")),
+                set((storage / "runs").rglob("*.*")),
                 {
-                    space / "runs" / normal_id / "artifacts.zip",
-                    space / "runs" / excluded_id / "artifacts.zip",
+                    storage / "runs" / normal_id / "artifacts.zip",
+                    storage / "runs" / excluded_id / "artifacts.zip",
                 },
             )
 
@@ -206,18 +207,24 @@ class PublishingTest(unittest.TestCase):
             sdk="static", host=ORIGIN, private=False, sha="revision"
         )
 
-        def commit(*, operations, **options):
+        api.dataset_info.return_value = SimpleNamespace(
+            private=False, sha="data-revision"
+        )
+        storage = root.parent / "storage"
+
+        def commit(*, operations, repo_type, **options):
+            target = storage if repo_type == "dataset" else root
             for operation in operations:
-                destination = root / operation.path_in_repo
+                destination = target / operation.path_in_repo
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(operation.path_or_fileobj, destination)
 
         api.create_commit.side_effect = commit
         api.list_repo_files.side_effect = lambda *args, **kwargs: [
-            path.relative_to(root).as_posix() for path in root.rglob("*.eval")
+            path.relative_to(storage).as_posix() for path in storage.rglob("*.eval")
         ]
         api.hf_hub_download.side_effect = lambda space_id, path, **options: str(
-            root / path
+            storage / path
         )
         return api
 

@@ -37,6 +37,7 @@ def publish(
         log,
         api,
         space_id,
+        storage_repo=f"{space_id}-artifacts",
         stage=stage,
         customize_viewer=prepare_viewer,
         variant=None if include_sessions else "exclude-codex-sessions",
@@ -46,5 +47,10 @@ def publish(
 def refresh_index(api: HfApi, space_id: str) -> str:
     """Refresh the Space index with Anta metrics and return its URL."""
     origin = static_space_origin(api, space_id)
-    refresh_static_space(api, space_id, customize_viewer=prepare_viewer)
+    refresh_static_space(
+        api,
+        space_id,
+        storage_repo=f"{space_id}-artifacts",
+        customize_viewer=prepare_viewer,
+    )
     return f"{origin}/index.html"
