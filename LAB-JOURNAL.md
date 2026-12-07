@@ -503,6 +503,23 @@ used eight workers from the start and finished in 15 minutes 3 seconds
 with zero execution errors. The benchmark remains pinned to the same
 package. The 80% target requires two more use passes.
 
+### Coverage for the 90% Anta-use target
+
+The best single run scored 84/107 (78.5%). The 90% target requires 97/107,
+or 13 net gains. Across 13 complete runs that scored at least 75/107, 100
+samples earned use credit at least once and 45 earned it in every run.
+The six runs configured for eight workers covered 99 samples between them.
+
+Of the best run's 23 misses, 16 earned use credit in another strong run.
+Seven Tabs tasks and five overlay or notification tasks account for 12
+misses. Recovering all 12 would still require a gain in another family to
+reach 97, with every existing pass retained.
+
+The audit covered 1,391 submissions with no execution errors. The runs
+shared the same sample IDs, prompts, grader, developer instruction, model,
+effort, runtime image, and shuffle seed. The audit checked the instruction
+in each original Codex session. Worker limits ranged from six to ten.
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
