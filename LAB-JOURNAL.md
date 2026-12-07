@@ -13,6 +13,27 @@ Documentation changes helped agents find examples, with mixed score changes.
 Several Tabs and Toast submissions used the new component APIs. The
 Tabs activation package reached 84/107 in its exact-package repeat.
 
+### December 7 upstream migration and branch review
+
+The benchmark moved to the official Anta 0.3.41 source (`f86ca768`) in
+`antadesign/anta`. The default pin includes the evaluated changes on top of
+that release. Stock 0.3.41 omits APIs already used in reference fixtures,
+including `Toast`. The combined package uses explicit custom element
+registration. Anta commit `4ef15e21` combines the typed interaction and
+controlled-state improvements, Tabs and Toast APIs, form label associations,
+Card composition and layout guidance, explicit browser imports, generated
+component guide links, and readable JS and CSS. It keeps the stock release as
+its source ancestor. See the individual entries for the observed tradeoffs.
+
+| Work | Disposition |
+| --- | --- |
+| `codex/checkpoint-benchmark-working-tree` | Superseded by the reviewed sample and runner changes now on `main`. |
+| `codex/fix-sample-prompt-display` | The prompt display fix landed in `b77476b`. The remaining rewrite would roll back calibrated prompt variants and remove 21 samples. |
+| `codex/component-guide-comparison` | Kept the comparison notes. The experiment-only Anta pin stays on its own branch. |
+| Three `codex/package-format-*` branches | Kept the completed four-way results below. Each variant has its own Anta pin for reproduction. |
+| Earlier migration and coverage worktrees | Commits are on `main`. The older local probes and grader versions are superseded by the integrated journal and sample implementations. |
+| Automatic registration experiments | Kept as historical evidence. Excluded from the candidate because package root and JSX imports must leave the registry untouched. |
+
 ### December 7 generated component guide links
 
 Anta use rose **13.9 percentage points**, from 37/72 to 47/72.
@@ -80,13 +101,139 @@ Control Inspect tasks were `Dc5Uhg2F7Jfu9aRHXXFy4L`,
 Candidate tasks were `RRbV7V5urxGCz5dk9zacpW`,
 `86TgptPcaFeF7to6RGmLok`, and `mszEcfnQrMXhUcStUHHrB5`.
 
+### December 7 four-way package comparison
+
+Readable output gained **4 Anta-use passes** and **6 full passes** across
+72 attempts. Mean behavior fell **1.3 points**. Optimized multiline output
+reduced search volume most. No candidate produced a clear overall score gain.
+Exploratory paired bootstrap ranges over the 24 samples included zero for
+every candidate score delta.
+The audit resampled paired sample IDs 20,000 times, with seed 710.
+These exploratory ranges describe this selected subset, not the full benchmark.
+
+| Package | Anta use | Full passes | Mean behavior | Use delta | Full-pass delta | Behavior delta |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Current minification | 40/72 (55.6%) | 26/72 (36.1%) | 74.1% | — | — | — |
+| Readable JS and CSS | 44/72 (61.1%) | 32/72 (44.4%) | 72.8% | +5.6 | +8.3 | −1.3 |
+| Optimized multiline | 41/72 (56.9%) | 29/72 (40.3%) | 70.9% | +1.4 | +4.2 | −3.2 |
+| Current with search filter | 42/72 (58.3%) | 22/72 (30.6%) | 72.9% | +2.8 | −5.6 | −1.2 |
+
+The comparison completed all **288 attempts**, with three attempts per sample
+and package. All twelve evaluations succeeded. No evaluator or agent execution
+errors occurred. Prompts, starters, graders, model, effort, runtime, guides,
+declarations, exports, and explicit registration stayed fixed.
+
+| Package | Search tokens per attempt, median / p90 | Search + read tokens, median / p90 | Attempts with truncated searches | Peak input tokens, median / maximum | Relevant guide opens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current | 3,152 / 9,220 | 5,406 / 15,108 | 8/72 | 16,410 / 30,124 | 10/72 |
+| Readable | 3,436 / 7,714 | 6,836 / 11,485 | 2/72 | 17,612 / 25,218 | 9/72 |
+| Optimized multiline | 2,823 / 5,146 | 6,087 / 9,812 | 0/72 | 16,695 / 32,617 | 6/72 |
+| Search filter | 3,541 / 12,597 | 7,259 / 13,067 | 8/72 | 18,007 / 29,111 | 15/72 |
+
+Search totals include returned text from Anta-inspection calls with `rg`,
+`grep`, or `find`. Mixed calls can also return application source. The
+search-plus-read totals include direct file reads. Both distributions include
+attempts with no inspection. Token estimates use the original returned text
+and `o200k_base`. They do not measure uncapped search output.
+
+Optimized multiline reduced total returned search tokens by 29.8% and the
+90th percentile by 44.2%. It eliminated truncated searches in this cohort.
+Three direct reads still exceeded tool limits. Readable output reduced search
+truncation but increased the median combined search-and-read total.
+The search filter did not reduce truncation or total search volume.
+Seven of its eight truncated searches supplied positive `*.js` globs, which
+overrode the filter and returned the minified Anta bundle. The eighth returned
+minified `tabbable` code outside Anta. The readable arm's remaining giant lines
+came from `rolldown` declarations in a mixed workspace search.
+
+Every session supplied original token-usage records. Peak context uses
+`last_token_usage.input_tokens`, rather than cumulative request totals.
+Maximum occupancy was 11.7%, 9.8%, 12.6%, and 11.3%, respectively, of
+the recorded 258,400-token window. No session recorded compaction or a
+context-length error. Median peak input did not decrease with any candidate.
+
+Guide opens require a direct Markdown read with matching returned body text.
+Any guide opened in 12, 14, 8, and 16 attempts, respectively. Relevant guide
+opens after declaration-link exposure and before editing occurred in 4, 1,
+1, and 3 attempts. This sequence does not prove that the link caused the read.
+The package changes did not consistently increase relevant guide reads.
+
+The original `minify: true` with `lineLimit: 120` prototype failed preflight.
+Three Preact/Vite production builds failed with `[postcss] URI malformed`.
+CSS line continuations split SVG data URLs, including percent escapes.
+No agent evaluation used that rejected package.
+
+The replacement uses standard esbuild syntax and identifier minification,
+with whitespace minification disabled. The readable arm disables minification.
+The filter arm adds `dist/.ignore` with `*.js` and `*.css`.
+Its runtime assets remain byte-identical to the control. Explicit paths and
+positive search globs can bypass the filter. No variant adds a loader,
+postprocessor, runtime dependency, or registration mechanism.
+
+| Package | npm tarball | Installed files | Prebuilt browser JS, gzip | Prebuilt CSS, gzip |
+| --- | ---: | ---: | ---: | ---: |
+| Current | 791,848 bytes | 3,099,342 bytes | 102,070 bytes | 48,189 bytes |
+| Readable | 863,178 bytes | 3,624,684 bytes | 167,333 bytes | 51,153 bytes |
+| Optimized multiline | 835,478 bytes | 3,386,404 bytes | 139,455 bytes | 51,093 bytes |
+| Search filter | 791,913 bytes | 3,099,393 bytes | 102,070 bytes | 48,189 bytes |
+
+Readable output increased the tarball by 9.0% and prebuilt JS gzip by 63.9%.
+Optimized multiline increased them by 5.5% and 36.6%.
+Across seven production consumer cases, client gzip changed by at most
+0.213% with readable output and 0.015% with optimized multiline.
+These figures sum separately compressed emitted JS and CSS files.
+They do not measure network transfer or startup performance.
+
+All final packages passed 104 core checks and 28 production consumer cases
+in total. The checks covered entry points, workers, explicit registration,
+app-owned constructors, CSS, exports, dependency isolation, SSR, hydration,
+and pointer and keyboard behavior. Consumer browser checks used Chrome only.
+The failed line-limit prototype remains a separate rejected preflight result.
+
+The result does not justify larger default browser assets or search filtering
+as a general agent-performance fix. Standard multiline output improves search
+tails, but this cohort does not establish better component choices or scores.
+The package variants remain local and unpromoted.
+
+The model was `gpt-5.6-luna`, with low effort and eight concurrent workers.
+The runtime image digest was
+`sha256:e59ac8584228c746c8a0261568b1a0c745a48dee57b37adfb9c04650b153aa12`.
+All arms used the frozen runner and sample tree from `7d64bb0`.
+The control benchmark checkout was `9739acbc`.
+
+| Package | Anta commit | Benchmark checkout | Local Inspect task IDs, repeats 1–3 |
+| --- | --- | --- | --- |
+| Current | `d4b19551` | `9739acbc` | `afPJ7xpdaaaWstoNAhYMER`, `i6zrn5APoLtHv4CVGPWjSy`, `7GeiqZvYGrUAAGfK7kjoXx` |
+| Readable | `e7d51a03` | `1536a1b0` | `97L8XMXeD7zSbjBw9BRbZ5`, `45sr4Jtg8a2h4xK9rhUpFU`, `MvMzBRFmcHLiFyJmBfK4oo` |
+| Optimized multiline | `80619f54` | `af455fb8` | `gL9GsCV6p2GcMazPifm6sn`, `BGW9imtccbVq54GA3ipAuy`, `4th2W2DdKE6aKcoetBMBs2` |
+| Search filter | `24ba8632` | `1adb1838` | `ZYqiDpv73D5TTtFbdBdUMv`, `KJPiHGWZahqCRioeKnuVJi`, `99SsHfF2naT7nYMLEBTtkL` |
+
+The fixed sample IDs were:
+
+```text
+folder-disclosure, action-link, pausing-undo-toast, focus-tooltip
+responsive-panel, removable-filter-chips, feed-metadata-tone, copy-current-summary
+card-action, card-regions, closable-tabs, success-tag
+start-time, select-default-formdata, menu-apply-cancel, switch-preview
+controlled-report-tabs, dialog-refocus-draft, queued-notifications, initials-avatar
+input-reset, radio-preview, range-formdata, inline-calendar
+```
+
+Batch order interleaved the arms. The manifest records exact tarball hashes
+and package-tree fingerprints. All fingerprints stayed fixed during evaluation.
+The independent audit matched all twelve Inspect score aggregates and
+retokenized 1,868 original paired tool outputs. Raw sessions, package reports,
+scripts, manifests, and independent results remain outside Git in
+`package-format-four-way`.
+
 ### December 7 readable package prototypes
 
 Offline replay of 311 historically noisy package searches reduced responses
 above 10,000 estimated tokens from 265 to zero with fully readable artifacts.
 Keeping minification with `lineLimit: 120` reduced that count to one.
 Adding only a search ignore file reduced it to 185.
-Fresh-agent score changes remain unmeasured for these packaging variants.
+This offline replay did not measure agent scores. The fresh comparison above
+supersedes its proposed evaluation and rejects its line-limit prototype.
 
 | Temporary package | npm tarball | Installed files | Queries above 10,000 tokens |
 | --- | ---: | ---: | ---: |
