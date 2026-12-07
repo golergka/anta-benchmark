@@ -4,9 +4,11 @@ import {
   chromium,
   errors,
 } from '/opt/benchmark/node_modules/playwright-core/index.mjs'
+import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { mergeRendererReports, startRendererSpy } from './renderer-spy.mts'
+import { styleOnlyAnta } from './use-checks.mjs'
 
 export const { TimeoutError } = errors
 
@@ -51,11 +53,21 @@ async function fromAnta(session, scripts, origin, tag) {
     const id = location?.value?.value?.scriptId
     if (!scripts.get(id)) return false
     const url = new URL(scripts.get(id), origin)
+    const expected =
+      {
+        'a-plot': 'plot',
+        'a-plot-surface': 'plot',
+        'a-virtual-scroll': 'virtual-scroll',
+        'a-sticker': 'stickers',
+        'a-sticker-animated': 'stickers',
+      }[tag] ?? 'anta'
+    const installedPath = url.pathname.replace(/^\/(@fs\/workspace\/)?/, '/')
     if (
       url.origin !== origin ||
-      !/^\/(?:@fs\/workspace\/)?node_modules\/@antadesign\/anta\/dist\/.+\.js$/.test(
-        url.pathname,
-      )
+      !installedPath.startsWith(
+        `/node_modules/@antadesign/${expected}/dist/`,
+      ) ||
+      !/\.m?js$/.test(installedPath)
     ) {
       return false
     }
@@ -75,8 +87,7 @@ async function fromAnta(session, scripts, origin, tag) {
 }
 
 const installedCss = {
-  'a-card': ['elements/a-card.css', 'bundle.css'],
-  'a-tag': ['elements/a-tag.css', 'bundle.css'],
+  ...styleOnlyAnta,
   'a-text': ['elements/a-text.css', 'bundle.css'],
 }
 
@@ -308,6 +319,9 @@ export async function withBrowser(run, { appOrigin } = {}) {
           'react-dom/client',
           'react/jsx-runtime',
           'react/jsx-dev-runtime',
+          ...(existsSync('/workspace/node_modules/lottie-web/package.json')
+            ? ['lottie-web']
+            : []),
         ],
       },
       server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
@@ -327,7 +341,7 @@ export async function withBrowser(run, { appOrigin } = {}) {
       reducedMotion: 'reduce',
     })
     page.setDefaultTimeout(2500)
-    page.setDefaultNavigationTimeout(15000)
+    page.setDefaultNavigationTimeout(30_000)
     const session = await page.context().newCDPSession(page)
     const scripts = tracksCode(session)
     await session.send('Debugger.enable')
@@ -520,9 +534,13 @@ export async function withBrowser(run, { appOrigin } = {}) {
             const parsedStyles = new Map()
             for (const element of elements) {
               const tag = element.localName
-              const { rules: loaded, inaccessible } = loadedByRoot.get(
-                element.getRootNode(),
-              )
+              const root = element.getRootNode()
+              const { rules: loaded, inaccessible } = loadedByRoot.get(root)
+              // Virtual Scroll supplies its own Capture layout and touch rules
+              // inside its shadow root. The document's Capture rules cannot apply there.
+              const usesHostStyles =
+                tag === 'a-capture' &&
+                root.host?.localName === 'a-virtual-scroll'
               const missingTokens = new Set(),
                 checkedTokens = new Set()
               const unregistered =
@@ -573,6 +591,7 @@ export async function withBrowser(run, { appOrigin } = {}) {
                 )
               }
               const missingStyles =
+                !usesHostStyles &&
                 !inaccessible &&
                 references.some((group) =>
                   group.some((rule) => !sameRule(rule)),

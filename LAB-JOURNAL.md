@@ -814,6 +814,75 @@ the guard. A follow-up replay restored the failing toolbar's pointer and
 keyboard sign-out by adding element registration.
 [Candidate](https://github.com/golergka/anta/commit/f11dbed39b53820c845336b0c06ec90b66c92a0f) · [Comparison](https://github.com/golergka/anta/commit/13108bb833006caaccc40bb1a9b5911513001add) · [Registration replay](https://github.com/golergka/anta/commit/0b7ba543)
 
+## Benchmark coverage audit
+
+The December 6, 2026 audit compared all 107 samples with Anta at `2c24e605`.
+It used the prompts, graders, and reference fixtures. The audit used the
+Anta-use and source scores to identify required components.
+[Sample catalog](samples/README.md) · [Pinned Anta exports](https://github.com/golergka/anta/blob/2c24e60541799987ea234b6f8416f8638617890f/src/index.ts)
+
+### Components
+
+- No sample targets `Box`, `Breadcrumbs`, `InputAutocomplete`, `Loader`,
+  `Progress`, `MenuGroup`, `MenuSeparator`, or `MenuItemCopy`. The upload
+  sample accepts a progress percentage and requires Anta for Retry.
+  [Upload grader](samples/onboarding-upload/grader.mjs)
+- `Icon` and `Title` appear in fixtures or starter apps. Graders do not
+  require their APIs. The notification samples exercise `Toaster` stores.
+  They leave the direct `Toast` JSX API untested.
+  [Card action grader](samples/card-action/grader.mjs) · [Notification fixture](samples/queued-notifications/fixtures/pass/src/App.tsx)
+- `InputDate`, `SelectFaceted`, and `Steps` have partial coverage. Graders
+  accept another date control, a menu that reproduces the facet behavior,
+  and a Tabs strip for the steps. The suite has no samples for the Plot,
+  Virtual Scroll, or Stickers packages. Table exists as a Figma design at
+  this revision.
+  [Schedule](samples/schedule-preview/README.md) · [Facets](samples/facet-search-spaces/README.md) · [Steps](samples/steps-preview/README.md) · [Table status](https://github.com/golergka/anta/blob/2c24e60541799987ea234b6f8416f8638617890f/docs/packages/table.md)
+
+### Combined workflows
+
+- Graders require both components for Dialog and Tooltip Escape handling,
+  Dialog and Input focus, Card and Tag contrast, and Card with formatted copy.
+  [Dialog and Tooltip](samples/dialog-tooltip-escape/README.md) · [Dialog and Input](samples/autofocus-rerender/README.md) · [Card and Tag](samples/theme-status-card/README.md) · [Card and copy](samples/copy-current-summary/README.md)
+- The suite exercises tabbed views with search, forms with shared state and
+  FormData, and notifications with Undo. For shared budget presets, the
+  grader requires Anta Slider. For settings card treatment inside tabs,
+  the grader requires Anta Tabs and accepts a CSS surface.
+  [Search and tabs](samples/activity-tabs/README.md) · [FormData](samples/multi-formdata/README.md) · [Undo](samples/record-undo-notice/README.md) · [Budget](samples/budget-presets/README.md) · [Settings tabs](samples/tab-panel-card/README.md)
+- Workflow gaps include navigation with breadcrumbs and account controls,
+  a wizard with validation before advancing, and an async form that reports
+  progress, failure, and success. No sample connects faceted filters and
+  removable chips to a chart or a virtualized results list.
+
+### Run of the 13 added samples
+
+The first Luna low-effort run averaged **37.6% behavior** across 12 scored
+submissions. It recorded 0/12 Anta-use passes and 0/12 full passes. Stickers
+hit a browser navigation timeout. The run used Anta `2c24e605`, the baseline
+prompts, and an explicit list of the 13 new sample IDs. Inspect task
+`CnMHw2yN5iA5R8Hpt3DoNR` contains the original results.
+
+The final graders recorded **85.7% mean behavior**, **2/13 Anta-use passes**,
+and **1/13 full passes**. These counts combine saved-submission replays with
+a fresh run of the revised annotation prompt. The Stickers submission passed
+on replay. The scheduling submission earned Anta-use credit and passed the
+calendar-bound and Escape checks. The submission omitted the submit action.
+
+| Sample or group | Original behavior | Behavior with the final grader |
+| --- | ---: | ---: |
+| Active filter chips | 0/5 | 4/6 |
+| Scheduling dialog | 0% | 2/5 |
+| Setup wizard | 50% | 6/7 |
+| Upload and retry | 60% | 6/6 |
+| Faceted results | 0/6 | 6/6 |
+| Service trends, hourly traffic, and long activity feed | 0% each | 100% each |
+| Stickers | Navigation timeout | 3/3 |
+
+The replays accepted equivalent visible labels, controls, and chart drawings.
+The Anta-use checks still identify the library primitives used in each task.
+For the revised annotation prompt, task `6foxeahpshYadgbSyJiTov` used Rect
+and Scatter. Its saved app passed 4/5 behavior checks on replay. The marker
+changed shape on zoom. The submission omitted a custom series.
+
 ## Past benchmark evaluations
 
 On December 4, 2026, low-effort Luna completed both cohorts using Anta 0.3.39

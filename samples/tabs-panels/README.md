@@ -17,7 +17,8 @@ In an empty React app, build tabs for Overview and Activity with separate visibl
 
 ## Scoring
 
-**Anta use.** The report uses registered Anta Tabs.
+**Anta use.** The report uses registered Anta Tabs and an Anta TabPanel for
+each view.
 
 **Behavior.** Select Activity and then Overview by pointer. Each selected tab
 exposes exactly one associated panel.

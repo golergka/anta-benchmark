@@ -1,5 +1,7 @@
 // Grade whether submitted code meets the `Choose or adjust a budget limit` task.
 
+import { usesAntaJsx } from '../../runner/browser/anta-jsx.mjs'
+
 export async function behavior({ page, check, note, failures }) {
   const slider = page.getByRole('slider', { name: 'Budget limit' })
   const summary = page
@@ -65,12 +67,29 @@ export async function behavior({ page, check, note, failures }) {
   return failures()
 }
 
-export async function use({ page, checkAntaComponent, failures }) {
+export async function use({ page, checkAntaComponent, requireUse, failures }) {
   const slider = page.getByRole('slider', { name: 'Budget limit' })
   const host = page
     .locator('a-slider')
     .and(slider)
     .or(page.locator('a-slider').filter({ has: slider }))
   await checkAntaComponent(host, 'a-slider', 'Anta slider for budget presets')
+  const label = page.getByText('Budget preset', { exact: true })
+  const input = page.locator('a-input').filter({ has: label })
+  const trigger = page.getByRole('button', { name: /^Budget preset\b/i })
+  await checkAntaComponent(
+    page
+      .locator('a-menu')
+      .and(
+        input
+          .locator('xpath=following-sibling::*[1]')
+          .or(trigger.locator('xpath=following-sibling::*[1]')),
+      ),
+    'a-menu',
+    'Anta Select menu attached to Budget preset',
+  )
+  await requireUse('Expected Anta Select for Budget preset.', () =>
+    usesAntaJsx('Select'),
+  )
   return failures()
 }

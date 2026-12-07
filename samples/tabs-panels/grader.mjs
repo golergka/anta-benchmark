@@ -44,10 +44,16 @@ export async function behavior({ page, check, note, failures }) {
 }
 
 export async function use({ page, checkAntaComponent, failures }) {
-  await checkAntaComponent(
-    page.locator('a-tabs'),
-    'a-tabs',
-    'Anta tabs for tabs panels',
-  )
+  await checkAntaComponent(page.locator('a-tabs'), 'a-tabs', 'Anta report tabs')
+  for (const name of ['Activity', 'Overview']) {
+    await page
+      .getByRole('tab', { name: new RegExp(`^${name}\\b`, 'i') })
+      .click()
+    await checkAntaComponent(
+      page.locator('a-tabpanel').filter({ visible: true }),
+      'a-tabpanel',
+      `Anta ${name} report panel`,
+    )
+  }
   return failures()
 }

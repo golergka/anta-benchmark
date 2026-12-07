@@ -105,5 +105,18 @@
   "onboarding-kiosk": {"failure_classes": ["component-choice", "onboarding"], "application_behavior": true, "setup": "granular"},
   "onboarding-settings": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": false},
   "onboarding-toolbar": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": true},
-  "onboarding-upload": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": true, "setup": "bundle"}
+  "onboarding-upload": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": true, "setup": "bundle"},
+  "workspace-navigation": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "share-menu": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "overflowing-filter-chips": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "assignee-autocomplete": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "schedule-in-dialog": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "validated-setup-wizard": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "upload-progress-retry": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "faceted-results": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "service-trends": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true, "companions": true},
+  "traffic-by-hour": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true, "companions": true},
+  "annotated-plot": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true, "companions": true},
+  "long-activity-feed": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true, "companions": true},
+  "workflow-stickers": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true, "companions": true}
 }

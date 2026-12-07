@@ -19,7 +19,8 @@ Offer three presets: **Starter** at 20, **Standard** at 50, and **Plus** at 80. 
 
 ## Scoring
 
-The grader selects Standard, moves the slider one step, and resets the limit. It records an event object in the summary separately from other failures. Anta use credit checks the slider. The behavior checks also accept a native preset picker.
+The grader selects Standard, moves the slider one step, and resets the limit. It records an event object in the summary separately from other failures. Anta use credit checks the slider and the Anta Select menu anchored to the preset picker. The behavior
+checks also accept a native preset picker.
 
 ## Expected failure
 
@@ -38,3 +39,5 @@ The production origin is unknown.
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+The [native preset fixture](fixtures/fail-native-preset/) passes behavior and fails Anta use.

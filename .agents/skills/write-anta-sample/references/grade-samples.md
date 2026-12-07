@@ -30,6 +30,8 @@ evidence leaves the score as is.
    implementation or stylesheet. Scope the locator to the relevant control.
    Use `requireUse(message, test)` for other Anta-use checks and
    `requireSource(message, test)` for source checks.
+   For a composed JSX export without its own host, use `usesAntaJsx` along
+   with browser checks on the control that performs the task.
 6. Run all independent checks so the grade reports each failure. Describe
    the missing control, registration, style, or relationship in the message.
 

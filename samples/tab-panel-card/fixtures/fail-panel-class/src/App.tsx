@@ -1,4 +1,4 @@
-// Render the panel class passing fixture for the tab panel card sample.
+// Render the CSS-only behavior control for the tab panel card sample.
 
 import { Tabs, TabPanel } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'

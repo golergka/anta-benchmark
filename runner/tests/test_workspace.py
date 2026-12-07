@@ -139,7 +139,7 @@ class WorkerMounts(unittest.TestCase):
 
 
 class EvaluationWorkerPolicy(unittest.IsolatedAsyncioTestCase):
-    async def test_mixed_evaluation_mounts_registry_only_for_onboarding(self):
+    async def test_mixed_evaluation_gives_each_sample_its_dependencies(self):
         solve = workspace.isolated_codex(None, None)
         with (
             patch.dict(
@@ -157,14 +157,17 @@ class EvaluationWorkerPolicy(unittest.IsolatedAsyncioTestCase):
                 side_effect=RuntimeError("stop before launch"),
             ) as launch,
         ):
-            for sample_id, registry in (
-                ("two-views", None),
-                ("onboarding-install", "registry"),
+            for sample_id, registry, companions in (
+                ("two-views", None, False),
+                ("onboarding-install", "registry", False),
+                ("service-trends", None, True),
             ):
                 with self.subTest(sample_id=sample_id):
                     with self.assertRaisesRegex(RuntimeError, "stop before launch"):
                         await solve(SimpleNamespace(sample_id=sample_id), None)
-                    launch.assert_called_with({}, install_network=registry)
+                    launch.assert_called_with(
+                        {}, install_network=registry, companions=companions
+                    )
 
 
 class StarterFiles(unittest.TestCase):

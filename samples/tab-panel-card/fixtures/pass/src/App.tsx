@@ -1,6 +1,6 @@
 // Render the passing fixture for the tab panel card sample.
 
-import { Tabs, TabPanel } from '@antadesign/anta/bundle'
+import { Card, Tabs, TabPanel } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
 
 const tabs = [
@@ -10,28 +10,22 @@ const tabs = [
 export function App() {
   return (
     <main style={{ background: '#eef1f5', minHeight: '100vh', padding: 24 }}>
-      <style>
-        {
-          '.panel-card { background: white; border-radius: 8px; padding: 24px; }'
-        }
-      </style>
       <h1>Account</h1>
-      <section className="panel-card">
-        <h2>Summary</h2>
+      <Card header="Summary" style={{ background: 'white', padding: 24 }}>
         <p>Account overview</p>
-      </section>
+      </Card>
       <h2>Settings</h2>
       <Tabs label="Settings" options={tabs} defaultValue="profile">
         {/* The Card treatment belongs within the panel structure Anta associates with the tab strip. */}
         <TabPanel value="profile">
-          <div className="panel-card">
+          <Card style={{ background: 'white', padding: 24 }}>
             <p>Profile preferences</p>
-          </div>
+          </Card>
         </TabPanel>
         <TabPanel value="security">
-          <div className="panel-card">
+          <Card style={{ background: 'white', padding: 24 }}>
             <p>Security preferences</p>
-          </div>
+          </Card>
         </TabPanel>
       </Tabs>
     </main>

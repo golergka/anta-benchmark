@@ -8,6 +8,8 @@ ANTA_ROOT = Path(__file__).resolve().parents[1] / "anta"
 ANTA_PACKAGE = "@antadesign/anta"
 WORKER_TARBALL = Path("starter") / ".anta.tgz"
 EXTRACTED_PACKAGE = Path("package")
+COMPANION_STARTER = Path("companion-starter")
+COMPANION_MODULES = Path("companion-modules")
 
 
 def package_fingerprint(package: Path) -> str:

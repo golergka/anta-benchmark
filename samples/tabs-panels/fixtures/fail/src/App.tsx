@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 // The wrappers are unregistered, so clicking the tabs cannot reveal the matching panel.
-import { TabPanel, Tabs } from '@antadesign/anta'
+import { TabPanel, Tabs } from '@antadesign/anta/components'
 import '@antadesign/anta/bundle.css'
 
 export function App() {

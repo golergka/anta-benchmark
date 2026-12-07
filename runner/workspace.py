@@ -26,8 +26,13 @@ from app_server import (
     start_app_server,
 )
 from documentation_exposure import documentation_exposure, exposure_summary, targets_for
-from package_artifact import EXTRACTED_PACKAGE, WORKER_TARBALL
-from sample_attribution import is_onboarding_sample, setup_mode
+from package_artifact import (
+    COMPANION_MODULES,
+    COMPANION_STARTER,
+    EXTRACTED_PACKAGE,
+    WORKER_TARBALL,
+)
+from sample_attribution import is_onboarding_sample, setup_mode, uses_companions
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".build"
@@ -80,7 +85,7 @@ def load_manifest():
 
 
 @contextmanager
-def sample_workspace(manifest, *, install_network=None):
+def sample_workspace(manifest, *, install_network=None, companions=False):
     worker = "anta-worker-" + uuid4().hex
     artifact = BUILD / manifest["anta_artifact"]
     if not (artifact / WORKER_TARBALL).is_file():
@@ -112,14 +117,23 @@ def sample_workspace(manifest, *, install_network=None):
             "NPM_CONFIG_AUDIT=false",
         ]
     else:
+        starter = COMPANION_STARTER if companions else WORKER_TARBALL.parent
         mounts = [
             "--mount",
             f"type=bind,src={artifact / EXTRACTED_PACKAGE},dst=/workspace/node_modules/@antadesign/anta,readonly",
             "--mount",
             f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
             "--mount",
-            f"type=bind,src={artifact / WORKER_TARBALL.parent},dst=/opt/anta-starter,readonly",
+            f"type=bind,src={artifact / starter},dst=/opt/anta-starter,readonly",
         ]
+        if companions:
+            for name in manifest["anta_companion_modules"]:
+                mounts.extend(
+                    [
+                        "--mount",
+                        f"type=bind,src={artifact / COMPANION_MODULES / name},dst=/workspace/node_modules/{name},readonly",
+                    ]
+                )
     try:
         docker(
             "run",
@@ -152,6 +166,16 @@ def sample_workspace(manifest, *, install_network=None):
             )
         else:
             docker("exec", worker, "python", WORKER_SETUP, "declare-package")
+            if companions:
+                for archive in (artifact / starter).glob(".anta-*.tgz"):
+                    docker(
+                        "exec",
+                        worker,
+                        "ln",
+                        "-s",
+                        f"/opt/anta-starter/{archive.name}",
+                        f"/workspace/{archive.name}",
+                    )
         yield worker
     finally:
         result = docker("rm", "-fv", worker, check=False)
@@ -279,7 +303,11 @@ def isolated_codex(
         if onboarding and not network:
             raise RuntimeError("Start the onboarding cohort through run.py")
         mode = setup_mode(state.sample_id)
-        with sample_workspace(manifest, install_network=network) as worker:
+        with sample_workspace(
+            manifest,
+            install_network=network,
+            companions=uses_companions(state.sample_id),
+        ) as worker:
             if (
                 starters is not None
                 and (starter := starters.get(state.sample_id)) is not None
