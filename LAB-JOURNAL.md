@@ -13,6 +13,38 @@ Documentation changes helped agents find examples, with mixed score changes.
 Several Tabs and Toast submissions used the new component APIs. The
 Tabs activation package reached 84/107 in its exact-package repeat.
 
+### December 7 full 0.3.41 combo evaluation
+
+The combined package lost **9 Anta-use passes**, **10 full passes**, and
+**4.4 points** of mean behavior across the same 128 prompts.
+
+| Measure | Previous 128-sample run | 0.3.41 combo | Change |
+| --- | ---: | ---: | ---: |
+| Anta use | 75/128 | 66/128 | −9 passes |
+| Full passes | 55/128 | 45/128 | −10 passes |
+| Mean behavior | 73.5% | 69.1% | −4.4 points |
+
+Slider registration and report-tab reselection moved from partial behavior
+and failed Anta use to full passes. The record Undo submission passed every
+behavior check and omitted the Anta Toaster. The controlled report tabs
+submission used native buttons and again failed both scores. Four submissions
+had a grader failure explicitly mentioning missing registration.
+
+The two runs used the same prompts. Grader corrections and fresh submissions
+limit what the score changes say about the package alone. The full result does
+not support promoting the combo as a library release improvement.
+
+Inspect task `AtygtBCBKACFvQdMKbGeK7` completed all 128 samples with zero
+remaining execution errors. HTTP 429s interrupted some turns. The final retry
+preserved 125 completed samples and finished the remaining three. The first
+attempt and retry took 39 minutes and 6 seconds including the restart.
+
+The run used benchmark `da4c9e0`, Anta `4ef15e21`, Luna at low effort and shuffle
+seed `710`. It verified the shared Anta cue in all 128 transcripts. The Anta
+tarball SHA-256 was
+`893ccc1c8833c180215c3b72b49b21c65701add4270643c69bb4623309a72da6`.
+The concurrent limit started at six and ran mostly at four. The retry used two.
+
 ### December 7 upstream migration and branch review
 
 The benchmark moved to the official Anta 0.3.41 source (`f86ca768`) in
