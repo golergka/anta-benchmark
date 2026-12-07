@@ -15,16 +15,23 @@ Tabs activation package reached 84/107 in its exact-package repeat.
 
 ### Decision on automatic browser registration
 
-We retired automatic registration from the browser package root as a release
-candidate. The package root must preserve the app's control over custom
-element registration. The Worker projection fix restored direct rendering
-without a DOM. In the browser, a render can still claim tags before the app
-registers its own classes. See the [Astro review](#astro-review-of-the-integrated-package).
+Automatic registration is retired. The app controls registration through an
+explicit browser import. The previous browser root could claim custom element
+names before the app registered its own classes. See the
+[Astro review](#astro-review-of-the-integrated-package).
 
-The existing browser bundle gives apps an explicit way to register elements.
-Promoting that bundle in install examples or starters has no measured score
-in this comparison. The 84/107 result includes automatic registration. The
-combined changes still need a full evaluation with the declarative root.
+The combined candidate removes the browser-specific JSX entry and its
+generator. The root and `/components` expose the same declarative wrappers
+to browsers, servers, and Workers. Apps can load `/bundle`, `/elements`, or
+individual element entries to register classes. The package retains the
+component and documentation fixes from the integrated branch. The 84/107
+result used the retired registration mechanism.
+
+The exact candidate passed 195 production Astro checks across Chromium,
+Firefox, and WebKit. Root renders and hydration left the registry empty.
+Explicit imports registered the intended classes, retained app-owned
+constructors, and upgraded the existing server-rendered nodes.
+[2fd5d188](https://github.com/golergka/anta/commit/2fd5d18828d1bdb4b26b53297cfba8a42ad41197)
 
 ### December 5 full-suite comparison
 
