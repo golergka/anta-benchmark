@@ -1,7 +1,9 @@
 // Check incident navigation and peer views and their Anta implementations.
 export async function behavior({ page, check, failures }) {
+  const nav = page.getByRole('navigation').filter({
+    has: page.locator('[aria-current="page"]').filter({ hasText: 'INC-184' }),
+  })
   await check('location links and current item', async () => {
-    const nav = page.getByRole('navigation', { name: 'Location' })
     return (
       (await nav
         .locator('a[href]')
@@ -45,7 +47,6 @@ export async function behavior({ page, check, failures }) {
   })
   await check('narrow location exposes middle links', async () => {
     await page.setViewportSize({ width: 400, height: 800 })
-    const nav = page.getByRole('navigation', { name: 'Location' })
     await nav.getByRole('button', { name: /more/i }).click()
     return (
       (await nav
@@ -60,10 +61,7 @@ export async function behavior({ page, check, failures }) {
   })
   await check('ancestor link opens its destination', async () => {
     await page.setViewportSize({ width: 1200, height: 800 })
-    const link = page
-      .getByRole('navigation', { name: 'Location' })
-      .locator('a[href]')
-      .filter({ hasText: 'Operations' })
+    const link = nav.locator('a[href]').filter({ hasText: 'Operations' })
     await link.waitFor({ state: 'visible' })
     await link.click()
     await page
@@ -84,20 +82,37 @@ export async function use({
   failures,
 }) {
   await requireUse('Expected Anta location navigation', () =>
-    isAntaStyle(page.locator('a-breadcrumbs'), 'a-breadcrumbs'),
+    isAntaStyle(
+      page
+        .locator('a-breadcrumbs')
+        .and(page.getByRole('navigation'))
+        .filter({
+          has: page
+            .locator('[aria-current="page"]')
+            .filter({ hasText: 'INC-184' }),
+        }),
+      'a-breadcrumbs',
+    ),
   )
   await checkAntaComponent(
-    page.locator('a-tabs'),
+    page
+      .locator('a-tabs')
+      .filter({ has: page.getByRole('tab', { name: 'Summary' }) }),
     'a-tabs',
     'Anta incident views',
   )
   await checkAntaComponent(
-    page.locator('a-tabpanel').first(),
+    page
+      .locator('a-tabpanel')
+      .filter({ has: page.getByRole('heading', { name: 'Summary' }) }),
     'a-tabpanel',
     'Anta view panel',
   )
   await requireUse('Expected Anta incident title', () =>
-    isAntaStyle(page.getByRole('heading', { name: 'INC-184' }), 'a-title'),
+    isAntaStyle(
+      page.getByRole('main').getByRole('heading', { level: 1 }),
+      'a-title',
+    ),
   )
   return failures()
 }

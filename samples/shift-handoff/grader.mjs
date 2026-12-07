@@ -1,5 +1,5 @@
 // Grade report composition, clipboard content, and independent disclosures.
-export async function behavior({ page, check, failures }) {
+export async function behavior({ page, check, note, failures }) {
   const refresh = page.getByRole('button', { name: 'Refresh report' })
   const copy = page.getByRole('button', { name: 'Copy handoff' })
   const log = page.getByRole('region', { name: 'Shift log' })
@@ -101,17 +101,27 @@ export async function behavior({ page, check, failures }) {
     })
   })
   await check('The note expands and returns to a clipped preview', async () => {
-    const note = page
+    const preview = page
       .getByText(/^Most traffic stayed on the primary route/)
       .first()
     const height = () =>
-      note.evaluate((element) => element.getBoundingClientRect().height)
+      preview.evaluate((element) => element.getBoundingClientRect().height)
     await noteControl.waitFor({ timeout: 1500 })
     const folded = await height()
+    const waitForHeight = async (matches) => {
+      for (let attempt = 0; attempt < 15; attempt++) {
+        const current = await height()
+        if (matches(current)) return current
+        await page.waitForTimeout(30)
+      }
+      return height()
+    }
     await noteControl.click()
-    const opened = await height()
+    const opened = await waitForHeight((value) => value > folded + 4)
     await noteControl.click()
-    return opened > folded + 4 && Math.abs((await height()) - folded) < 3
+    const closed = await waitForHeight((value) => Math.abs(value - folded) < 3)
+    note('previewHeights', { folded, opened, closed })
+    return opened > folded + 4 && Math.abs(closed - folded) < 3
   })
   await check(
     'Paging the owner does not change the open service details',
@@ -179,19 +189,19 @@ export async function use({ page, checkAntaComponent, requireUse, failures }) {
     'formatted copy control in the report footer',
   )
   await checkAntaComponent(
-    coverage
+    page
       .locator('a-text[expandable][collapsible]')
-      .filter({ hasText: 'Most traffic stayed on the primary route' }),
+      .filter({ hasText: 'Most traffic stayed on the primary route' })
+      .filter({ visible: true }),
     'a-text',
     'expandable shift note',
   )
   await checkAntaComponent(
-    coverage
-      .locator('a-expander')
-      .filter({ hasText: 'Billing service' })
-      .filter({ has: page.getByRole('button', { name: 'Page owner' }) }),
+    page.locator('a-expander').filter({
+      has: page.getByRole('button', { name: 'Billing service', exact: true }),
+    }),
     'a-expander',
-    'Billing service disclosure with independent action',
+    'Billing service disclosure',
   )
   return failures()
 }

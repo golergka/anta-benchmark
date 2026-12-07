@@ -1,5 +1,10 @@
 // Grade the access settings behavior and the components used for each control.
 const people = ['Jamie Doe', 'Robin Lee', 'Morgan Chen']
+const personRow = (page, name) =>
+  page
+    .locator('section, article, a-card, [role=region]')
+    .filter({ has: page.getByRole('heading', { name, exact: true }) })
+    .last()
 const selected = (page, name) =>
   page.getByRole('checkbox', { name, exact: true })
 const state = (locator) =>
@@ -28,13 +33,15 @@ export async function behavior({ page, check, failures }) {
     )
   })
   await check('individual activity saves independently', async () => {
-    const first = page.getByRole('region', { name: people[0] })
-    const second = page.getByRole('region', { name: people[1] })
+    const first = personRow(page, people[0])
+    const second = personRow(page, people[1])
     await first.getByRole('switch').click()
-    await first.getByRole('button', { name: `Save ${people[0]}` }).click()
+    await first
+      .getByRole('button', { name: /^(?:Save|Save Jamie Doe)$/ })
+      .click()
     return (
-      (await first.getByText('Email off').isVisible()) &&
-      (await second.getByText('Email off').isVisible())
+      (await first.getByText(/^(?:Email )?off$/i).isVisible()) &&
+      (await second.getByText(/^(?:Email )?off$/i).isVisible())
     )
   })
   await check('explanation appears on focus', async () => {
@@ -60,12 +67,8 @@ export async function behavior({ page, check, failures }) {
   await check(
     'profile pictures appear',
     async () =>
-      (await page
-        .getByRole('region', { name: people[0] })
-        .locator('img, a-avatar')
-        .count()) > 0 &&
-      (await page
-        .getByRole('region', { name: people[1] })
+      (await personRow(page, people[0]).locator('img, a-avatar').count()) > 0 &&
+      (await personRow(page, people[1])
         .locator('a-avatar, [aria-label="Robin Lee"]')
         .count()) > 0,
   )
@@ -79,7 +82,7 @@ export async function use({
   failures,
 }) {
   for (const person of people) {
-    const row = page.getByRole('region', { name: person })
+    const row = personRow(page, person)
     await checkAntaComponent(
       row.locator('a-avatar'),
       'a-avatar',

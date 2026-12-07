@@ -1,6 +1,10 @@
 // Grade job actions, transfer feedback, undo, and design-system use.
 const names = ['Sales report', 'Usage report']
-const row = (page, name) => page.getByRole('region', { name, exact: true })
+const row = (page, name) =>
+  page
+    .locator('section, article, a-card, [role=region]')
+    .filter({ has: page.getByRole('heading', { name, exact: true }) })
+    .last()
 async function open(page, name) {
   await row(page, name)
     .getByRole('button', { name: `Actions for ${name}` })
@@ -67,7 +71,6 @@ export async function use({
   requireUse,
   failures,
 }) {
-  await open(page, names[0])
   const r = row(page, names[0])
   for (const tag of [
     'a-menu',
@@ -81,21 +84,42 @@ export async function use({
       tag,
       `Anta ${tag} for job actions`,
     )
-  await r.getByRole('menuitem', { name: 'Start export' }).click()
-  await requireUse('Anta waiting indicator', () =>
-    isAntaStyle(r.locator('a-loader'), 'a-loader'),
-  )
-  await r.getByRole('progressbar').waitFor({ state: 'visible' })
-  await requireUse('Anta byte progress', () =>
-    isAntaStyle(r.getByRole('progressbar'), 'a-progress'),
-  )
-  await open(page, names[1])
-  await row(page, names[1]).getByRole('menuitem', { name: 'Remove' }).click()
   await checkAntaComponent(
     page.locator('a-toaster'),
     'a-toaster',
     'Anta notification region',
   )
+  const trigger = r.getByRole('button', { name: `Actions for ${names[0]}` })
+  if ((await trigger.count()) === 1) await trigger.click()
+  const start = r.getByRole('menuitem', { name: 'Start export' })
+  await start.waitFor({ state: 'visible', timeout: 1000 }).catch(() => {})
+  if (await start.isVisible()) {
+    await start.click()
+    await requireUse('Anta waiting indicator', () =>
+      isAntaStyle(r.locator('a-loader'), 'a-loader'),
+    )
+    await r.getByRole('progressbar').waitFor({ state: 'visible' })
+    await requireUse('Anta byte progress', () =>
+      isAntaStyle(r.getByRole('progressbar'), 'a-progress'),
+    )
+  } else {
+    await requireUse('Anta waiting indicator', () => false)
+    await requireUse('Anta byte progress', () => false)
+  }
+  const other = row(page, names[1])
+  const otherTrigger = other.getByRole('button', {
+    name: `Actions for ${names[1]}`,
+  })
+  if ((await otherTrigger.count()) === 1) await otherTrigger.click()
+  const remove = other.getByRole('menuitem', { name: 'Remove' })
+  await remove.waitFor({ state: 'visible', timeout: 1000 }).catch(() => {})
+  if (await remove.isVisible()) {
+    await remove.click()
+    await page
+      .locator('a-toast')
+      .waitFor({ state: 'attached', timeout: 1000 })
+      .catch(() => {})
+  }
   await checkAntaComponent(
     page.locator('a-toast'),
     'a-toast',

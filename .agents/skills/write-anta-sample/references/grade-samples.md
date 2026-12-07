@@ -70,6 +70,9 @@ package against the evaluated Anta package.
 
 - Derive required labels, roles, structure, and actions from the requirements.
   Accept equivalent implementations when the task leaves a choice open.
+  Find a section by its product heading or its relationship to a control.
+  Accept equivalent accessible names and read results in the format the app
+  presents.
 - Include fixtures for distinct valid structures and controls, simultaneous
   failures, and distinct causes of the same symptom. Include a behavior pass
   that fails Anta use.

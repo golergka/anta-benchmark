@@ -30,4 +30,6 @@ Origin unknown.
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/) · [Partial use](fixtures/fail-partial/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/) · [Partial use](fixtures/fail-partial/) · [Alternate copy](fixtures/pass-alternate-copy/)
+
+The alternate fixture uses a different confirmation title and presents publication as a disabled action.

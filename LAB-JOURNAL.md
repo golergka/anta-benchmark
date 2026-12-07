@@ -1103,6 +1103,38 @@ keyboard sign-out by adding element registration.
 
 ## Past benchmark evaluations
 
+### December 6 existing UI migration
+
+Grader corrections raised mean behavior **30.6 points** (46.4% → 77.0%) on
+the same eight submissions. Full passes rose from 0/8 to 2/8. Full Anta-use
+credit rose from 1/8 to 2/8.
+
+| Grading pass | Full passes | Full Anta-use credit | Mean behavior | Execution errors |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 0/8 | 1/8 | 46.4% | 0 |
+| Saved submissions with corrected graders | 2/8 | 2/8 | 77.0% | 0 |
+
+The live evaluation used GPT-5.6 Luna at low effort, Anta `2c24e605`,
+runner `bc351d1`, four concurrent workers, and shuffle seed `710`. The
+`migration` cohort supplied working native starters with Anta preconfigured.
+Inspect task `9Eqzj7vhHWo24ht9zprAZU` and its artifacts stayed local.
+
+- Workspace access earned full credit after the grader found the working
+  controls in headed articles and accepted their scoped Save actions.
+- Release approval earned full credit after the grader accepted its issue
+  details and confirmation title. Escape returned focus to Publish.
+- Dispatch booking passed six of seven behavior checks. The carrier popup
+  search timed out in the final replay and passed in a diagnostic replay.
+  The destination and note used native fields.
+- Support queue passed behavior on replay. It used separate controls for its
+  criteria and missed the Anta faceted composition.
+- Incident detail gained two behavior checks after the grader recognized its
+  location navigation. Its Operations link still failed to open a distinct
+  destination.
+- Export jobs placed the trigger inside a closed Menu. Shift handoff used a
+  copy selector that did not resolve to an ancestor. Trace explorer preserved
+  every checked behavior with its native controls.
+
 On December 4, 2026, low-effort Luna completed both cohorts using Anta 0.3.39
 and runner revision `0d790e64`. The cohorts used different tasks and prompt cues.
 
