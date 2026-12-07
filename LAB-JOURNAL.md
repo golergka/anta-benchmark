@@ -1278,10 +1278,27 @@ Inspect task `3psBbNEh5Ynqx6DYzT3xSR` recorded one fresh submission per sample.
 The log and artifact ZIP are published in the benchmark dataset.
 
 Dispatch booking and incident detail gained full Anta-use credit. Workspace
-access passed every check. Dispatch booking's behavior score fell from 6/7
-to 0/7. Five of its checks timed out while looking for a receipt named
-**Booking**. The submission rendered the receipt in a status banner without
-that name.
+access passed every check in both submissions. Dispatch booking's 6/7 → 0/7
+score accounted for 10.7 points of the net behavior decline. Six checks
+looked for a receipt named **Booking**. The new app used an unnamed status
+banner and a separate carrier search field. A browser probe used that
+search, selected South Cargo, and submitted its carrier ID in the banner.
+
+- Support queue went from 5/5 to 2/5 after changing its option pickers to radios
+  and checkboxes. A browser probe clicked Maya and confirmed that she stayed
+  unchecked. The controlled checkbox used the post-change callback and never
+  accepted the state-change request.
+- Release approval went from 7/7 to 5/7. The new dialog was persistent, which
+  blocked Escape and left the next check trying to click behind the open dialog.
+- Trace explorer went from 7/7 to 6/7. The new agent used Slider and Tag. In a
+  browser probe the tags fit inside the 360 px row, so there was no overflow
+  edge to fade.
+- Export jobs gained three checks by moving its Actions button outside Menu.
+  It used an indeterminate Progress for preparation before switching to bytes.
+- Incident detail stayed at 4/5. The new app restored distinct routes and
+  opened Operations in a browser probe even after using More at narrow width.
+  Shift handoff stayed at 2/4 and kept the copy selector that points to a
+  separate region inside the report.
 
 ### December 6 existing UI migration
 
