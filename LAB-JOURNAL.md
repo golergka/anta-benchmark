@@ -33,6 +33,18 @@ Explicit imports registered the intended classes, retained app-owned
 constructors, and upgraded the existing server-rendered nodes.
 [2fd5d188](https://github.com/golergka/anta/commit/2fd5d18828d1bdb4b26b53297cfba8a42ad41197)
 
+The candidate includes all 18 export paths and 321 package paths from the
+frozen reference. The 425 root tests and 62 focused registration and Toast
+checks passed. Three unchanged saved apps kept Anta use and passed every
+behavior check. They covered a Card action, queued notifications, and
+isolated notification stores.
+
+Two saved submissions gained Anta-use credit and passed both behavior
+checks after one import change. The invoice app registered Input and
+omitted the Menu that Select uses. The route Tabs app loaded JSX and CSS
+without browser registration. Adding an explicit bundle import repaired
+both apps on the same package. These are replay results.
+
 ### December 5 full-suite comparison
 
 The integrated package raised Anta use **14.0 points** (63/107 → 78/107).

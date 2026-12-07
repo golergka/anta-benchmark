@@ -5,7 +5,8 @@ The Anta submodule pins the library revision used by the runner.
 See the [project README](README.md) for the documentation index.
 
 Evaluate Anta with explicit registration. Do not reintroduce automatic custom
-element registration in the package root, browser exports, or JSX wrappers.
+element registration in the package root, browser-specific JSX exports, or
+JSX wrappers.
 
 - To design a sample, adopt a production failure, or edit a grader, use the
   [sample authoring skill](.agents/skills/write-anta-sample/SKILL.md).
