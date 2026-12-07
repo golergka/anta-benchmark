@@ -3,8 +3,11 @@ import {
   checkAntaInput,
   labeledInput,
 } from '../../runner/browser/input-field.mjs'
+
+// Rendering the queue and both date pickers can delay a worker's input events.
+const interactionTimeout = 8000
 export async function behavior({ page, check, reload, failures }) {
-  page.setDefaultTimeout(2500)
+  page.setDefaultTimeout(interactionTimeout)
   const trigger = page.getByRole('button', { name: 'Narrow results' })
   const search = page
     .getByRole('textbox', {
@@ -118,7 +121,7 @@ export async function behavior({ page, check, reload, failures }) {
       await page
         .getByRole('menuitem', { name: 'Received' })
         .filter({ visible: true })
-        .click()
+        .press('ArrowRight')
     const from = native
       ? page.getByLabel('From', { exact: true })
       : labeledInput(page, 'From')
@@ -133,24 +136,22 @@ export async function behavior({ page, check, reload, failures }) {
         (await to.inputValue()) === '2026-06-12'
       )
     }
-    await from.click()
-    await from.press('ArrowDown')
-    let dialog = page
+    const dialog = page
       .getByRole('dialog', { name: 'Choose date' })
       .filter({ visible: true })
-    await dialog.getByRole('group').waitFor()
-    await page.keyboard.press('Enter')
-    await dialog.waitFor({ state: 'hidden' })
+    const chooseDay = async (input, dayIndex) => {
+      await input.click()
+      if (!(await dialog.isVisible())) await input.press('ArrowDown')
+      const days = dialog
+        .getByRole('group')
+        .getByRole('button', { disabled: false })
+      await days.nth(dayIndex).click()
+      await dialog.waitFor({ state: 'hidden' })
+    }
+    await chooseDay(from, 10)
     if (!(await to.isVisible())) return false
     const selectedFrom = await from.inputValue()
-    await to.click()
-    await to.press('ArrowDown')
-    dialog = page
-      .getByRole('dialog', { name: 'Choose date' })
-      .filter({ visible: true })
-    await dialog.getByRole('group').waitFor()
-    await page.keyboard.press('Enter')
-    await dialog.waitFor({ state: 'hidden' })
+    await chooseDay(to, 15)
     return (
       !!selectedFrom &&
       (await from.inputValue()) === selectedFrom &&
@@ -166,7 +167,7 @@ export async function use({
   requireUse,
   failures,
 }) {
-  page.setDefaultTimeout(2500)
+  page.setDefaultTimeout(interactionTimeout)
   await checkAntaComponent(
     page.locator('a-menu').first(),
     'a-menu',

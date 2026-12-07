@@ -58,6 +58,19 @@ adjusted worker limits in response to HTTP 429s. The analysis excludes an
 abandoned control attempt whose Docker image disappeared during evaluation.
 The final arms used one pinned replacement image.
 
+#### Fixture audit before the next matched run
+
+The original stock suite reproduced both Shift Handoff fixture failures.
+It reported 17 assertion failures and three Dispatch Booking grader
+timeouts in the regular checks. Docker storage became read-only during
+onboarding. The remaining 17 errors came from the installer or Docker.
+
+The fixture repairs use public APIs available in both Anta packages.
+The Dispatch Booking replay completed on stock after the runner indexed
+CSS token rules and the grader selected Express by keyboard. Both
+passing references earned 7 of 7 checks. The wrong-receipt reference
+earned 6 of 7, as expected.
+
 ### December 7 full 0.3.41 combo evaluation
 
 The combined package lost **9 Anta-use passes**, **10 full passes**, and
