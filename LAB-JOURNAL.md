@@ -592,6 +592,25 @@ the same export conditions and all 238 named root exports. The native
 label fix delegates the label reference to the shadow control and
 preserves native label activation. [2dbe3b0f](https://github.com/golergka/anta/commit/2dbe3b0fc3f7ffe3058d0d4d27081a2393cf597a)
 
+Fourteen slow input checks failed on the original pin under the same host.
+The follow-up tests allow one layout subpixel, use the browser's locale
+data, and read submitted `FormData`. All 36 focused checks passed across
+three browsers. The production documentation examples also passed label
+focus and independent tab action checks. [Test fixes](https://github.com/golergka/anta/commit/d03d885161deb99f5dadc39ae87dd4bdadd06909) · [Demo fix](https://github.com/golergka/anta/commit/bdd3bea7)
+
+In the full run, Anta use fell 5.6 percentage points from 84/107 (78.5%)
+to 78/107 (72.9%) against the best run of the pinned package. Mean behavior
+fell from 74.2% to 70.5%. Full passes fell from 52/107 to 46/107. Seven
+samples gained use credit and thirteen lost it. The feed metadata sample
+gained use credit and used Anta Text for its timestamp. The Card header
+action used `wrapActions` and kept full credit.
+
+Inspect task `3crTTM2KcoYJ` finished in 16 minutes 41 seconds with zero
+execution errors. It ran with eight workers, briefly reduced to six to
+free disk space. The audit matched prompts, contexts, model, effort, shuffle
+seed, and runtime to task `FXSbb2MpzS8F`. All 214 Codex sessions contained
+the shared developer instruction. The benchmark stays pinned to `2c24e605`.
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
