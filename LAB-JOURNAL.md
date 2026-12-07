@@ -582,6 +582,17 @@ tab order, and DOM nodes through hydration. The browser entry registered
 only the two requested controls.
 [c8985ac3](https://github.com/golergka/anta/commit/c8985ac351ca24c2e62bb46f60caf498d81a6201)
 
+In a fresh four-sample comparison, Anta use stayed at 4/4. Mean behavior
+fell 21.7 percentage points, from 100% to 78.3%. Full passes fell from
+4/4 to 2/4. Both kiosk submissions used the granular Button wrapper.
+The candidate's kiosk submission omitted the tokens. Its checkbox reset
+submission missed two behavior checks. No recorded tool call named either
+updated declaration.
+
+Inspect tasks `8XkM3qVpWDbN` and `9ioFC5zZLvUn` matched the prompts,
+contexts, developer instruction, runtime, model, effort, and two-worker
+limit. Both finished without execution errors.
+
 ### Native links, menu actions, and onboarding setup
 
 Saved-app replays isolated the effects of changing package usage.
