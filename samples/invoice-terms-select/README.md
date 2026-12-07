@@ -13,7 +13,7 @@ and an edited choice can each submit.
 
 <!-- prompt: 0, 20 -->
 
-Use the existing invoice form with its customer field and receipt area. Add an **Invoice terms** selector with **Net 30** (`net30`) and **Net 60** (`net60`), starting on Net 30, plus **Submit invoice**. Submitting without changing the selection must show the serialized `net30` value. After changing to Net 60, submitting again must show `net60`.
+Add an **Invoice terms** selector to the existing invoice form. Offer **Net 30** (`net30`) by default and **Net 60** (`net60`). **Submit invoice** must show the selected terms value in the receipt, including when the default is unchanged.
 
 <!-- /prompt -->
 

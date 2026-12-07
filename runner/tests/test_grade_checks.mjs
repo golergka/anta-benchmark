@@ -3,6 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { gradeChecks } from '../browser/suite.mjs'
+import { optionalTimeout } from '../browser/interaction.mjs'
 
 test('separates behavior and use on a fresh page', async () => {
   let state = 0
@@ -136,18 +137,15 @@ test('failed interaction preserves completed and blocked measurements', async ()
     selection: false,
     text: false,
   })
-  assert.equal(
-    grade.diagnostics.interactionErrors['Initial view'],
-    'missing control',
-  )
+  assert.equal(grade.diagnostics.exceptions[0].message, 'missing control')
+  assert.match(grade.diagnostics.exceptions[0].stack, /missing control/)
   assert.deepEqual(grade.behaviorFailures, [
-    'Select the first tab.',
-    'Show the first view.',
-    'missing control',
+    'The grader could not finish this check. Select the first tab.',
+    'The grader could not finish this check. Show the first view.',
   ])
   assert.deepEqual(grade.useFailures, [
     'The menu is missing.',
-    'The Anta-use check could not complete: detached control',
+    'The grader could not finish the Anta-use checks.',
   ])
 })
 
@@ -165,7 +163,10 @@ test('checks use when behavior setup fails', async () => {
   )
   assert.equal(grade.behaviorScore, 0)
   assert.equal(grade.use, true)
-  assert.equal(grade.diagnostics.interactionError, 'missing control')
+  assert.equal(grade.diagnostics.exceptions[0].message, 'missing control')
+  assert.deepEqual(grade.behaviorFailures, [
+    'The grader could not set up the behavior checks.',
+  ])
 })
 
 test('surfaces grader programming errors', async () => {
@@ -182,5 +183,59 @@ test('surfaces grader programming errors', async () => {
       },
     }),
     /grader defect/,
+  )
+})
+
+test('exceptions and recovered waits stay in diagnostics, not failure text', async () => {
+  const sentinel = 'private locator trace'
+  const grade = await gradeChecks(
+    {
+      async behavior({ check, failures }) {
+        await check('Open the menu.', () => {
+          throw new Error(sentinel)
+        })
+        await check('Recovered wait.', async () => {
+          return await optionalTimeout(() => {
+            throw new Error(sentinel)
+          }, true)
+        })
+        return failures()
+      },
+      async use({ requireUse, requireSource, failures }) {
+        await requireUse('Use the menu.', () => {
+          throw new Error(sentinel)
+        })
+        await requireSource('Import the menu.', () => {
+          throw new Error(sentinel)
+        })
+        return failures()
+      },
+    },
+    { isInteractionFailure: () => true, isTimeout: () => true },
+  )
+  assert.equal(grade.behaviorScore, 0.5)
+  assert.equal(grade.use, false)
+  assert.equal(grade.sourceScore, 0)
+  assert.deepEqual(grade.behaviorFailures, [
+    'The grader could not finish this check. Open the menu.',
+  ])
+  assert.deepEqual(grade.useFailures, [
+    'The grader could not check this requirement. Use the menu.',
+  ])
+  assert.deepEqual(grade.sourceFailures, [
+    'The grader could not check this source requirement. Import the menu.',
+  ])
+  assert.equal(grade.diagnostics.exceptions.length, 4)
+  assert.ok(
+    grade.diagnostics.exceptions.every(
+      (error) => error.message === sentinel && error.stack.includes(sentinel),
+    ),
+  )
+  assert.ok(
+    !JSON.stringify([
+      grade.behaviorFailures,
+      grade.useFailures,
+      grade.sourceFailures,
+    ]).includes(sentinel),
   )
 })

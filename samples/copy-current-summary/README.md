@@ -13,7 +13,7 @@ rich formatting.
 
 <!-- prompt: 20 -->
 
-Add a Copy summary action to a result card. After the result is refreshed, copy the current heading, status, and formatted explanation—not the initial result and not the card's action labels. Verify the copied rich text and plain text represent the refreshed result.
+Build a result card with **Refresh result** and **Copy summary** actions. Copy the current heading, status, and explanation as plain text and rich text, including after a refresh. In rich text, preserve the bold heading and emphasized explanation. Leave action labels out of the clipboard.
 
 <!-- /prompt -->
 

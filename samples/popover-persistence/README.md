@@ -11,7 +11,7 @@ The popover implementation is open.
 
 <!-- prompt: 20 -->
 
-Build a notification-preferences popover from an empty React app. Open it with **Notification preferences** and show independent Email and Push toggles. Toggle both on. Escape closes the popover; reopen it and keep both toggles on. Close it once more by clicking outside; reopening must still preserve both states.
+Open a popover from **Notification preferences** with independent **Email** and **Push** toggles, both off initially. Escape and outside clicks close the popover. Keep both preferences when it reopens.
 
 <!-- /prompt -->
 

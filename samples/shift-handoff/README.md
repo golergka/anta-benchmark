@@ -12,11 +12,7 @@ clipped paragraph and independent service details.
 
 <!-- prompt -->
 
-Update the shift handoff to use the project's design system. Keep the two sections and the current workflows.
-
-- **Operations report** keeps **Refresh report** next to the heading and **Copy handoff** below the scrolling **Shift log**. Both actions stay reachable while reading the last check.
-- Refreshing updates the report. Copying after refresh must include the latest handoff heading and emphasized status in both usable text and formatted clipboard content.
-- In **Overnight coverage**, keep the short note preview with **Show more** and **Show less**. **Billing service** separately opens and closes its on-call details. **Page owner** must work without opening or closing those details.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

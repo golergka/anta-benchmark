@@ -7,8 +7,10 @@ import {
   addSharedChecks,
   isInteractionFailure,
   navigate,
+  TimeoutError,
   withBrowser,
 } from './browser.mjs'
+import { describeError } from './interaction.mjs'
 import {
   onboardingUseCheck,
   productionApp,
@@ -16,16 +18,18 @@ import {
 } from './onboarding.mjs'
 import { gradeChecks, validateGrader } from './suite.mjs'
 
-function appLoadFailure(error) {
+function appLoadFailure(message, diagnostics = {}) {
   return {
     behavior: false,
     behaviorScore: 0,
-    behaviorFailures: [error],
-    steps: { 'app loads': { error } },
+    behaviorFailures: [message],
+    steps: { 'The submitted app loads': false },
     use: false,
-    useFailures: [`Anta use could not be checked: ${error}`],
+    useFailures: [
+      'The grader could not check Anta use because the app did not load.',
+    ],
     sourceFailures: [],
-    diagnostics: {},
+    diagnostics,
     browserErrors: [],
   }
 }
@@ -60,9 +64,9 @@ async function runSample(grader) {
   ) {
     throw new Error(`Unknown sample grader environment: ${environment}`)
   }
-  if (environment === 'host') {
-    return gradeChecks(grader, { isInteractionFailure })
-  }
+  const isTimeout = (error) => error instanceof TimeoutError
+  if (environment === 'host')
+    return gradeChecks(grader, { isInteractionFailure, isTimeout })
 
   const onboarding = environment !== 'browser'
   const run = (appOrigin, { readServerRenderer, prerender } = {}) =>
@@ -113,6 +117,7 @@ async function runSample(grader) {
             isAnta,
             isAntaStyle,
             isInteractionFailure,
+            isTimeout,
             inspectShared,
             transferredBytes,
             createOnboardingChecks: onboarding
@@ -137,9 +142,12 @@ async function runSample(grader) {
       : await run()
   } catch (error) {
     if (!(error instanceof SubmissionBuildError)) throw error
-    return addRendererChecks(appLoadFailure(error.message), {
-      prerender: error.prerender,
-    })
+    return addRendererChecks(
+      appLoadFailure('The submitted app did not build.', {
+        exceptions: [{ check: 'Production build', ...describeError(error) }],
+      }),
+      { prerender: error.prerender },
+    )
   }
 }
 

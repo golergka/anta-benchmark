@@ -1,5 +1,7 @@
 // Collect specific Anta-use and source-constraint failures from sample checks.
 
+import { recordDiagnostic, withDiagnosticLabel } from './interaction.mjs'
+
 export const styleOnlyAnta = {
   'a-breadcrumbs': ['components/Breadcrumbs.css', 'bundle.css'],
   'a-card': ['elements/a-card.css', 'bundle.css'],
@@ -22,12 +24,13 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
       )
     }
     try {
-      if ((await test()) === true) return true
+      if ((await withDiagnosticLabel(message, test)) === true) return true
       useFailures.push(message)
     } catch (error) {
       if (!isInteractionFailure(error)) throw error
+      recordDiagnostic(error, message)
       useFailures.push(
-        `${message} (check could not complete: ${error.message})`,
+        `The grader could not check this requirement. ${message}`,
       )
     }
     return false
@@ -122,15 +125,16 @@ export function createSourceChecks(isInteractionFailure = () => false) {
       )
     }
     try {
-      const passed = (await test()) === true
+      const passed = (await withDiagnosticLabel(message, test)) === true
       sourceResults.push(passed)
       if (!passed) sourceFailures.push(message)
       return passed
     } catch (error) {
       if (!isInteractionFailure(error)) throw error
       sourceResults.push(false)
+      recordDiagnostic(error, message)
       sourceFailures.push(
-        `${message} (check could not complete: ${error.message})`,
+        `The grader could not check this source requirement. ${message}`,
       )
       return false
     }

@@ -11,7 +11,7 @@ bundle required by the task.
 
 <!-- prompt -->
 
-Install @antadesign/anta in this project and set it up using its full JavaScript bundle and companion stylesheet. Replace the existing Retry control with an Anta control. Preserve the file name, progress, failed state, and mouse and keyboard retry behavior.
+Install `@antadesign/anta` using its full JavaScript bundle and companion stylesheet. Migrate the **Retry** control to Anta and preserve the upload screen's behavior.
 
 <!-- /prompt -->
 

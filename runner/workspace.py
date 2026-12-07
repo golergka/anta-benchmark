@@ -7,7 +7,8 @@ import os
 import re
 import subprocess
 import tarfile
-from contextlib import contextmanager
+import traceback
+from contextlib import ExitStack, contextmanager
 from functools import partial
 from importlib.metadata import version
 from pathlib import Path
@@ -26,6 +27,7 @@ from app_server import (
     start_app_server,
 )
 from documentation_exposure import documentation_exposure, exposure_summary, targets_for
+from grade_report import reader_grade
 from package_artifact import (
     COMPANION_MODULES,
     COMPANION_STARTER,
@@ -178,9 +180,12 @@ def sample_workspace(manifest, *, install_network=None, companions=False):
                     )
         yield worker
     finally:
-        result = docker("rm", "-fv", worker, check=False)
-        if result.returncode and "No such container" not in result.stderr:
-            result.check_returncode()
+        with report_execution_errors(
+            "The benchmark could not remove the sample worker."
+        ):
+            result = docker("rm", "-fv", worker, check=False)
+            if result.returncode and "No such container" not in result.stderr:
+                result.check_returncode()
 
 
 def overlay_workspace(worker, directory, *, app_files=False):
@@ -294,56 +299,60 @@ def isolated_codex(
         controller = os.getenv("ANTA_CONTROLLER")
         if not controller:
             raise RuntimeError("Run Inspect through uv run python run.py eval")
-        manifest = json.loads(os.environ["ANTA_BENCHMARK_MANIFEST"])
-        if shared_server is None:
-            shared_server = start_app_server(controller)
-            atexit.register(shared_server.close)
         onboarding = is_onboarding_sample(state.sample_id)
         network = os.getenv("ANTA_INSTALL_NETWORK") if onboarding else None
         if onboarding and not network:
             raise RuntimeError("Start the onboarding cohort through run.py")
         mode = setup_mode(state.sample_id)
-        with sample_workspace(
-            manifest,
-            install_network=network,
-            companions=uses_companions(state.sample_id),
-        ) as worker:
-            if (
-                starters is not None
-                and (starter := starters.get(state.sample_id)) is not None
-            ):
-                await asyncio.to_thread(
-                    overlay_workspace, worker, starter, app_files=onboarding
-                )
-                if onboarding and (starter / "package.json").is_file():
-                    await asyncio.to_thread(
-                        docker,
-                        "exec",
-                        worker,
-                        "npm",
-                        "ci",
-                        "--no-audit",
-                        "--no-fund",
-                        timeout=180,
+        with ExitStack() as cleanup:
+            with report_execution_errors("The benchmark could not prepare the sample."):
+                manifest = json.loads(os.environ["ANTA_BENCHMARK_MANIFEST"])
+                if shared_server is None:
+                    shared_server = start_app_server(controller)
+                    atexit.register(shared_server.close)
+                worker = cleanup.enter_context(
+                    sample_workspace(
+                        manifest,
+                        install_network=network,
+                        companions=uses_companions(state.sample_id),
                     )
-            await asyncio.to_thread(configure_anta, worker, mode)
-            from grading import capture_source
+                )
+                if (
+                    starters is not None
+                    and (starter := starters.get(state.sample_id)) is not None
+                ):
+                    await asyncio.to_thread(
+                        overlay_workspace, worker, starter, app_files=onboarding
+                    )
+                    if onboarding and (starter / "package.json").is_file():
+                        await asyncio.to_thread(
+                            docker,
+                            "exec",
+                            worker,
+                            "npm",
+                            "ci",
+                            "--no-audit",
+                            "--no-fund",
+                            timeout=180,
+                        )
+                await asyncio.to_thread(configure_anta, worker, mode)
+                from grading import capture_source
 
-            baseline = await asyncio.to_thread(
-                capture_source,
-                worker,
-                include_lockfile=state.sample_id == "onboarding-install-ci",
-            )
-            state.metadata.update(manifest)
-            state.metadata.update(json.loads(os.environ["ANTA_BENCHMARK_RUNNER"]))
-            state.metadata.update(
-                inference="chatgpt",
-                worker=worker,
-                controller=controller,
-                developer_instructions=SHARED_INSTRUCTIONS,
-                package_setup="registry" if onboarding else "preinstalled",
-                anta_setup=mode,
-            )
+                baseline = await asyncio.to_thread(
+                    capture_source,
+                    worker,
+                    include_lockfile=state.sample_id == "onboarding-install-ci",
+                )
+                state.metadata.update(manifest)
+                state.metadata.update(json.loads(os.environ["ANTA_BENCHMARK_RUNNER"]))
+                state.metadata.update(
+                    inference="chatgpt",
+                    worker=worker,
+                    controller=controller,
+                    developer_instructions=SHARED_INSTRUCTIONS,
+                    package_setup="registry" if onboarding else "preinstalled",
+                    anta_setup=mode,
+                )
             async with CODEX_DOCKER.executor_connection(controller, worker) as url:
                 client = shared_server.client(
                     worker, url, developer_instructions=SHARED_INSTRUCTIONS
@@ -363,23 +372,61 @@ def isolated_codex(
                     ),
                 )
                 state = await run(state, generate)
-            trace = transcript()
-            exposure = documentation_exposure(
-                BUILD / manifest["anta_artifact"] / "package",
-                manifest.get("anta_package_tree_sha256"),
-                trace.events,
-                targets_for(state.sample_id),
-            )
-            state.metadata["documentation_exposure"] = exposure
-            trace.info(exposure_summary(exposure), source="Anta documentation exposure")
-            state.metadata["verification"] = await asyncio.to_thread(
-                verify,
-                worker,
-                state.sample_id,
-                state.input if isinstance(state.input, str) else None,
-                baseline,
-                context_level=state.metadata.get("context_level", 0),
-            )
+            with report_execution_errors("The benchmark grader could not finish."):
+                trace = transcript()
+                exposure = documentation_exposure(
+                    BUILD / manifest["anta_artifact"] / "package",
+                    manifest.get("anta_package_tree_sha256"),
+                    trace.events,
+                    targets_for(state.sample_id),
+                )
+                state.metadata["documentation_exposure"] = exposure
+                trace.info(
+                    exposure_summary(exposure), source="Anta documentation exposure"
+                )
+                grade = await asyncio.to_thread(
+                    verify,
+                    worker,
+                    state.sample_id,
+                    state.input if isinstance(state.input, str) else None,
+                    baseline,
+                    context_level=state.metadata.get("context_level", 0),
+                )
+                if grade.get("diagnostics") and not grade.get("artifact"):
+                    artifact = BUILD / "artifacts" / worker
+                    artifact.mkdir(parents=True, exist_ok=True)
+                    (artifact / "grade.json").write_text(
+                        json.dumps(grade, indent=2) + "\n", encoding="utf-8"
+                    )
+                    grade["artifact"] = str(artifact.relative_to(HERE))
+                state.metadata["verification"] = reader_grade(grade)
         return state
 
     return solve
+
+
+class BenchmarkExecutionError(RuntimeError):
+    """Report a sample execution error with a local diagnostic reference."""
+
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
+
+
+@contextmanager
+def report_execution_errors(message):
+    try:
+        yield
+    except BenchmarkExecutionError:
+        raise
+    except Exception as error:
+        key = uuid4().hex
+        directory = BUILD / "errors"
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / f"{key}.log").write_text(
+                "".join(traceback.format_exception(error)), encoding="utf-8"
+            )
+        except OSError:
+            raise BenchmarkExecutionError(message) from None
+        raise BenchmarkExecutionError(f"{message} Diagnostic ID {key}.") from None

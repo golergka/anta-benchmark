@@ -153,12 +153,16 @@ class GraderFixtures(unittest.TestCase):
                             f"Missing source failure: {fixture}",
                         )
                     state = SimpleNamespace(metadata={"verification": grade})
-                    verdict = asyncio.run(scorer(state, None)).value["result"]
+                    score = asyncio.run(scorer(state, None))
+                    self.assertNotRegex(
+                        score.explanation,
+                        r"(?m)^Call log:|locator\.\w+: (?:Timeout \d+ms exceeded|Error: strict mode violation)|Traceback \(most recent call last\)",
+                    )
                     self.assertEqual(
-                        verdict,
+                        score.value["result"],
                         INCORRECT if fixture.name.startswith("fail") else CORRECT,
                     )
-                    if verdict == INCORRECT:
+                    if score.value["result"] == INCORRECT:
                         self.assertTrue(
                             grade["failure_explanations"],
                             f"Missing explanation: {fixture}",

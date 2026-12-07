@@ -142,6 +142,8 @@ class EvaluationWorkerPolicy(unittest.IsolatedAsyncioTestCase):
     async def test_mixed_evaluation_gives_each_sample_its_dependencies(self):
         solve = workspace.isolated_codex(None, None)
         with (
+            TemporaryDirectory() as temporary,
+            patch.object(workspace, "BUILD", Path(temporary)),
             patch.dict(
                 os.environ,
                 {
@@ -163,7 +165,10 @@ class EvaluationWorkerPolicy(unittest.IsolatedAsyncioTestCase):
                 ("service-trends", None, True),
             ):
                 with self.subTest(sample_id=sample_id):
-                    with self.assertRaisesRegex(RuntimeError, "stop before launch"):
+                    with self.assertRaisesRegex(
+                        workspace.BenchmarkExecutionError,
+                        "The benchmark could not prepare the sample.",
+                    ):
                         await solve(SimpleNamespace(sample_id=sample_id), None)
                     launch.assert_called_with(
                         {}, install_network=registry, companions=companions

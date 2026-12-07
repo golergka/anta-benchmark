@@ -90,10 +90,18 @@ package against the evaluated Anta package.
 
 ## Handle failed checks
 
+- Write direct failure strings as reader-facing prose.
+  Use `failures()` to return the results of named checks.
 - Put each action and observation inside a named `check` that returns a
-  boolean. Keep browser and server setup outside scored checks.
+  boolean. Name the expected user-visible outcome once. Keep browser and
+  server setup outside scored checks.
 - If a required control is absent, fail its check. Let the shared grader
   handle action timeouts and ambiguous controls.
+- Do not use `try/catch`, promise `.catch()`, or a rejected callback to
+  `.then()` in sample graders. Use a shared, narrowly scoped fallback helper
+  such as `optionalTimeout(operation, fallback)` from
+  `runner/browser/interaction.mjs` for an expected timeout.
+  Use `try/finally` when cleanup is necessary.
 - Match locators to the requested control. When an action outcome and its
   accessible name, role, or description measure different things, check them
   separately. A fallback locator can test the action.
@@ -105,6 +113,30 @@ package against the evaluated Anta package.
   include invalid selectors, programming errors, and a browser that cannot
   start. Use the passing fixture to check that the grader can exercise each
   control.
+
+The shared grader reports a failed interaction with the named outcome. It
+keeps raw error details in developer diagnostics. Inspect reports unexpected
+errors as execution errors.
+
+**Good example.** The label states the outcome. The action stays inside the check.
+
+```js
+await check('Sales report actions include Start export', async () => {
+  await page.getByRole('button', { name: 'Actions for Sales report' }).click()
+  return page.getByRole('menuitem', { name: 'Start export' }).isVisible()
+})
+return failures()
+```
+
+**Bad example.** The grader returns raw Playwright details in a failure message.
+
+```js
+try {
+  await page.getByRole('button', { name: 'Actions for Sales report' }).click()
+} catch (error) {
+  return [String(error)]
+}
+```
 
 ## Run the fixtures
 

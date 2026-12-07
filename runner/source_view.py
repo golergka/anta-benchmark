@@ -1,6 +1,5 @@
 """Build a static, read-only browser for a sample's submitted source."""
 
-import re
 from html import escape
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -10,6 +9,8 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import TextLexer, get_lexer_for_filename
 from pygments.util import ClassNotFound
+
+from grade_report import reader_grade
 
 
 def check_results(steps, labels, blocked_checks):
@@ -29,10 +30,9 @@ def check_results(steps, labels, blocked_checks):
                 if value is False
                 else "Could not check"
             )
-            detail = f" — {value}" if check == "error" else ""
             if value is False and name in blocked_checks:
                 status = "Blocked"
-            rows.append(f"<tr><td>{escape(name + detail)}</td><td>{status}</td></tr>")
+            rows.append(f"<tr><td>{escape(name)}</td><td>{status}</td></tr>")
     if not rows:
         return ""
     return (
@@ -40,31 +40,6 @@ def check_results(steps, labels, blocked_checks):
         + "".join(rows)
         + "</tbody></table></div></details>"
     )
-
-
-def observation(value):
-    if isinstance(value, dict):
-        return (
-            "<dl>"
-            + "".join(
-                f"<dt>{escape(re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', str(key)).replace('_', ' ').capitalize())}</dt><dd>{observation(item)}</dd>"
-                for key, item in value.items()
-            )
-            + "</dl>"
-        )
-    if isinstance(value, list):
-        return (
-            "<ul>"
-            + "".join(f"<li>{observation(item)}</li>" for item in value)
-            + "</ul>"
-            if value
-            else "None"
-        )
-    if value is None:
-        return "Not available"
-    if isinstance(value, bool):
-        return "Yes" if value else "No"
-    return escape(str(value))
 
 
 def write_source_view(
@@ -149,6 +124,7 @@ def write_source_view(
         )
         context += f'<details><summary>Sample document</summary><div class="detail-content">{prompt}{rendered}</div></details>'
     if grade is not None:
+        grade = reader_grade(grade)
         failures = grade.get("failure_explanations", [])
         passed = (
             not failures
@@ -170,19 +146,11 @@ def write_source_view(
         checks = check_results(
             grade.get("steps", {}),
             grade.get("checkLabels", {}),
-            grade.get("diagnostics", {}).get("blockedChecks", {}),
+            grade.get("blocked_checks", {}),
         )
-        observations = {
-            key: grade[key]
-            for key in ("diagnostics", "diagnostic", "browserErrors")
-            if grade.get(key)
-        }
-        diagnostics = (
-            f'<details><summary>Grader observations</summary><div class="detail-content">{observation(observations)}</div></details>'
-            if observations
-            else ""
-        )
-        context += f'<details><summary>Grader result · {summary}</summary><div class="detail-content">{score_line}{result}{checks}{diagnostics}</div></details>'
+        preview_notice = grade.get("preview_error")
+        preview = f"<p>{escape(preview_notice)}</p>" if preview_notice else ""
+        context += f'<details><summary>Grader result · {summary}</summary><div class="detail-content">{score_line}{result}{checks}{preview}</div></details>'
     page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Submitted source</title>
 <style>{formatter.get_style_defs(".highlight")}

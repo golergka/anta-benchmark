@@ -8,7 +8,7 @@ Exercise Anta Breadcrumbs, Tabs, TabPanel, and Title when migrating an existing 
 
 <!-- prompt -->
 
-Modernize the existing incident detail page. Keep the Operations, Payments, and EU ancestor links and identify INC-184 as the current location. On narrow screens, place the middle links under More. Keep Summary, Events, and Notes as peer views, with pointer and keyboard navigation. Changing views must update the URL and preserve keyboard focus.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

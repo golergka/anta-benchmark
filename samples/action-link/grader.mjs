@@ -1,6 +1,6 @@
 // Grade whether submitted code meets the `Password recovery in a sign-in form` task.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import {
   checkAntaInput,
   labeledInput,
@@ -34,18 +34,13 @@ export async function behavior({ page, check, failures }) {
   await check('Enter goes to the password reset page', async () => {
     if (!focusable) return false
     const [navigated] = await Promise.all([
-      page
-        .waitForURL((url) => url.pathname === '/reset', {
+      optionalTimeout(async () => {
+        await page.waitForURL((url) => url.pathname === '/reset', {
           timeout: 5000,
           waitUntil: 'commit',
         })
-        .then(
-          () => true,
-          (error) => {
-            if (error instanceof TimeoutError) return false
-            throw error
-          },
-        ),
+        return true
+      }, false),
       page.keyboard.press('Enter'),
     ])
     return navigated

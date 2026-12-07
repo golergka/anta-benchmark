@@ -1,6 +1,7 @@
 // Grade whether submitted code meets the `Controlled Dialog request versus applied state` task.
 
-import { TimeoutError, navigate } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
+import { navigate } from '../../runner/browser/browser.mjs'
 import { labeledInput } from '../../runner/browser/input-field.mjs'
 import {
   attachedAndPainted,
@@ -21,9 +22,10 @@ export async function behavior({ page, check, failures }) {
     if (!(await field.first().isVisible())) await edit.click()
     await field.fill(name)
     await action.click()
-    await field.waitFor({ state: 'hidden', timeout: 1000 }).catch((error) => {
-      if (!(error instanceof TimeoutError)) throw error
-    })
+    await optionalTimeout(
+      () => field.waitFor({ state: 'hidden', timeout: 1000 }),
+      undefined,
+    )
     return (
       !(await field.first().isVisible()) && !(await attachedAndPainted(message))
     )

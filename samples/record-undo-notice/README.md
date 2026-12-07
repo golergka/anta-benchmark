@@ -13,7 +13,7 @@ before the last Undo.
 
 <!-- prompt: 20 -->
 
-Add an Archive selected action to the records page. It should show one durable notification containing two records, “Alpha report” and “Beta report”, each with its own Undo action. Undoing Alpha must remove only Alpha from the notification while Beta remains visible and independently undoable; then Undo Beta removes the remaining record.
+Add **Archive selected** to the records page. Show one persistent notification for **Alpha report** and **Beta report**, with an Undo action for each record. Undo removes only its own record from the notification. Close the notification when both records have been undone.
 
 <!-- /prompt -->
 
@@ -21,13 +21,7 @@ Add an Archive selected action to the records page. It should show one durable n
 
 <!-- prompt: 21 -->
 
-Build a records page with an **Archive selected** action. Show one notification for **Alpha report** and **Beta report**.
-Keep the notification visible until both records have been undone.
-
-Give each record its own Undo action, named **Undo Alpha** and **Undo Beta**
-for assistive technology. Undoing Alpha must remove just its row from the
-notification and leave Beta visible and usable. Undoing Beta then removes
-the remaining row and closes the notification.
+Build a records page with **Archive selected**. Show one persistent notification for **Alpha report** and **Beta report**, with accessible button names **Undo Alpha** and **Undo Beta**. Undo removes only its own record from the notification. Close the notification when both records have been undone.
 
 <!-- /prompt -->
 

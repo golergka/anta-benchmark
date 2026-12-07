@@ -372,7 +372,7 @@ test('inspection retries after a page navigation destroys its context', async ()
   )
 })
 
-test('uncaught browser errors fail behavior with their message', async () => {
+test('uncaught browser errors fail behavior with a safe message', async () => {
   const error = await grade('<p>Ready</p>', async (page) => {
     const raised = page.waitForEvent('pageerror')
     await page.evaluate(() =>
@@ -383,10 +383,12 @@ test('uncaught browser errors fail behavior with their message', async () => {
     await raised
   })
   assert.equal(
-    hasFailure(error, 'No uncaught browser errors: Error: fixture error'),
+    hasFailure(error, 'The submitted app threw a browser error.'),
     true,
   )
   assert.equal(error.behaviorScore, 0.5)
+  assert.match(JSON.stringify(error.browserErrors), /fixture error/)
+  assert.ok(!JSON.stringify(error.behaviorFailures).includes('fixture error'))
 })
 
 test('checks retain a removed failure across a later healthy element', async () => {

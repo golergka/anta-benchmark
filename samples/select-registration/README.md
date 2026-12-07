@@ -10,7 +10,7 @@ Register the menu behind Anta Select so its wrapper supports keyboard selection.
 
 <!-- prompt: 20 -->
 
-In an empty React app, build an assignee selector with Alice, Bob, and Casey. Start with Alice. Open it with the keyboard, use ArrowDown to reach Bob, and press Enter to commit Bob in the visible field.
+Build an **Assignee** selector with **Alice**, **Bob**, and **Casey** in that order, initially set to Alice. Support keyboard opening, arrow-key navigation, and Enter to commit the choice and display it in the selector.
 
 <!-- /prompt -->
 

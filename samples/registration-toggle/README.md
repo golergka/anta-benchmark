@@ -13,7 +13,7 @@ form values and validation.
 
 <!-- prompt -->
 
-In the existing integration form, add a checkbox labeled **Register this device** and a text field labeled **Serial number**. When unchecked, Submit must omit the serial number. When checked, an empty serial must block submit with an accessible error; entering `SN-42` and submitting must show **Serial: SN-42**.
+Fix submission in the device setup form. When registration is off, the receipt must omit the serial number. When registration is on, an empty serial number must block submission with an accessible error. A successful registration must show the entered serial number in the receipt.
 
 <!-- /prompt -->
 

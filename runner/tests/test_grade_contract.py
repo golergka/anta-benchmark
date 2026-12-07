@@ -35,6 +35,7 @@ class GradeContractTest(unittest.TestCase):
             {"behaviorFailures": ["unexpected failure"]},
             {"steps": {}},
             {"steps": {"label": "not a check"}},
+            {"steps": {"valid": True, "app loads": {"error": "raw traceback"}}},
             {"useFailures": []},
             {"useFailures": [""]},
             {"use": True},

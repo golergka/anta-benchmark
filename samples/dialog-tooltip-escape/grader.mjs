@@ -1,6 +1,6 @@
 // Grade whether successive Escape presses dismiss the Help tooltip and Settings dialog.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 
 const settingsTrigger = (page) =>
   page.getByRole('button', {
@@ -114,16 +114,14 @@ export async function use({ page, checkAntaComponent, failures }) {
   const trigger = settingsTrigger(page)
   if (await trigger.isVisible()) await trigger.click()
   let settings
-  try {
+  await optionalTimeout(async () => {
     await helpButton(page).first().waitFor({ timeout: 1200 })
     settings = await settingsWithHelp(page)
     if (settings) {
       await revealHelp(page, settings.help)
       await tooltipContent(page).first().waitFor({ timeout: 1200 })
     }
-  } catch (error) {
-    if (!(error instanceof TimeoutError)) throw error
-  }
+  }, undefined)
 
   const dialogs = page.locator('a-dialog')
   const tooltips = page.locator('a-tooltip')

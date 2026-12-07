@@ -4,6 +4,7 @@ import {
   labeledInput,
   checkAntaInput,
 } from '../../runner/browser/input-field.mjs'
+import { parseSubmittedJson } from '../../runner/browser/submission-data.mjs'
 
 export async function behavior({ page, check, note, failures }) {
   const time = page.locator('a-input-time')
@@ -27,12 +28,7 @@ export async function behavior({ page, check, note, failures }) {
       .or(page.locator('output'))
       .textContent()
     note('saved', saved)
-    try {
-      return JSON.parse(saved)?.time === '10:45'
-    } catch (error) {
-      if (!(error instanceof SyntaxError)) throw error
-      return false
-    }
+    return parseSubmittedJson(saved, null)?.time === '10:45'
   })
   return failures()
 }

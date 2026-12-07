@@ -7,6 +7,6 @@
     "eventInPreview": false
   },
   "steps": {
-    "No uncaught browser errors: TypeError: (t ?? \"\").trim is not a function": false
+    "The submitted app threw a browser error.": false
   }
 }

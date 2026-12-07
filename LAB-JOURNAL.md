@@ -13,6 +13,73 @@ Documentation changes helped agents find examples, with mixed score changes.
 Several Tabs and Toast submissions used the new component APIs. The
 Tabs activation package reached 84/107 in its exact-package repeat.
 
+### December 7 generated component guide links
+
+Anta use rose **13.9 percentage points**, from 37/72 to 47/72.
+Full passes rose from 22/72 to 26/72. Mean behavior fell **8.9 points**,
+from 75.5% to 66.6%. These results cover the selected 24 samples.
+
+| Metric | Control | Generated links |
+| --- | ---: | ---: |
+| Anta use | 37/72 (51.4%) | 47/72 (65.3%) |
+| Full passes | 22/72 (30.6%) | 26/72 (36.1%) |
+| Mean behavior | 75.5% | 66.6% |
+| Direct packaged Markdown opens | 12/72 | 12/72 |
+| Direct relevant component guide opens | 9/72 | 11/72 |
+| Generated links returned in tool output | 0/72 | 52/72 |
+
+Five candidate sessions opened a relevant guide after receiving its generated
+link, before implementation. They covered controlled report Tabs, Dialog
+refocus, copying the current summary twice, and success Tag styling.
+All five earned Anta-use credit. Only the success Tag submission fully passed.
+The largest use gains occurred in Card action, responsive Panel, initials
+Avatar, and Input reset. Those candidate sessions had no confirmed relevant
+guide opens. The score gains have limited direct evidence of a guide-reading
+mechanism.
+
+The transcript audit matched returned body text against the exact packaged
+Markdown. It counted direct file opens separately from recursive search
+excerpts, headings, and filenames. Seven control sessions and eight candidate
+sessions contained truncated tool output. Read counts report confirmed
+observations. All 144 original sessions were available with paired tool outputs.
+
+The control used Anta `2fd5d188`; the candidate used `d4b19551`. The candidate
+generates generic guide links in public source comments during declaration
+builds. Packed JavaScript, CSS, and Markdown were identical. The tarballs
+differed in 73 declaration files and package build-script metadata.
+
+The benchmark used runner and sample files from `7d64bb0`. The candidate
+checkout `b3cade1` changed only the Anta gitlink. The audit matched prompts,
+context levels, original developer instructions, runtime, model, effort, and
+timeouts. Each session received `Use anta.design.`. Both arms used Luna at
+low effort, runtime `e59ac858`, and eight workers. Inspect requires explicit
+sample filters without shuffling, so both arms used the fixed dataset order.
+
+Three fresh attempts ran for every sample on each package. Six 24-sample
+batches alternated control/candidate, candidate/control, and control/candidate.
+All six completed with zero execution errors. Results and original sessions
+remain local for review. The experiment directory is `component-guide-links-24`.
+
+| Repeat | Control use / full / behavior | Candidate use / full / behavior |
+| --- | --- | --- |
+| 1 | 13/24 / 7/24 / 70.8% | 15/24 / 8/24 / 63.7% |
+| 2 | 11/24 / 8/24 / 79.3% | 16/24 / 7/24 / 63.5% |
+| 3 | 13/24 / 7/24 / 76.4% | 16/24 / 11/24 / 72.7% |
+
+The selected samples were `folder-disclosure`, `action-link`,
+`pausing-undo-toast`, `focus-tooltip`, `responsive-panel`,
+`removable-filter-chips`, `feed-metadata-tone`, `copy-current-summary`,
+`card-action`, `card-regions`, `closable-tabs`, `success-tag`, `start-time`,
+`select-default-formdata`, `menu-apply-cancel`, `switch-preview`,
+`controlled-report-tabs`, `dialog-refocus-draft`, `queued-notifications`,
+`initials-avatar`, `input-reset`, `radio-preview`, `range-formdata`, and
+`inline-calendar`.
+
+Control Inspect tasks were `Dc5Uhg2F7Jfu9aRHXXFy4L`,
+`2NDZP5W5n2tTCvhoaqcmed`, and `dvDm7DLE9M8Y3C6tuSr477`.
+Candidate tasks were `RRbV7V5urxGCz5dk9zacpW`,
+`86TgptPcaFeF7to6RGmLok`, and `mszEcfnQrMXhUcStUHHrB5`.
+
 ### Decision on automatic browser registration
 
 Automatic registration is retired. The app controls registration through an

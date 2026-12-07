@@ -1,6 +1,6 @@
 // Grade whether submitted code meets the `Filter a list with two service views` task.
 
-import { TimeoutError } from '../../runner/browser/browser.mjs'
+import { optionalTimeout } from '../../runner/browser/interaction.mjs'
 import { labeledInput } from '../../runner/browser/input-field.mjs'
 import {
   attachedAndPainted,
@@ -23,14 +23,13 @@ async function showsServices(page, expected) {
     serviceNames.map(async (name) => {
       const rowName = visibleText(page, name)
       const shown = expected.includes(name)
-      try {
+      const ready = await optionalTimeout(async () => {
         await rowName
           .first()
           .waitFor({ state: shown ? 'visible' : 'hidden', timeout: 750 })
-      } catch (error) {
-        if (error instanceof TimeoutError) return false
-        throw error
-      }
+        return true
+      }, false)
+      if (!ready) return false
       return shown === (await attachedAndPainted(rowName))
     }),
   )

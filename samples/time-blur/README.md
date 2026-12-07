@@ -11,7 +11,7 @@ expose an accessible error.
 
 <!-- prompt: 20 -->
 
-Start from a reminder panel headed **Reminder time** with a time field initially `09:30`. Add behavior for a manual incomplete edit: after blur, show an accessible error **Enter a complete time** and do not show a new false time in the summary. When corrected to `10:45`, clear the error and show `10:45`. Native time input or an equivalent accessible time control is valid.
+Build a **Reminder time** panel with a time field and a summary, both starting at `09:30`. If the user leaves an incomplete edit, show the accessible error **Enter a complete time** and keep the last valid time in the summary. A complete, valid edit clears the error and updates the summary. Use a native time field or an equivalent accessible control.
 
 <!-- /prompt -->
 

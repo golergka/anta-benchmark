@@ -1,6 +1,11 @@
 // Run both sample checks and preserve their scores and failure messages.
 
 import { createUseChecks, createSourceChecks } from './use-checks.mjs'
+import {
+  recordDiagnostic,
+  withDiagnosticLabel,
+  withDiagnostics,
+} from './interaction.mjs'
 
 export function validateGrader(grader) {
   if (
@@ -24,30 +29,23 @@ function failureList(value, phase) {
   return [...new Set(value)]
 }
 
-function behaviorChecks(
-  steps,
-  diagnostics,
-  isInteractionFailure,
-  inspectShared,
-) {
+function behaviorChecks(steps, isInteractionFailure, inspectShared) {
   const labels = {}
   const names = new Set()
-  const withError = (name, messages) => {
-    const error = diagnostics.interactionErrors?.[name]
-    return error ? [...messages, error] : messages
-  }
+  const incomplete = new Set()
+  const explanation = (name, label) =>
+    incomplete.has(name)
+      ? `The grader could not finish this check. ${label}`
+      : label
   const failures = () =>
     Object.entries(steps).flatMap(([name, result]) =>
       typeof result === 'boolean'
         ? result
           ? []
-          : withError(name, [labels[name] ?? name])
-        : withError(
-            name,
-            Object.entries(result)
-              .filter(([, passed]) => !passed)
-              .map(([key]) => labels[name][key]),
-          ),
+          : [explanation(name, labels[name] ?? name)]
+        : Object.entries(result)
+            .filter(([, passed]) => !passed)
+            .map(([key]) => explanation(name, labels[name][key])),
     )
 
   const observe = async (name, test, messages, fallback, validate) => {
@@ -65,10 +63,11 @@ function behaviorChecks(
     await inspectShared()
     let result
     try {
-      result = await test()
+      result = await withDiagnosticLabel(name, test)
     } catch (error) {
       if (!isInteractionFailure(error)) throw error
-      ;(diagnostics.interactionErrors ??= {})[name] = error.message
+      recordDiagnostic(error, name)
+      incomplete.add(name)
       result = fallback
     }
     validate(result)
@@ -126,11 +125,18 @@ function behaviorChecks(
       ),
     )
 
-  return { check, checkGroup, checkLabels, failures }
+  return { check, checkGroup, checkLabels, failures, labels }
 }
 
 export async function gradeChecks(grader, context = {}) {
   validateGrader(grader)
+  const diagnostics = {}
+  return withDiagnostics(diagnostics, context, () =>
+    runChecks(grader, context, diagnostics),
+  )
+}
+
+async function runChecks(grader, context, diagnostics) {
   const {
     reload = async () => {},
     isInteractionFailure = () => false,
@@ -139,10 +145,8 @@ export async function gradeChecks(grader, context = {}) {
     browserErrors = [],
   } = context
   const steps = {}
-  const diagnostics = {}
-  const { check, checkGroup, checkLabels, failures } = behaviorChecks(
+  const { check, checkGroup, checkLabels, failures, labels } = behaviorChecks(
     steps,
-    diagnostics,
     isInteractionFailure,
     inspectShared,
   )
@@ -182,8 +186,9 @@ export async function gradeChecks(grader, context = {}) {
     if (!isInteractionFailure(error)) throw error
     interrupted = true
     steps['behavior setup'] = false
-    diagnostics.interactionError = error.message
-    ;(diagnostics.interactionErrors ??= {})['behavior setup'] = error.message
+    labels['behavior setup'] =
+      'The grader could not set up the behavior checks.'
+    recordDiagnostic(error, 'Behavior setup')
   }
   const measuredFailures = failures()
   for (const failure of reportedBehavior) {
@@ -200,7 +205,6 @@ export async function gradeChecks(grader, context = {}) {
   await inspectShared()
   await reload()
   let reportedUse = []
-  let useError
   try {
     reportedUse = failureList(
       await grader.use({
@@ -214,8 +218,8 @@ export async function gradeChecks(grader, context = {}) {
     )
   } catch (error) {
     if (!isInteractionFailure(error)) throw error
-    useError = error.message
-    useFailures.push(`The Anta-use check could not complete: ${useError}`)
+    recordDiagnostic(error, 'Anta-use setup')
+    useFailures.push('The grader could not finish the Anta-use checks.')
   }
   await inspectShared()
   const checks = Object.values(steps).flatMap((value) =>
@@ -240,6 +244,5 @@ export async function gradeChecks(grader, context = {}) {
     sourceFailures,
     diagnostics,
     browserErrors,
-    ...(useError && { useError }),
   }
 }

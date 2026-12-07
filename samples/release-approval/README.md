@@ -8,7 +8,7 @@ Exercise Anta Steps, Banner, Dialog, and Button in a stateful release flow. [Pro
 
 <!-- prompt -->
 
-Modernize the existing release desk while preserving its behavior. Show the ordered Prepare, Verify, and Publish phases with their progress and availability. Revisiting a phase must not change completed work. A failed verification must retain its message and Review action while navigating; Review shows the issue details. Publishing requires confirmation, supports Escape to cancel, and returns focus to the publication action.
+Migrate this UI to Anta. Preserve its existing behavior.
 
 <!-- /prompt -->
 

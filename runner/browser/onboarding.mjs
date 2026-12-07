@@ -7,6 +7,7 @@ import { once } from 'node:events'
 import { observePrerender } from './prerender-spy.mts'
 import { unavailableRenderer } from './renderer-spy.mts'
 import { attachServerRendererSpy } from './server-renderer-spy.mts'
+import { recordDiagnostic } from './interaction.mjs'
 
 export class SubmissionBuildError extends Error {
   constructor(message, prerender) {
@@ -54,10 +55,7 @@ export async function productionApp(mode, run) {
     throw new Error(`App build process terminated (${build.signal})`)
   if (build.status !== 0) {
     const output = [build.stdout, build.stderr].filter(Boolean).join('\n')
-    throw new SubmissionBuildError(
-      (output || 'App build failed').slice(-2000),
-      prerender,
-    )
+    throw new SubmissionBuildError(output || 'App build failed', prerender)
   }
   const port = await new Promise((resolve) => {
     const socket = createServer().listen(0, '127.0.0.1', () => {
@@ -128,6 +126,17 @@ export async function productionApp(mode, run) {
   } finally {
     serverRenderer?.close()
     server.kill()
+  }
+}
+
+export async function checkProductionBuild(mode, run) {
+  try {
+    await productionApp(mode, run)
+    return true
+  } catch (error) {
+    if (!(error instanceof SubmissionBuildError)) throw error
+    recordDiagnostic(error, 'Production build')
+    return false
   }
 }
 

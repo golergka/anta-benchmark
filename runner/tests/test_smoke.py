@@ -16,4 +16,15 @@ class SmokeVerification(TestCase):
             )
 
         self.assertTrue(grade["passed"])
-        self.assertEqual(grade["explanation"], markup)
+        self.assertIn("printed the Anta button", grade["explanation"])
+        self.assertEqual(grade["diagnostics"]["stdout"], markup)
+
+    def test_failed_script_output_stays_in_diagnostics(self):
+        with patch(
+            "smoke.docker", return_value=CompletedProcess([], 1, "", "Raw SSR error")
+        ):
+            grade = verify("worker")
+        self.assertFalse(grade["passed"])
+        self.assertIn("must print an Anta button", grade["explanation"])
+        self.assertNotIn("Raw SSR error", grade["explanation"])
+        self.assertEqual(grade["diagnostics"]["stderr"], "Raw SSR error")

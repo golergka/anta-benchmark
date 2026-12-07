@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.11.1",
   "scripts": {
-    "lint": "prettier --check --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}' && uv run --project runner --locked ruff check runner && uv run --project runner --locked ruff format --check runner",
+    "lint": "node runner/check-grader-style.mjs && prettier --check --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}' && uv run --project runner --locked ruff check runner && uv run --project runner --locked ruff format --check runner",
     "format": "prettier --write --ignore-path .gitignore --ignore-path runner/.gitignore 'runner/**/*.{css,js,jsx,mjs,ts,tsx}' 'samples/**/*.{css,js,jsx,mjs,ts,tsx}' && uv run --project runner --locked ruff format runner"
   },
   "devDependencies": {

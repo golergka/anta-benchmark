@@ -11,7 +11,7 @@ default participates in native FormData.
 
 <!-- prompt: 20 -->
 
-Add a selector to a named native form. Start with **Standard** selected. Without opening or changing the control, Submit must show the default `standard` value read from actual FormData.
+Build a named native form with a selector that defaults to **Standard** (`standard`). **Submit** must show the selected value from native FormData even when the selector has never been opened.
 
 <!-- /prompt -->
 

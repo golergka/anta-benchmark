@@ -10,7 +10,7 @@ Keep focus navigation inside the panel that belongs to the selected Anta Tab.
 
 <!-- prompt: 20 -->
 
-Build a small empty React app with a tab strip containing Overview and Activity. Each panel has one visible link. Overview starts selected. Keyboard Tab from the selected tab must move into the current panel’s link, not into a link in the hidden panel. Switching to Activity and repeating must reach Activity’s link. Keep tab and panel relationships accessible.
+Build **Overview** and **Activity** tabs, with Overview selected initially. Give each tab an accessible panel with its own link. Pressing Tab from the selected tab should focus its panel's link. Hidden panels must stay out of the tab order.
 
 <!-- /prompt -->
 

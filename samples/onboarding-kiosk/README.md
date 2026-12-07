@@ -11,7 +11,7 @@ transfer cost within the stated budget.
 
 <!-- prompt -->
 
-Install @antadesign/anta in this project and set it up using individual component imports. Replace the existing Pending only filter control with an Anta control. Preserve the order statuses and both filter actions. A cold visit followed by both actions must transfer at most 140 KiB.
+Install `@antadesign/anta` using individual component imports. Migrate the **Pending only** control to Anta and preserve the order filter's behavior. Keep total transfer within 140 KiB for an uncached visit that includes applying and clearing the filter.
 
 <!-- /prompt -->
 
