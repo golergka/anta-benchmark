@@ -503,6 +503,17 @@ used eight workers from the start and finished in 15 minutes 3 seconds
 with zero execution errors. The benchmark remains pinned to the same
 package. The 80% target requires two more use passes.
 
+The third run with the identical package scored 80/107 (74.8%). Anta use
+fell 3.7 percentage points from the best repeat, with seven gains and
+eleven losses. Mean behavior fell from 74.2% to 73.7%. Full passes stayed
+at 52/107. Across the three runs, 69 samples earned use credit every time.
+
+Host sleep interrupted 20 samples in Inspect task `Zuh3XmHnxgNK`. The
+retry kept the 87 completed records and reran the 20 errors. The recovered
+task finished with zero execution errors. The audit matched each retained
+session and score. It also matched the package, prompts, contexts, model,
+effort, original developer instruction, and runtime across all three runs.
+
 ### Coverage for the 90% Anta-use target
 
 The best single run scored 84/107 (78.5%). The 90% target requires 97/107,
