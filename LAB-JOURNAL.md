@@ -636,6 +636,42 @@ server-rendered nodes in both registration orders. The checks covered
 controlled requests, native form values, Steps focus, and Worker projection.
 [32214d3f](https://github.com/golergka/anta/commit/32214d3f63377996f0d6ac29e2a153f3edab4dea)
 
+The package and site built successfully. All 424 root tests passed. Four
+WebKit checks on the previous revision failed while looking up the
+externally associated InputDate through `form.elements.namedItem`. Form
+submission already returned the expected value. The test now checks the
+authored association and submitted data. All 30 focused checks passed.
+[Test fix](https://github.com/golergka/anta/commit/de3d7844)
+
+The adoption audit covered 15 completed runs with at least 75 use passes.
+All 95 Tabs-use misses omitted the required Anta tab strip. The five
+close-focus use passes used the existing `Tabs` options API. Nineteen of
+68 Card-use misses rendered an Anta Card. Some placed text in a different
+region from the grader's requirement. Two kiosk submissions omitted
+registration after manual imports. The five latest audited runs had 131
+use misses and zero browser errors among those submissions.
+
+Migrating the saved file editor to stock `Tabs` recovered Anta-use credit.
+The original passed 4/6 behavior checks. The migration passed 6/6 when
+React committed the close before the grader's immediate count. With normal
+React batching, all six diagnostic close clicks removed the tab by the
+next frame. The replay kept the sidebar and recovered edited text when a
+closed file reopened. Keyboard close moved focus to the remaining file.
+
+In the full run, Anta use fell 11.2 percentage points from 84/107 (78.5%)
+to 72/107 (67.3%) against the best run of the pinned package. Mean behavior
+rose from 74.2% to 75.0%, and full passes fell from 52/107 to 47/107. Seven
+samples gained use credit and 19 lost it. Calendar and RadioGroup adopted
+`onValueRequest`, and Steps adopted `onActivate`. All three passed every
+behavior check. The fresh filter-chip app used native markup and earned
+zero use credit. The benchmark stays pinned to `2c24e605`.
+
+Inspect task `KLpttQQ7uLpJ` finished 107 samples in 23 minutes 30 seconds
+with zero unresolved execution errors. Concurrency went from eight workers
+to six after repeated browser navigation timeouts. The comparison matched
+sample prompts, contexts, model, effort, shuffle seed, and runtime. The audit
+confirmed the shared developer instruction in all 214 Codex sessions.
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
