@@ -1,0 +1,8 @@
+{
+  "starter": true,
+  "behavior": true,
+  "use": false,
+  "useFailures": [
+    "Expected one expandable shift note (a-text); found 0."
+  ]
+}

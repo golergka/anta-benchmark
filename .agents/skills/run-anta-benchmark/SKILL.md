@@ -96,6 +96,7 @@ uv run --locked python run.py eval --name "Anta full benchmark" suite.py \
 | `full` | One prompt per sample, including all regular and onboarding tasks. Publishes one Inspect log. |
 | `baseline` | One prompt per non-onboarding sample. Prefers the calibrated level, then the default, then the highest level. |
 | `onboarding` | Seven installation and migration samples that start without Anta. |
+| `migration` | Eight existing UI migrations with working native starters and preconfigured Anta. |
 | `starter-apps` | Non-onboarding samples with a starter app. Use `-T context_level=<level>` to select a variant. |
 | `reproductions` or `controls` | Recorded variants with a target failure or a passing control. Omit `context_level`. |
 

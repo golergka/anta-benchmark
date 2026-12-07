@@ -75,9 +75,17 @@ async function fromAnta(session, scripts, origin, tag) {
 }
 
 const installedCss = {
+  'a-breadcrumbs': ['components/Breadcrumbs.css', 'bundle.css'],
   'a-card': ['elements/a-card.css', 'bundle.css'],
+  'a-icon': ['elements/a-icon.css', 'elements/a-icon.shapes.css', 'bundle.css'],
+  'a-loader': ['elements/a-loader.css', 'bundle.css'],
+  'a-progress': ['elements/a-progress.css', 'bundle.css'],
+  'a-select-faceted-text': ['components/Select.css', 'bundle.css'],
+  'a-steps': ['components/Steps.css', 'bundle.css'],
   'a-tag': ['elements/a-tag.css', 'bundle.css'],
   'a-text': ['elements/a-text.css', 'bundle.css'],
+  'a-title': ['elements/a-title.css', 'bundle.css'],
+  progress: ['elements/a-progress.css', 'bundle.css'],
 }
 
 // Shared checks apply to every sample. Update AGENTS.md

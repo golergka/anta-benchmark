@@ -105,5 +105,13 @@
   "onboarding-kiosk": {"failure_classes": ["component-choice", "onboarding"], "application_behavior": true, "setup": "granular"},
   "onboarding-settings": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": false},
   "onboarding-toolbar": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": true},
-  "onboarding-upload": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": true, "setup": "bundle"}
+  "onboarding-upload": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": true, "setup": "bundle"},
+  "dispatch-booking": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "export-jobs": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "incident-detail": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "release-approval": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "shift-handoff": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "support-queue": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "trace-explorer": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
+  "workspace-access": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true}
 }

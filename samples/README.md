@@ -108,6 +108,22 @@ Each sample page describes the Anta decision it tests and links to its prompts, 
 - [Team filter search](facet-search-spaces/)
 - [Timeline and activity input](capture-feed/)
 
+## Existing UI migration
+
+These starters implement the requested workflows with native controls and
+application code. The agent receives the working app and an outcome-based
+prompt. The [coverage map](MIGRATION-COVERAGE.md) records the private component
+targets.
+
+- [Book a dispatch](dispatch-booking/)
+- [Manage export jobs](export-jobs/)
+- [Investigate an incident](incident-detail/)
+- [Approve a release](release-approval/)
+- [Hand off the operations shift](shift-handoff/)
+- [Narrow a support queue](support-queue/)
+- [Explore a request trace](trace-explorer/)
+- [Review workspace access](workspace-access/)
+
 ## Install and migration
 
 - [Account toolbar](onboarding-toolbar/)
