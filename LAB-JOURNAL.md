@@ -33,6 +33,7 @@ had a grader failure explicitly mentioning missing registration.
 The two runs used the same prompts. Grader corrections and fresh submissions
 limit what the score changes say about the package alone. The full result does
 not support promoting the combo as a library release improvement.
+The benchmark keeps this pin to reproduce the run.
 
 Inspect task `AtygtBCBKACFvQdMKbGeK7` completed all 128 samples with zero
 remaining execution errors. HTTP 429s interrupted some turns. The final retry
@@ -222,10 +223,18 @@ app-owned constructors, CSS, exports, dependency isolation, SSR, hydration,
 and pointer and keyboard behavior. Consumer browser checks used Chrome only.
 The failed line-limit prototype remains a separate rejected preflight result.
 
-The result does not justify larger default browser assets or search filtering
-as a general agent-performance fix. Standard multiline output improves search
-tails, but this cohort does not establish better component choices or scores.
-The package variants remain local and unpromoted.
+#### Package experiment decisions
+
+| Change | Decision |
+| --- | --- |
+| CSS line-limit prototype (`eb1dfce`, Anta `0a8e0a4d`) | Reject. Three Vite production builds failed before scoring. |
+| Optimized multiline (`af455fb`, Anta `80619f54`) | Keep the experiment branch separate. Search truncation fell to zero, mean behavior fell 3.2 points, and prebuilt browser JS grew 36.6% after gzip. |
+| `dist/.ignore` search filter (`1adb183`, Anta `24ba8632`) | Keep the experiment branch separate. Full passes fell from 26/72 to 22/72. Truncation stayed at 8/72. |
+
+The original guide-link and readable package commits also stay on their
+experiment branches. The 0.3.41 benchmark combo reused both changes. The
+isolated trials gave mixed scores, and the full combo scored lower. See the
+[full run](#december-7-full-0341-combo-evaluation).
 
 The model was `gpt-5.6-luna`, with low effort and eight concurrent workers.
 The runtime image digest was
@@ -1583,6 +1592,8 @@ groups had zero execution errors.
 | Two-sentence migration prompt, fresh submissions | 1/8 | 4/8 | 62.8% |
 
 The new prompt was “Migrate this UI to Anta. Preserve its existing behavior.”
+The prompt is already on benchmark `main`. The comparison used saved and
+fresh submissions, which limits what the score changes say about the prompt.
 Runner `1e84071` used the same starters, corrected graders, Anta `2c24e605`,
 GPT-5.6 Luna at low effort, four concurrent workers, and shuffle seed `710`.
 Inspect task `3psBbNEh5Ynqx6DYzT3xSR` recorded one fresh submission per sample.
