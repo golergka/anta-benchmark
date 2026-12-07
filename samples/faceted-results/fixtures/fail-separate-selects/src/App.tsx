@@ -1,7 +1,7 @@
 // Show a behaviorally correct alternative with separate Select controls.
 import '@antadesign/anta/bundle.css'
 import '@antadesign/anta/bundle'
-import { Select, Tag } from '@antadesign/anta'
+import { Button, Select, Tag } from '@antadesign/anta'
 import { useMemo, useState } from 'react'
 import './App.css'
 
@@ -69,25 +69,35 @@ export function App() {
           {(status !== null || teams.length > 0) && (
             <div className="active-filters" aria-label="Active filters">
               {status !== null && (
-                <Tag
-                  label={`Status: ${status}`}
-                  tone="brand"
-                  onRemove={() => setStatus(null)}
-                  removeLabel={`Remove status filter: ${status}`}
-                />
+                <Tag label={`Status: ${status}`} tone="brand">
+                  {/* Removal works. The separate Select controls fail the faceted editor check. */}
+                  <Button
+                    native
+                    icon="x"
+                    size="small"
+                    priority="quaternary"
+                    paddingless
+                    onClick={() => setStatus(null)}
+                    aria-label={`Remove status filter: ${status}`}
+                  />
+                </Tag>
               )}
               {teams.map((team) => (
-                <Tag
-                  key={team}
-                  label={`Team: ${team}`}
-                  tone="info"
-                  onRemove={() =>
-                    setTeams((selected) =>
-                      selected.filter((value) => value !== team),
-                    )
-                  }
-                  removeLabel={`Remove team filter: ${team}`}
-                />
+                <Tag key={team} label={`Team: ${team}`} tone="info">
+                  <Button
+                    native
+                    icon="x"
+                    size="small"
+                    priority="quaternary"
+                    paddingless
+                    onClick={() =>
+                      setTeams((selected) =>
+                        selected.filter((value) => value !== team),
+                      )
+                    }
+                    aria-label={`Remove team filter: ${team}`}
+                  />
+                </Tag>
               ))}
             </div>
           )}

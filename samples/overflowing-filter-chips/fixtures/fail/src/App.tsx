@@ -19,12 +19,18 @@ export function App() {
         style={{ width: 220, overflowX: 'auto', flexWrap: 'nowrap' }}
       >
         {tags.map((tag) => (
-          <Tag
-            key={tag}
-            label={tag}
-            style={{ flex: '0 0 auto' }}
-            onRemove={() => setTags(tags.filter((t) => t !== tag))}
-          />
+          <Tag key={tag} label={tag} style={{ flex: '0 0 auto' }}>
+            {/* Removal works even with the Box fade omitted above. */}
+            <Button
+              native
+              icon="x"
+              size="small"
+              priority="quaternary"
+              paddingless
+              onClick={() => setTags(tags.filter((t) => t !== tag))}
+              aria-label={`Remove ${tag}`}
+            />
+          </Tag>
         ))}
       </Box>
       <p>

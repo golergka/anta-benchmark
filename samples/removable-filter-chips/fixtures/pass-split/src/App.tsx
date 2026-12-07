@@ -1,7 +1,7 @@
 // Render removable filters with separate Anta Tag labels and values.
 
 import { useState } from 'react'
-import { Tag } from '@antadesign/anta/bundle'
+import { Button, Tag } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
 
 export function App() {
@@ -10,16 +10,32 @@ export function App() {
   return (
     <main>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {/* Anta renders each key-value pair as adjacent children and owns its keyboard action. */}
+        {/* Each Tag renders separate key and value elements beside its own remove button. */}
         {owner && (
-          <Tag label="Owner" value="Maya" onRemove={() => setOwner(false)} />
+          <Tag label="Owner:" value="Maya">
+            <Button
+              native
+              icon="x"
+              size="small"
+              priority="quaternary"
+              paddingless
+              onClick={() => setOwner(false)}
+              aria-label="Remove Owner: Maya filter"
+            />
+          </Tag>
         )}
         {status && (
-          <Tag
-            label="Status"
-            value="Failed"
-            onRemove={() => setStatus(false)}
-          />
+          <Tag label="Status:" value="Failed">
+            <Button
+              native
+              icon="x"
+              size="small"
+              priority="quaternary"
+              paddingless
+              onClick={() => setStatus(false)}
+              aria-label="Remove Status: Failed filter"
+            />
+          </Tag>
         )}
       </div>
       {!status && <p>All statuses</p>}

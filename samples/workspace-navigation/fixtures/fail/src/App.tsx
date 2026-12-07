@@ -25,7 +25,15 @@ export function App() {
         ]}
       />
       <Button aria-label="Account">
-        <Avatar name="Alex" initials size="small" />
+        <Avatar
+          name="Alex"
+          size="small"
+          generator={{
+            headRadiusTop: { mode: 'off' },
+            headRadiusBottom: { mode: 'off' },
+            bodyBorderRadius: { mode: 'off' },
+          }}
+        />
       </Button>
       <Menu>
         <MenuItem label="Profile" />

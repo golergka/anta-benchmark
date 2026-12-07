@@ -521,7 +521,11 @@ export async function withBrowser(run, { appOrigin } = {}) {
                   else inaccessible = true
                 }
               }
-              loadedByRoot.set(root, { rules: loaded, inaccessible })
+              loadedByRoot.set(root, {
+                rules: loaded,
+                inaccessible,
+                rulesByTag: new Map(),
+              })
               for (const element of root.querySelectorAll('*'))
                 if (element.shadowRoot) addSheets(element.shadowRoot)
             }
@@ -529,12 +533,35 @@ export async function withBrowser(run, { appOrigin } = {}) {
             const tokenNames = new Set(
               [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]),
             )
+            // Read each declaration once per stylesheet scope.
+            const tokenRulesByRoot = new Map()
+            for (const [root, { rules }] of loadedByRoot) {
+              const tokenRules = new Map()
+              for (const { selectorText, style } of rules) {
+                for (const property of style) {
+                  for (const match of style
+                    .getPropertyValue(property)
+                    .matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
+                    const token = match[1]
+                    if (!tokenNames.has(token)) continue
+                    if (!tokenRules.has(selectorText))
+                      tokenRules.set(selectorText, new Set())
+                    tokenRules.get(selectorText).add(token)
+                  }
+                }
+              }
+              tokenRulesByRoot.set(root, tokenRules)
+            }
             const observations = []
             const parsedStyles = new Map()
             for (const element of elements) {
               const tag = element.localName
               const root = element.getRootNode()
-              const { rules: loaded, inaccessible } = loadedByRoot.get(root)
+              const {
+                rules: loaded,
+                inaccessible,
+                rulesByTag,
+              } = loadedByRoot.get(root)
               // Virtual Scroll supplies its own Capture layout and touch rules
               // inside its shadow root. The document's Capture rules cannot apply there.
               const usesHostStyles =
@@ -549,16 +576,23 @@ export async function withBrowser(run, { appOrigin } = {}) {
               const tagSelector = tag.startsWith('a-')
                 ? new RegExp(`(^|[^\\w-])${tag}(?![\\w-])`)
                 : null
-              const matchesElement = (rule) => {
-                const relevant = tagSelector
+              const targetsTag = (rule) =>
+                tagSelector
                   ? tagSelector.test(rule.selectorText)
                   : rule.selectorText.includes('data-anta')
-                try {
-                  return relevant && element.matches(rule.selectorText)
-                } catch {
-                  return false
+              const selectorMatches = new Map()
+              const matchesSelector = (selector) => {
+                if (!selectorMatches.has(selector)) {
+                  try {
+                    selectorMatches.set(selector, element.matches(selector))
+                  } catch {
+                    selectorMatches.set(selector, false)
+                  }
                 }
+                return selectorMatches.get(selector)
               }
+              const matchesElement = (rule) =>
+                matchesSelector(rule.selectorText)
               const references = []
               for (const [entry, sources] of Object.entries(styles)) {
                 if (
@@ -572,11 +606,13 @@ export async function withBrowser(run, { appOrigin } = {}) {
                     parsedStyles.set(source, parse(source))
                   const reference = parsedStyles
                     .get(source)
-                    .filter(matchesElement)
+                    .filter((rule) => targetsTag(rule) && matchesElement(rule))
                   if (reference.length) references.push(reference)
                 }
               }
-              const relevantLoaded = loaded.filter(matchesElement)
+              if (!rulesByTag.has(tag))
+                rulesByTag.set(tag, loaded.filter(targetsTag))
+              const relevantLoaded = rulesByTag.get(tag).filter(matchesElement)
               const sameRule = (reference) => {
                 // Production CSS can transform values, combine selectors, and reorder declarations.
                 const properties = [...reference.style].filter((name) =>
@@ -596,22 +632,13 @@ export async function withBrowser(run, { appOrigin } = {}) {
                   group.some((rule) => !sameRule(rule)),
                 )
               const computed = getComputedStyle(element)
-              for (const rule of loaded) {
-                try {
-                  if (!element.matches(rule.selectorText)) continue
-                } catch {
-                  continue
-                }
-                for (const property of rule.style) {
-                  const value = rule.style.getPropertyValue(property)
-                  for (const match of value.matchAll(
-                    /var\(\s*(--[\w-]+)\s*\)/g,
-                  )) {
-                    if (!tokenNames.has(match[1])) continue
-                    checkedTokens.add(match[1])
-                    if (!computed.getPropertyValue(match[1]).trim())
-                      missingTokens.add(match[1])
-                  }
+              for (const [selector, tokens] of tokenRulesByRoot.get(root)) {
+                if (!matchesSelector(selector)) continue
+                for (const token of tokens) {
+                  if (checkedTokens.has(token)) continue
+                  checkedTokens.add(token)
+                  if (!computed.getPropertyValue(token).trim())
+                    missingTokens.add(token)
                 }
               }
               observations.push({
