@@ -1,5 +1,14 @@
 // Collect specific Anta-use and source-constraint failures from sample checks.
 
+export const styleOnlyAnta = {
+  'a-breadcrumbs': ['components/Breadcrumbs.css', 'bundle.css'],
+  'a-card': ['elements/a-card.css', 'bundle.css'],
+  'a-loader': ['elements/a-loader.css', 'bundle.css'],
+  'a-progress': ['elements/a-progress.css', 'bundle.css'],
+  'a-tag': ['elements/a-tag.css', 'bundle.css'],
+  'a-title': ['elements/a-title.css', 'bundle.css'],
+}
+
 export function createUseChecks(isAnta, isInteractionFailure = () => false) {
   const useFailures = []
   const requireUse = async (message, test) => {
@@ -62,7 +71,7 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
         () => false,
       )
     }
-    if (!['a-card', 'a-tag'].includes(tag)) {
+    if (!Object.hasOwn(styleOnlyAnta, tag)) {
       let registered
       try {
         registered = await locator.evaluate(
@@ -88,7 +97,7 @@ export function createUseChecks(isAnta, isInteractionFailure = () => false) {
         )
       }
     }
-    const required = ['a-card', 'a-tag'].includes(tag)
+    const required = Object.hasOwn(styleOnlyAnta, tag)
       ? 'styles'
       : 'implementation'
     return requireUse(

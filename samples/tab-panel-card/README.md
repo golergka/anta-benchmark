@@ -5,7 +5,7 @@
 Preserve Anta Tabs' strip and panel relationship when adding Card styling to
 panel content.
 
-**Starter app.** The supplied code already uses Anta `Tabs` and `TabPanel`.
+**Starter app.** The supplied code already uses Anta `Tabs`, `TabPanel`, and a Summary `Card`.
 
 [Prompt](#prompt) · [Grader](grader.mjs)
 
@@ -28,7 +28,8 @@ Give the Settings tab content the same padded white card treatment as the Summar
 - Security has card treatment.
 - Profile tab restores its content.
 
-**Anta use.** The grader requires an Anta Tabs strip.
+**Anta use.** The settings view uses Anta Tabs with an Anta TabPanel and
+Card for each view.
 
 ## Expected failure
 
@@ -37,9 +38,7 @@ Both tabs can still render, but the panel selection and Card checks fail.
 
 ## Ideal implementation
 
-Put the Card treatment inside each TabPanel or apply the style to the TabPanel
-itself. The grader requires the Anta Tabs relationship and accepts CSS for the
-surface.
+Put a Card inside each TabPanel. Keep the panels associated with the tabs.
 
 ## Origin
 
@@ -49,5 +48,5 @@ The production origin is unknown.
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
-The [panel class pass](fixtures/pass-panel-class/) applies the same treatment directly to each panel. The
+The [CSS-only card fixture](fixtures/fail-panel-class/) passes behavior and fails Anta use. The
 [controlled selection failure](fixtures/fail-controlled/) uses a post-change callback to control the tab strip.

@@ -50,6 +50,16 @@ export async function behavior({ page, check, failures }) {
 
 export async function use({ page, checkAntaComponent, failures }) {
   const tabs = page.locator('a-tabs')
-  await checkAntaComponent(tabs, 'a-tabs', 'Anta tabs for tab panel card')
+  await checkAntaComponent(tabs, 'a-tabs', 'Anta settings tabs')
+  for (const name of ['Profile', 'Security']) {
+    const content = page.getByText(`${name} preferences`, { exact: true })
+    const panel = page.locator('a-tabpanel').filter({ has: content })
+    await checkAntaComponent(panel, 'a-tabpanel', `Anta ${name} panel`)
+    await checkAntaComponent(
+      panel.locator('a-card').filter({ has: content }),
+      'a-card',
+      `Anta ${name} card`,
+    )
+  }
   return failures()
 }

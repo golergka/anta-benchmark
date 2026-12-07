@@ -18,7 +18,9 @@ git submodule update --init anta
 nvm install
 nvm use
 pnpm install --frozen-lockfile
-pnpm --dir anta --filter @antadesign/anta install --frozen-lockfile --ignore-scripts
+pnpm --dir anta --filter @antadesign/anta --filter @antadesign/plot \
+  --filter @antadesign/virtual-scroll --filter @antadesign/stickers \
+  install --frozen-lockfile --ignore-scripts
 cd runner
 uv sync --locked
 uv run --locked python build_runtime.py
@@ -26,7 +28,9 @@ uv run --locked python build_runtime.py
 
 The root `.nvmrc` selects the Node release from Anta. Activate it in every
 shell that runs the benchmark or its checks. The runner builds Anta from the
-submodule and records the Anta and runner revisions separately.
+submodule and records the Anta and runner revisions separately. Samples with
+companion packages use Plot, Virtual Scroll, and Stickers builds from that
+same revision.
 
 The image installs Coloph Agent Runtime from the runner lockfile and verifies
 the wheel hash.

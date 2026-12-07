@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "typed date submits ISO": false,
+    "calendar applies bounds": true,
+    "Escape closes picker then dialog": true
+  }
+}

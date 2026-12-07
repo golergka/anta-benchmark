@@ -16,6 +16,10 @@ def is_onboarding_sample(sample_id: str) -> bool:
     return sample_id.startswith("onboarding-")
 
 
+def uses_companions(sample_id: str) -> bool:
+    return SAMPLE_ATTRIBUTION.get(sample_id, {}).get("companions", False)
+
+
 def setup_mode(sample_id: str) -> str:
     sample = SAMPLE_ATTRIBUTION.get(sample_id)
     if sample is None:

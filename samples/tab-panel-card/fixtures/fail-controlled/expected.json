@@ -1,5 +1,5 @@
 {
-  "use": true,
+  "use": false,
   "behavior": false,
   "steps": {
     "tab strip stays outside the card": true,

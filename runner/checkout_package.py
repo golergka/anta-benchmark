@@ -12,13 +12,17 @@ from tempfile import TemporaryDirectory
 
 from package_artifact import (
     ANTA_ROOT,
+    COMPANION_MODULES,
+    COMPANION_STARTER,
     EXTRACTED_PACKAGE,
     WORKER_TARBALL,
     package_fingerprint,
 )
+from sample_attribution import SAMPLE_ATTRIBUTION, uses_companions
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".build"
+COMPANIONS = ("plot", "virtual-scroll", "stickers")
 
 
 def check_package(archive):
@@ -67,6 +71,72 @@ def build_package(source_root):
         for target in ("build:js", "build:css", "build:bundle"):
             build(target)
         types.result()
+
+
+def pack_companions(source_root, snapshot):
+    starter = snapshot / COMPANION_STARTER
+    shutil.copytree(snapshot / WORKER_TARBALL.parent, starter)
+    archives = []
+    for name in COMPANIONS:
+        package = source_root / name
+        dist = package / "dist"
+        if dist.exists():
+            shutil.rmtree(dist)
+        subprocess.run(["pnpm", "run", "build"], cwd=package, check=True)
+        packed = subprocess.check_output(
+            [
+                "npm",
+                "pack",
+                "--ignore-scripts",
+                "--json",
+                "--pack-destination",
+                str(starter),
+            ],
+            cwd=package,
+            text=True,
+        )
+        archive = f".anta-{name}.tgz"
+        (starter / json.loads(packed)[0]["filename"]).rename(starter / archive)
+        archives.append(f"./{archive}")
+
+    lock = starter / "package-lock.json"
+    base = json.loads(lock.read_text())["packages"]
+    subprocess.run(
+        [
+            "npm",
+            "install",
+            "--save-prod",
+            "--omit=dev",
+            "--ignore-scripts",
+            "--prefer-offline",
+            "--no-audit",
+            "--no-fund",
+            *archives,
+        ],
+        cwd=starter,
+        check=True,
+    )
+    extended = json.loads(lock.read_text())["packages"]
+    for path in (base.keys() & extended.keys()) - {""}:
+        if any(
+            base[path].get(key) != extended[path].get(key)
+            for key in ("version", "integrity")
+        ):
+            raise RuntimeError(
+                f"Anta companions changed a benchmark runtime dependency: {path}"
+            )
+    installed = starter / "node_modules"
+    modules = []
+    for path in sorted(extended.keys() - base.keys()):
+        name = path.removeprefix("node_modules/")
+        if "/node_modules/" in name or not (installed / name).is_dir():
+            continue
+        dest = snapshot / COMPANION_MODULES / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        (installed / name).rename(dest)
+        modules.append(name)
+    shutil.rmtree(installed)
+    return modules
 
 
 def copy_checkout_package():
@@ -156,7 +226,12 @@ def copy_checkout_package():
             check=True,
         )
         digest = hashlib.sha256(package_digest.encode())
-        for path in [*manifests, *sorted(source.rglob("*"))]:
+        companion_modules = []
+        companions = []
+        if any(uses_companions(sample_id) for sample_id in SAMPLE_ATTRIBUTION):
+            companion_modules = pack_companions(source_root, snapshot)
+            companions = sorted((snapshot / COMPANION_STARTER).iterdir())
+        for path in [*manifests, *companions, *sorted(source.rglob("*"))]:
             if path.is_file():
                 digest.update(path.relative_to(snapshot).as_posix().encode() + b"\0")
                 with path.open("rb") as stream:
@@ -179,6 +254,8 @@ def copy_checkout_package():
                 artifact / EXTRACTED_PACKAGE
             ),
         }
+        if companion_modules:
+            manifest["anta_companion_modules"] = companion_modules
         pending = staging / "package.json"
         pending.write_text(json.dumps(manifest, indent=2) + "\n")
         pending.replace(BUILD / "package.json")
