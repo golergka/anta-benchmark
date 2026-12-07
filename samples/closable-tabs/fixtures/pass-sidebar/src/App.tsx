@@ -11,9 +11,12 @@ export function App() {
   const [files, setFiles] = useState(allFiles)
   const [active, setActive] = useState('main.sql')
 
-  function close(file: string, next: string | null) {
-    setFiles(files.filter((item) => item !== file))
-    if (active === file && next) setActive(next)
+  function close(file: string) {
+    const next = files.filter((item) => item !== file)
+    setFiles(next)
+    if (active === file && next.length > 0) {
+      setActive(next[Math.min(files.indexOf(file), next.length - 1)])
+    }
   }
 
   return (
@@ -34,14 +37,20 @@ export function App() {
         <Tabs
           label="Editor files"
           value={active}
-          options={files.map((file) => ({
-            value: file,
-            label: file,
-            closeLabel: `Close ${file}`,
-          }))}
-          onActivate={setActive}
-          onClose={close}
+          options={files.map((file) => ({ value: file, label: file }))}
+          onStateChange={(_, { next }) => next && setActive(next)}
         />
+        {/* Keep the close actions independent of the tab's selection control. */}
+        {files.map((file) => (
+          <button
+            key={file}
+            type="button"
+            aria-label={`Close ${file}`}
+            onClick={() => close(file)}
+          >
+            ×
+          </button>
+        ))}
         {files.length > 0 && (
           <p role="tabpanel">{content[active as keyof typeof content]}</p>
         )}

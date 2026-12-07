@@ -8,7 +8,6 @@ import {
   MenuItemCopy,
   MenuSeparator,
   MenuGroup,
-  Toast,
   Toaster,
 } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
@@ -16,9 +15,21 @@ const names = ['Sales report', 'Usage report']
 export function App() {
   const [open, setOpen] = useState(-1)
   const [phase, setPhase] = useState(['ready', 'ready'])
-  const [removed, setRemoved] = useState<number[]>([])
   const update = (i: number, value: string) =>
     setPhase((old) => old.map((x, n) => (n === i ? value : x)))
+  function showUndo(name: string) {
+    Toaster.manager.add(
+      (id) => (
+        <div>
+          {name} removed{' '}
+          <button onClick={() => Toaster.manager.remove(id)}>
+            Undo {name}
+          </button>
+        </div>
+      ),
+      { id: name, duration: Infinity },
+    )
+  }
   function start(i: number) {
     setOpen(-1)
     update(i, 'waiting')
@@ -43,10 +54,7 @@ export function App() {
                 label="Copy URL"
                 copy={`https://example.com/exports/${i + 1}`}
               />
-              <MenuItem
-                label="Remove"
-                onSelect={() => setRemoved((old) => [...old, i])}
-              />
+              <MenuItem label="Remove" onSelect={() => showUndo(name)} />
             </MenuGroup>
           </Menu>
           {phase[i] === 'waiting' && (
@@ -63,22 +71,7 @@ export function App() {
           {phase[i] === 'complete' && <p>Export complete</p>}
         </section>
       ))}
-      <Toaster>
-        {removed.map((i) => (
-          <Toast
-            key={i}
-            duration={Infinity}
-            onDismiss={() => setRemoved((old) => old.filter((x) => x !== i))}
-          >
-            {names[i]} removed{' '}
-            <button
-              onClick={() => setRemoved((old) => old.filter((x) => x !== i))}
-            >
-              Undo {names[i]}
-            </button>
-          </Toast>
-        ))}
-      </Toaster>
+      <Toaster />
     </main>
   )
 }

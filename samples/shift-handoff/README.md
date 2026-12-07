@@ -36,10 +36,11 @@ working hand-built preview outside the Text contract.
 
 ## Ideal implementation
 
-Use CardLayout with CardHeader, CardBody, and CardFooter for the report, and
-Card for the coverage. Equivalent supported Anta layouts receive credit. Use
-ButtonCopy for formatted copy, Text for overflow disclosure, and Expander with
-a separate action for the service details.
+Use Card for both surfaces. Put the report heading and refresh action in its
+header and the copy action in its footer. Give the report body its own named
+scrolling region. Use ButtonCopy for formatted copy, Text for overflow
+disclosure, and Expander with a separate action for the service details.
+Equivalent Anta Card layouts earn the same credit.
 
 ## Origin
 
@@ -47,6 +48,10 @@ Authored migration scenario.
 
 ## Grader reference cases
 
-- [Reference pass](fixtures/pass/) uses both Card layouts and the copy and disclosure primitives.
+These hand-authored fixtures check the grader. A live run gives the agent
+the native starter and scores the app that the agent submits.
+
+- [Reference pass](fixtures/pass/) uses the public Card regions and the copy
+  and disclosure primitives.
 - [Reference failure](fixtures/fail/) runs the working native starter.
 - [Native note reference](fixtures/fail-partial/) retains only the hand-built note preview.

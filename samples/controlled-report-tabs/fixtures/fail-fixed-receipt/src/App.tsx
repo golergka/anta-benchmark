@@ -16,7 +16,7 @@ export function App() {
           { value: 'overview', label: 'Overview' },
           { value: 'log', label: 'Export log' },
         ]}
-        onActivate={setView}
+        onStateChange={(_, { next }) => next && setView(next)}
       />
       <p>{view === 'log' ? 'Export log report' : 'Overview report'}</p>
       {/* The first export looks correct. The next export still records Overview. */}

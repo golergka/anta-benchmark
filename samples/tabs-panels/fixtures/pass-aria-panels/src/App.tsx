@@ -26,7 +26,7 @@ export function App() {
         label="Report views"
         value={view}
         options={views}
-        onActivate={setView}
+        onStateChange={(_, { next }) => next && setView(next)}
       />
       <aside>
         {/* A second strip does not control the report panels. */}

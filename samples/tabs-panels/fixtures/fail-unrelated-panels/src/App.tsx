@@ -11,7 +11,7 @@ export function App() {
       <Tabs
         label="Report views"
         value={view}
-        onActivate={setView}
+        onStateChange={(_, { next }) => next && setView(next)}
         options={[
           { value: 'overview', label: 'Overview' },
           { value: 'activity', label: 'Activity' },

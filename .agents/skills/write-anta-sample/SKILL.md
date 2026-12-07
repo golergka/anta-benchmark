@@ -143,5 +143,10 @@ python3 -m unittest discover -s runner/tests -p test_sample_descriptions.py
 Run both fixtures through the production grader before committing a sample.
 Record its cohort role and keep unfinished work outside this repository.
 A fixture shows what the grader detects. A live submission shows what the
-task elicits. Use the [analysis skill](../analyze-anta-benchmark/SKILL.md)
-to investigate live failures and refine a sample.
+task elicits. Label authored fixtures as reference cases. When comparing
+package versions, run the shared passing fixture on both packages. If a
+reference requires a version-specific API, state which package supports it
+and show the baseline implementation where one exists.
+
+Use the [analysis skill](../analyze-anta-benchmark/SKILL.md) to investigate
+live failures and refine a sample.

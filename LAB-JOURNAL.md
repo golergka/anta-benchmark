@@ -47,6 +47,12 @@ The treatment earned full credit on formatted copy. It lost Anta-use credit
 on slider registration when the submission omitted registration. Both
 controlled report tabs submissions passed behavior and used native buttons.
 
+On Shift Handoff, stock passed 2 of 4 behavior checks and the treatment
+passed 4 of 4. Both missed Anta-use credit. The original hand-authored
+passing fixture used `CardLayout`, which the treatment added. Live scores
+came from the submitted apps. The shared reference now uses the public
+`Card` APIs and passes on both packages.
+
 The final arms ran in parallel for part of the comparison. The runner
 adjusted worker limits in response to HTTP 429s. The analysis excludes an
 abandoned control attempt whose Docker image disappeared during evaluation.

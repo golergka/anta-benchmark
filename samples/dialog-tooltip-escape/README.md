@@ -44,8 +44,7 @@ The production origin is unknown. [Saved replay](../../LAB-JOURNAL.md#tooltip-lo
 
 The [focus-mounted Tooltip](fixtures/pass-focus-mounted/) shares a wrapper with
 Help and mounts after Help gains focus. The
-[observed source](fixtures/pass-observed-source/) passes with the pinned Anta
-release.
+[nested Help fixture](fixtures/pass-observed-source/) handles the first Escape in the app. The [original observed source](https://github.com/golergka/anta-benchmark/blob/06e385f80a3a0e86d23e3621b61065d29734c844/samples/dialog-tooltip-escape/fixtures/pass-observed-source/src/App.tsx) relies on the library for Escape precedence.
 
 The [registration fixture](fixtures/fail/) skips element registration, and the
 [missing components fixture](fixtures/fail-missing-both/) checks both
