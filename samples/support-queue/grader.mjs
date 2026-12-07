@@ -121,7 +121,7 @@ export async function behavior({ page, check, reload, failures }) {
       await page
         .getByRole('menuitem', { name: 'Received' })
         .filter({ visible: true })
-        .click()
+        .press('ArrowRight')
     const from = native
       ? page.getByLabel('From', { exact: true })
       : labeledInput(page, 'From')
@@ -141,10 +141,11 @@ export async function behavior({ page, check, reload, failures }) {
       .filter({ visible: true })
     const chooseDay = async (input, dayIndex) => {
       await input.click()
+      if (!(await dialog.isVisible())) await input.press('ArrowDown')
       const days = dialog
         .getByRole('group')
         .getByRole('button', { disabled: false })
-      await days.nth(dayIndex).press('Enter')
+      await days.nth(dayIndex).click()
       await dialog.waitFor({ state: 'hidden' })
     }
     await chooseDay(from, 10)
