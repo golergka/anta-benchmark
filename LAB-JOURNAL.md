@@ -685,6 +685,47 @@ to six after repeated browser navigation timeouts. The comparison matched
 sample prompts, contexts, model, effort, shuffle seed, and runtime. The audit
 confirmed the shared developer instruction in all 214 Codex sessions.
 
+### Starting context and managed Toasts
+
+The best full run earned use credit on all 32 starter apps and all seven
+onboarding tasks. Its 23 misses came from the 68 tasks with an empty app.
+Those tasks scored 45/68. The 90% target requires 58/68 with all 39 other
+passes retained. Across 15 complete runs with at least 75 use passes,
+62 empty-app tasks earned credit at least once, and nine earned it every
+time. Six never earned credit.
+
+In five completed runs, relevant API text appeared before the first source
+edit in 39/42 Tabs passes and 7/33 misses. For Card it appeared in 16/21
+passes and 8/19 misses. Most misses without relevant text stopped at package
+file listings or opened other components. The responsive Card submissions
+used Anta Card but placed the subtitle outside the region the grader checks.
+
+The unchanged saved isolated-notifications app gained use credit and rose
+from 0/3 to 3/3 behavior checks. It returned a Toast from the notification
+store's render function. The store previously put it inside a second toast
+whose slot hid the returned content. Both prior packages reproduced the
+failure with the same source. The fix renders one managed toast, keeps
+placement under store control, and preserves per-toast dismissal. The
+packed candidate changed seven files and kept all 415 published paths.
+[7737fcd2](https://github.com/golergka/anta/commit/7737fcd2f0caf68229ea8ae285abc4095ec2907a)
+
+The exact package passed 126 production Astro checks in Chromium, Firefox,
+and WebKit. React and Preact kept server-rendered host nodes under both
+registration orders. Store updates kept the same host and called only the
+current dismissal callback. String notifications and Worker projection
+passed. The Toaster fast suite passed 36 checks.
+
+In the fresh eight-sample screen, Anta use stayed at 4/8. Mean behavior fell
+from 48.8% to 46.7%, and full passes fell from 2/8 to 0/8. The record-undo
+sample gained use credit with an app-owned Toast. The closable-tabs sample
+lost use credit. Both isolated-notification submissions earned use credit.
+The candidate's submission showed no activity notice on initial load and
+failed all three behavior checks. It returned Banner directly from its store.
+
+Inspect tasks `dh2bb5MV3Fww` and `USJFuKPQZAbK` used the same eight prompts,
+contexts, setup, model, effort, and original developer instruction. Both
+finished with zero execution errors. The benchmark stays on its existing pin.
+
 ### Named tab panels and responsive card actions
 
 In the focused Tabs comparison, Anta use fell from 4/8 to 3/8. Mean
