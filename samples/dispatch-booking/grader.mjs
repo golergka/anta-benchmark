@@ -5,7 +5,32 @@ import {
   checkAntaInput,
 } from '../../runner/browser/input-field.mjs'
 
-export async function behavior({ page, check, failures }) {
+// Read the displayed receipt by field, allowing structured text or JSON.
+async function bookingValues(page) {
+  return page.getByLabel('Booking').evaluate((booking) => {
+    const text = booking.textContent.trim()
+    try {
+      return JSON.parse(text)
+    } catch {
+      const entries = Array.from(booking.querySelectorAll('dt')).flatMap(
+        (term) => {
+          const value = term.nextElementSibling
+          return value?.tagName === 'DD'
+            ? [
+                [
+                  term.textContent.trim().toLowerCase(),
+                  value.textContent.trim().replace(/^[—–-]$/, ''),
+                ],
+              ]
+            : []
+        },
+      )
+      return Object.fromEntries(entries)
+    }
+  })
+}
+
+export async function behavior({ page, check, failures, reload }) {
   await check('pickup and deadline are independent', async () => {
     const day = page
       .locator('[data-date="2026-06-18"]')
@@ -45,21 +70,26 @@ export async function behavior({ page, check, failures }) {
     return (await page.getByLabel('Booking').textContent()).includes('10:45')
   })
   await check('carrier search selects and submits its ID', async () => {
+    await reload()
     const native = page.locator('select').and(page.getByLabel('Carrier'))
     if (await native.count()) {
       await page.getByLabel('Search carriers').fill('South')
       await native.selectOption({ label: 'South Cargo' })
     } else {
-      await page
+      const trigger = page
         .locator('a-input')
         .filter({
           has: page
             .locator('[slot=label]')
             .getByText('Carrier', { exact: true }),
         })
-        .click()
+        .locator('[part~="input"]')
+      await trigger.focus()
+      await trigger.press('ArrowDown')
       const search = page
         .getByRole('textbox', { name: 'Filter options' })
+        .or(page.getByRole('combobox', { name: 'Filter options' }))
+        .or(page.locator('input[aria-label="Filter options"]'))
         .filter({ visible: true })
       await search.fill('South')
       await page
@@ -69,17 +99,17 @@ export async function behavior({ page, check, failures }) {
         .click()
     }
     await page.getByRole('button', { name: 'Book dispatch' }).click()
-    return (await page.getByLabel('Booking').textContent()).includes(
-      '"carrier":"south"',
-    )
+    return (await bookingValues(page)).carrier === 'south'
   })
   await check('delivery speeds are exclusive and submit', async () => {
-    const standard = page.getByRole('radio', { name: 'standard', exact: true })
-    const express = page.getByRole('radio', { name: 'express', exact: true })
+    const standard = page.getByRole('radio', { name: /^standard(?:\s|$)/i })
+    const express = page.getByRole('radio', { name: /^express(?:\s|$)/i })
     if (!(await standard.isVisible()) || !(await express.isVisible()))
       return false
     await express.click()
-    await page.getByRole('button', { name: 'Book dispatch' }).click()
+    await page
+      .getByRole('button', { name: 'Book dispatch' })
+      .click({ timeout: 10000 })
     return (
       (await express.evaluate(
         (el) =>
@@ -91,9 +121,7 @@ export async function behavior({ page, check, failures }) {
           el.matches(':state(selected), :checked') ||
           el.getAttribute('aria-checked') === 'true',
       )) &&
-      (await page.getByLabel('Booking').textContent()).includes(
-        '"speed":"express"',
-      )
+      (await bookingValues(page)).speed === 'express'
     )
   })
   await check('new destination and note submit', async () => {
@@ -113,16 +141,16 @@ export async function behavior({ page, check, failures }) {
     await page.getByRole('button', { name: 'Reset' }).click()
     if (await page.getByLabel('Booking').count()) return false
     await page.getByRole('button', { name: 'Book dispatch' }).click()
-    const text = await page.getByLabel('Booking').textContent()
-    return [
-      '2026-06-10',
-      '2026-06-12',
-      '09:30',
-      '"destination":""',
-      '"carrier":"north"',
-      '"speed":"standard"',
-      '"note":""',
-    ].every((value) => text.includes(value))
+    const values = await bookingValues(page)
+    return Object.entries({
+      pickup: '2026-06-10',
+      deadline: '2026-06-12',
+      time: '09:30',
+      destination: '',
+      carrier: 'north',
+      speed: 'standard',
+      note: '',
+    }).every(([key, value]) => values[key] === value)
   })
   return failures()
 }

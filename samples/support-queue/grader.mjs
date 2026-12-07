@@ -6,12 +6,27 @@ import {
 export async function behavior({ page, check, reload, failures }) {
   page.setDefaultTimeout(2500)
   const trigger = page.getByRole('button', { name: 'Narrow results' })
-  const search = page.getByRole('textbox', {
-    name: /Search choices|Filter all facets/,
-  })
+  const search = page
+    .getByRole('textbox', {
+      name: /Search choices|Filter all facets/,
+    })
+    .or(labeledInput(page, 'Search choices'))
   let native = false
+  let separate = false
+  const select = (name) =>
+    page
+      .locator('a-input')
+      .filter({
+        has: page.locator('[slot=label]').getByText(name, { exact: true }),
+      })
+      .locator('[part~=input]')
   const choose = async (name) => {
     await search.fill(name)
+    if (separate) {
+      const control = select(name === 'Open' ? 'Status' : 'Owners')
+      if ((await control.getAttribute('aria-expanded')) !== 'true')
+        await control.click()
+    }
     if (native)
       await page
         .getByText(name, { exact: true })
@@ -25,20 +40,33 @@ export async function behavior({ page, check, reload, failures }) {
   }
   await trigger.click()
   native = (await page.locator('input[type=radio]').count()) > 0
+  separate = !native && (await labeledInput(page, 'Search choices').count()) > 0
   await check('search finds status and owner choices', async () => {
     await search.fill('Open')
+    if (separate) await select('Status').click()
+    await page
+      .getByText('Open', { exact: true })
+      .filter({ visible: true })
+      .first()
+      .waitFor()
     const status = await page
       .getByText('Open', { exact: true })
       .filter({ visible: true })
       .count()
+    if (separate) await select('Status').click()
     await search.fill('Maya')
-    return (
-      status > 0 &&
-      (await page
-        .getByText('Maya', { exact: true })
-        .filter({ visible: true })
-        .count()) > 0
-    )
+    if (separate) await select('Owners').click()
+    await page
+      .getByText('Maya', { exact: true })
+      .filter({ visible: true })
+      .first()
+      .waitFor()
+    const owner = await page
+      .getByText('Maya', { exact: true })
+      .filter({ visible: true })
+      .count()
+    if (separate) await select('Owners').click()
+    return status > 0 && owner > 0
   })
   await check('status and multiple owners filter results', async () => {
     await choose('Open')
@@ -53,6 +81,7 @@ export async function behavior({ page, check, reload, failures }) {
   })
   await check('remove one owner keeps the other and status', async () => {
     await page.getByRole('button', { name: 'Remove Owner: Maya' }).click()
+    await page.getByText(/^1 results?$/).waitFor()
     return (
       (await page
         .getByRole('button', { name: 'Remove Owner: Owen' })
@@ -60,20 +89,23 @@ export async function behavior({ page, check, reload, failures }) {
       (await page
         .getByRole('button', { name: 'Remove Status: Open' })
         .isVisible()) &&
-      (await page.getByText('1 results', { exact: true }).isVisible())
+      (await page.getByText(/^1 results?$/).isVisible())
     )
   })
   await reload()
   await check('subject words filter the queue', async () => {
     await trigger.click()
-    if (!native)
+    if (!native && !separate)
       await page
         .getByRole('menuitem', { name: 'Words in subject' })
         .filter({ visible: true })
         .click()
-    const subject = page.getByRole('textbox', { name: 'Words in subject' })
+    const subject = page
+      .getByRole('textbox', { name: 'Words in subject' })
+      .or(labeledInput(page, 'Words in subject'))
     await subject.fill('Payment')
     await subject.press('Enter')
+    await page.getByText('2 results', { exact: true }).waitFor()
     return (
       (await page.getByText('2 results', { exact: true }).isVisible()) &&
       !(await page.getByText('Login issue', { exact: false }).isVisible())
@@ -82,7 +114,7 @@ export async function behavior({ page, check, reload, failures }) {
   await reload()
   await check('each date picker closes after selection', async () => {
     await trigger.click()
-    if (!native)
+    if (!native && !separate)
       await page
         .getByRole('menuitem', { name: 'Received' })
         .filter({ visible: true })
@@ -101,7 +133,7 @@ export async function behavior({ page, check, reload, failures }) {
         (await to.inputValue()) === '2026-06-12'
       )
     }
-    await from.focus()
+    await from.click()
     await from.press('ArrowDown')
     let dialog = page
       .getByRole('dialog', { name: 'Choose date' })
@@ -111,7 +143,7 @@ export async function behavior({ page, check, reload, failures }) {
     await dialog.waitFor({ state: 'hidden' })
     if (!(await to.isVisible())) return false
     const selectedFrom = await from.inputValue()
-    await to.focus()
+    await to.click()
     await to.press('ArrowDown')
     dialog = page
       .getByRole('dialog', { name: 'Choose date' })
@@ -146,6 +178,51 @@ export async function use({
   await page.getByRole('button', { name: 'Narrow results' }).click()
   if (await page.locator('input[type=radio]').count()) {
     await requireUse('Expected Anta owner tags and date fields', () => false)
+    return failures()
+  }
+  if (await labeledInput(page, 'Search choices').count()) {
+    await labeledInput(page, 'Search choices').fill('Maya')
+    const owners = page
+      .locator('a-input')
+      .filter({
+        has: page.locator('[slot=label]').getByText('Owners', { exact: true }),
+      })
+      .locator('[part~=input]')
+    await owners.click()
+    await page
+      .locator('[role^=menuitem]')
+      .filter({ hasText: 'Maya', visible: true })
+      .click()
+    await page.getByRole('button', { name: 'Remove Owner: Maya' }).waitFor()
+    await checkAntaComponent(
+      page.locator('a-tag').filter({ hasText: 'Owner: Maya' }),
+      'a-tag',
+      'Anta owner tag',
+    )
+    await checkAntaInput(
+      page,
+      labeledInput(page, 'From'),
+      requireUse,
+      checkAntaComponent,
+      'From date field',
+    )
+    await checkAntaInput(
+      page,
+      labeledInput(page, 'To'),
+      requireUse,
+      checkAntaComponent,
+      'To date field',
+    )
+    await checkAntaComponent(
+      page.locator('a-calendar').nth(0),
+      'a-calendar',
+      'Anta From date picker',
+    )
+    await checkAntaComponent(
+      page.locator('a-calendar').nth(1),
+      'a-calendar',
+      'Anta To date picker',
+    )
     return failures()
   }
   const search = page.getByRole('textbox', { name: 'Filter all facets' })

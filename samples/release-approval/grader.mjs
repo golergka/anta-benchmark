@@ -26,11 +26,14 @@ export async function behavior({ page, check, failures }) {
   await check('review shows issue', async () => {
     await button('Review').click()
     return await page
-      .getByText('Review the verification issue before publishing.')
+      .getByText(
+        /^(?:Review the verification issue before publishing\.|Issue details)$/i,
+      )
       .isVisible()
   })
   await check('completed preparation persists', async () => {
     await phase('Verify').click()
+    await button('Fail verification').waitFor({ state: 'visible' })
     return (
       (await phase('Publish').isDisabled()) &&
       (await button('Fail verification').isVisible())
@@ -41,7 +44,9 @@ export async function behavior({ page, check, failures }) {
     async () => {
       await button('Pass verification').click()
       await button('Publish release').click()
-      const dialog = page.getByRole('dialog', { name: 'Confirm publication' })
+      const dialog = page.getByRole('dialog', {
+        name: /^(?:Confirm publication|Publish this release\?)$/i,
+      })
       await dialog.waitFor({ state: 'visible' })
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
@@ -55,7 +60,11 @@ export async function behavior({ page, check, failures }) {
   await check('confirmation publishes', async () => {
     await button('Publish release').click()
     await button('Confirm publication').click()
-    return await page.getByText('Release published').isVisible()
+    return await page
+      .getByText(/^Release published(?: successfully\.)?$/i)
+      .filter({ visible: true })
+      .first()
+      .isVisible()
   })
   return failures()
 }

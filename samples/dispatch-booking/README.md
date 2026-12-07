@@ -30,4 +30,6 @@ Origin unknown.
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/) · [Partial use](fixtures/fail-partial/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/) · [Partial use](fixtures/fail-partial/) · [Labeled receipt and hints](fixtures/pass-receipt/) · [Wrong carrier receipt](fixtures/fail-wrong-receipt/)
+
+The labeled receipt accepts non-JSON output and hinted speed names. The wrong carrier receipt must fail even when the controls work.

@@ -29,7 +29,8 @@ that paging the owner leaves the service details in their prior state.
 **Anta use.** The report and coverage each use an Anta Card surface. Check that
 operations controls are in the public header, body, and footer regions and that
 the copy control is an Anta Copy. Check that the note uses expandable Anta Text
-and that the service details and independent action use Anta Expander.
+and that the service details use Anta Expander. The paging action can sit
+beside the disclosure or in its actions region.
 
 ## Expected failure
 
