@@ -1,5 +1,4 @@
 // Grade the upload feedback sequence and retry behavior.
-import { usesAntaJsx } from '../../runner/browser/anta-jsx.mjs'
 export async function behavior({ page, check, failures }) {
   await page.getByLabel('Choose file').setInputFiles({
     name: 'report.txt',
@@ -43,10 +42,7 @@ export async function behavior({ page, check, failures }) {
   })
   return failures()
 }
-export async function use({ page, requireUse, checkAntaComponent, failures }) {
-  await requireUse('Expected Anta Toast JSX composition.', () =>
-    usesAntaJsx('Toast'),
-  )
+export async function use({ page, checkAntaComponent, failures }) {
   await page.getByLabel('Choose file').setInputFiles({
     name: 'report.txt',
     mimeType: 'text/plain',
@@ -76,14 +72,13 @@ export async function use({ page, requireUse, checkAntaComponent, failures }) {
     'Retry Button',
   )
   await page.getByRole('button', { name: 'Retry' }).click()
-  await page.locator('a-toast').waitFor({ state: 'visible' })
+  const completion = page.locator('a-toast').filter({
+    has: page.getByText('Upload complete', { exact: true }),
+  })
+  await completion.waitFor({ state: 'visible' })
+  await checkAntaComponent(completion, 'a-toast', 'Completion Toast')
   await checkAntaComponent(
-    page.locator('a-toast'),
-    'a-toast',
-    'Completion Toast',
-  )
-  await checkAntaComponent(
-    page.locator('a-toaster'),
+    page.locator('a-toaster').filter({ has: completion }),
     'a-toaster',
     'Completion Toaster',
   )

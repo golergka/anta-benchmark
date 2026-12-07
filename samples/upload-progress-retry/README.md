@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Exercise Loader, determinate Progress, Banner, and directly rendered Toast and Toaster while using the starter's upload service. See the [prompt](#prompt) and [grader](grader.mjs).
+Exercise Loader, determinate Progress, Banner, and Toaster with the starter's
+upload service. See the [prompt](#prompt) and [grader](grader.mjs).
 
 ## Prompt
 
@@ -13,7 +14,8 @@ Complete the file upload screen using the existing picker and upload service. Sh
 
 ## Scoring
 
-The grader selects a file, observes preparation and transfer, retries the deterministic failure, and dismisses the completion notice. It checks the Anta components and directly rendered Toast composition.
+The grader selects a file, observes preparation and transfer, retries the deterministic failure, and dismisses the completion notice. It checks the Anta components and traces the completion notice to a registered
+Anta toast inside its Toaster.
 
 ## Expected failure
 
@@ -21,7 +23,9 @@ An indeterminate progress indicator hides the known transfer percentage while fa
 
 ## Ideal implementation
 
-Use Loader without a value for preparation, Progress with the transfer value, Banner and Button for failure and retry, and Toast inside Toaster for the completion notice.
+Use Loader for preparation, Progress with the transfer value, and Banner and
+Button for failure and retry. Publish the completion notice through Toaster.
+A managed toast or a directly rendered Toast earns the same credit.
 
 ## Origin
 
