@@ -21,10 +21,12 @@ In the existing settings form, add a slider labeled **Volume**, named `volume`, 
 
 **Behavior**
 
-- Keyboard changes displayed value.
-- Receipt serializes changed number.
+- The labeled Volume slider starts at 40 with the required range and step.
+  Two ArrowRight presses change the displayed value to 42.
+- Submitting the form displays 42, and the form's `volume` entry contains 42.
 
-**Anta use.** The grader requires a registered Anta Slider for Volume.
+**Anta use.** The Volume control exercised by the keyboard check must be a
+registered Anta Slider.
 
 ## Expected failure
 
@@ -44,4 +46,7 @@ The production origin is unknown.
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
-The [wrong-range fixture](fixtures/fail-range/) reaches 42 but sets the upper bound to 50.
+The [wrong-range fixture](fixtures/fail-range/) reaches 42 with an upper bound
+of 50. The [native Volume fixture](fixtures/fail-native-volume/) submits the
+correct native field value and uses Anta Slider for a separate control. The
+reference pass uses Anta for both controls.

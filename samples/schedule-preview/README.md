@@ -9,6 +9,8 @@ feeding a controlled value back to InputTime.
 
 ## Prompt
 
+### Schedule callbacks
+
 <!-- prompt: 14 -->
 
 Build a scheduling form with **Start date** and **Start time**.
@@ -17,9 +19,31 @@ Start on December 1, 2026 at 09:30. Use a 24-hour clock. Below the fields, show 
 
 <!-- /prompt -->
 
+### Design system date and time fields
+
+<!-- prompt: 30 -->
+
+Build a scheduling form with separate **Start date** and **Start time** fields. Use the design system's controls for both, with a calendar picker for the date.
+
+Start on December 1, 2026 at 09:30. Use a 24-hour clock. Below the fields, show a **Preview** region that starts with **2026-12-01 at 09:30**. Update the preview as either field changes. Add **Reset schedule** to restore the original date and time.
+
+<!-- /prompt -->
+
 ## Scoring
 
-The grader changes the date and hour, then checks the preview after each edit. It records an event string separately from other failures. The reset check verifies that the initial date and time return. Anta use credit checks InputTime.
+The grader checks the preview after it changes the date and then the hour.
+It records an event string as a diagnostic. It also checks that Reset
+schedule restores the initial date and time.
+
+Context 14 requires Anta InputTime and accepts a native date field. In
+context 30, the preview must keep the edited date after the time changes.
+The Start date field must use Anta Input. A date selection from its Anta
+Calendar must update the preview.
+
+From `runner/`, select the composition variant with
+`uv run --locked python run.py eval suite.py --sample-id schedule-preview -T context_level=30 --no-publish`.
+Use context 14 for the original callback task. The full and baseline cohorts
+select context 30.
 
 ## Expected failure
 
@@ -41,3 +65,7 @@ The production origin is unknown.
 
 The [crash reference](fixtures/fail-crash) also feeds the event back into InputTime. The field throws
 before the preview can display the event.
+
+The [composition pass](fixtures/pass-composition) uses InputDate and labels
+InputTime through its accessible group. The [native date case](fixtures/fail-native-date)
+keeps the schedule workflow working and uses InputDate for a separate field.

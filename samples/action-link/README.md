@@ -17,8 +17,8 @@ Add a link beside a required Email field. Activating **Forgot password?** with E
 
 ## Scoring
 
-**Anta use.** The email field uses Anta Input. The recovery control uses Anta
-Button or Anta-styled link markup.
+**Anta use.** The labeled Email field uses Anta Input. The recovery control
+uses Anta Button or Anta-styled link markup.
 
 **Behavior.** The grader focuses recovery and presses Enter. It checks
 navigation, keyboard focusability, and whether the form validates or submits.
@@ -40,3 +40,8 @@ The production origin is unknown.
 ## Grader reference cases
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+
+The passing app places the recovery link alongside the Email text in its
+Anta Input label and also renders an Anta Password field. The
+[native Email fixture](fixtures/fail-native-email/) passes behavior and
+fails Anta use. Its Anta Password field cannot earn credit for Email.

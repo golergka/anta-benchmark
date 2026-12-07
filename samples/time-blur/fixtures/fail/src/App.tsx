@@ -16,9 +16,11 @@ export function App() {
           setValue(attrs.value)
           if (attrs.value) setError('')
         }}
+        onBlur={() => setError(value ? '' : 'Enter a complete time')}
       />
-      {/* This fallback reports an incomplete edit as midnight without exposing the expected error. */}
-      <p>Time: {value || '00:00'}</p>
+      {error && <p role="alert">{error}</p>}
+      {/* The error is accessible, but the summary replaces the committed value with a false time. */}
+      <p>Time: {value || '08:15'}</p>
     </main>
   )
 }

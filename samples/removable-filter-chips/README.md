@@ -17,7 +17,8 @@ Build a filter summary for a task list. Start with two removable chips, **Owner:
 
 ## Scoring
 
-- **Anta use.** Use Anta Tag for both filter chips.
+- **Anta use.** Each visible filter uses Anta Tag for its label and value.
+  Its named remove action belongs to the same chip.
 
 **Behavior.**
 
@@ -35,7 +36,9 @@ Status leaves the count fixed at three instead of updating it to five.
 ## Ideal implementation
 
 Use Anta Tag for both chips and give each its own labeled, focusable removal
-action. Update the filters and count when a chip is removed.
+action. Labels and values can be separate elements. Use `onRemove` or group
+the tag and its labeled remove control together. Update the filters and count
+when a chip is removed.
 
 ## Origin
 
@@ -46,3 +49,6 @@ The production origin is unknown.
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
 [Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
+The [split label and value fixture](fixtures/pass-split/) uses `onRemove`.
+The [detached actions fixture](fixtures/fail-detached-actions/) displays
+Anta Tags and provides working removal actions elsewhere on the page.

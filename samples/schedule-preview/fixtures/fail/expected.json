@@ -1,1 +1,8 @@
-{"use":true,"behavior":false,"diagnostics":{"eventInPreview":true}}
+{
+  "context_level": 14,
+  "use": true,
+  "behavior": false,
+  "diagnostics": {
+    "eventInPreview": true
+  }
+}

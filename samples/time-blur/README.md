@@ -17,17 +17,21 @@ Start from a reminder panel headed **Reminder time** with a time field initially
 
 ## Scoring
 
-- **Anta use.** Use Anta Input or InputTime for the reminder time.
+**Anta use.** Verify that Anta Input or InputTime owns the editable time control
+in the reminder panel. The visible panel heading and the control's accessible
+name can differ.
 
 **Behavior.**
 
-- Incomplete blur shows error without false time.
-- Correction clears error and updates summary.
+- Clearing the time or minute segment and leaving the field shows the error.
+  A field or segment-group description, error message, or announcement
+  associates it accessibly. The summary keeps the previous time.
+- Correcting to `10:45` clears the error and updates the summary.
 
 ## Expected failure
 
-The reference keeps the incomplete value blank but shows 00:00 in the summary as
-its fallback. Correcting the field can still update the summary.
+The reference displays the error on blur and substitutes `08:15` for the
+committed time. Correcting the field still updates the summary.
 
 ## Ideal implementation
 
@@ -37,12 +41,18 @@ qualify.
 
 ## Origin
 
-The production origin is unknown.
+The production origin is unknown. [Saved replay](../../LAB-JOURNAL.md#time-field-lookup)
 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
-[InputTime reference](fixtures/pass-input-time) covers the segmented control.
+[InputTime reference](fixtures/pass-input-time) uses a segment group named
+Time with an accessible error description and a summary beside the field wrapper.
 
-[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
+[Native reference](fixtures/fail-native/) passes behavior. A different Anta
+field in the app cannot give the native reminder field Anta-use credit.
+
+The [stale summary fixture](fixtures/fail-stale-summary/) clears the error
+and displays the corrected time in a separate message. The summary
+keeps its previous value.

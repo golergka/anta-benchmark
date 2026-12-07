@@ -19,13 +19,18 @@ export function App() {
           </Tag>
         )}
         {status && (
-          <Tag>
-            <span>Status: Failed</span>
-            <Button
-              label="Remove Status: Failed filter"
-              onClick={() => setStatus(false)}
-            />
-          </Tag>
+          <span style={{ display: 'flex', alignItems: 'center' }}>
+            {/* The label and the removal action share a chip wrapper. */}
+            <span>
+              <Tag label="Status: Failed" />
+            </span>
+            <span>
+              <Button
+                label="Remove Status: Failed filter"
+                onClick={() => setStatus(false)}
+              />
+            </span>
+          </span>
         )}
       </div>
       {!status && <p>All statuses</p>}

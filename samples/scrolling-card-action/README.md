@@ -17,12 +17,13 @@ Build a service-health card with a title, short summary, and a Refresh action. I
 
 ## Scoring
 
-- **Anta use.** Use Anta Card for the service health panel.
+**Anta use.** The same Anta Card contains the Refresh action and the scrollable
+incident history. The app chooses the Card title.
 
 **Behavior.**
 
 - The history scrolls independently of Refresh.
-- Refresh changes the visible timestamp.
+- Refresh changes the visible timestamp for that surface.
 
 ## Expected failure
 
@@ -36,10 +37,15 @@ visible timestamp on activation.
 
 ## Origin
 
-The production origin is unknown.
+The production origin is unknown. [Saved replay](../../LAB-JOURNAL.md#named-card-layout-regions)
 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
 
-[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
+The [passing Card](fixtures/pass/) is titled System status. Its Refresh
+action updates the Card's timestamp while a separate feed has its own timestamp.
+
+The [native reference](fixtures/fail-native/) passes behavior but gives the
+native surface no Anta-use credit. The [unrelated scroller](fixtures/fail-scroll-unrelated/)
+checks that a separate scroll region cannot substitute for the incident history.

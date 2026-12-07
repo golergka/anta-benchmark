@@ -21,11 +21,15 @@ export function App() {
       <p>{v === 'log' ? 'Export log report' : 'Overview report'}</p>
       <Button
         label="Export current report"
-        onClick={() =>
-          setDone(v === 'log' ? 'Exported Export log' : 'Exported Overview')
-        }
+        onClick={() => setDone(v === 'log' ? 'Export log' : 'Overview')}
       />
-      {done && <p>{done}</p>}
+      {/* The receipt identifies the chosen view even when it also points to the log. */}
+      {done && (
+        <output>
+          Saved a copy of <strong>{done}</strong>.{' '}
+          <span>See Export log for details.</span>
+        </output>
+      )}
     </main>
   )
 }

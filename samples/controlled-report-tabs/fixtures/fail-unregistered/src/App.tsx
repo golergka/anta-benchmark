@@ -1,8 +1,8 @@
 // Render the unregistered failing fixture for the controlled report tabs sample.
 
 import { useState } from 'react'
-// Unregistered Tabs cannot apply selection even though the callback itself is wired.
-import { Tabs, Button } from '@antadesign/anta'
+// The passive component entry leaves Tabs unregistered even with the callback wired.
+import { Tabs, Button } from '@antadesign/anta/components'
 import '@antadesign/anta/bundle.css'
 export function App() {
   const [v, setV] = useState('overview'),

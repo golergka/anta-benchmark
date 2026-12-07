@@ -1,27 +1,32 @@
-// Render the native failing fixture for the time blur sample.
+// Keep the native reminder working alongside an Anta field for a different time.
 
 import { useState } from 'react'
+import { InputTime } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+
 export function App() {
-  const [v, setV] = useState('09:30'),
-    [e, setE] = useState('Enter a complete time')
+  const [draft, setDraft] = useState('09:30')
+  const [committed, setCommitted] = useState('09:30')
+  const [error, setError] = useState(false)
   return (
     <main>
-      <h1>Reminder time</h1>
-      {/* A native field handles incomplete input and correction, but does not use an accepted Anta time
-           input. */}
-      <input
-        aria-label="Reminder time"
-        type="time"
-        value={v}
-        onInput={(x) => {
-          setV(x.target.value)
-          setE(x.target.value ? '' : 'Enter a complete time')
-        }}
-        onChange={(x) => setV(x.target.value)}
-        onBlur={() => setE(v ? '' : 'Enter a complete time')}
-      />
-      {e && <p role="alert">{e}</p>}
-      <p>Time: {v}</p>
+      <section aria-labelledby="reminder">
+        <h1 id="reminder">Reminder time</h1>
+        <input
+          aria-label="Send daily at"
+          type="time"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={() => {
+            setError(!draft)
+            if (draft) setCommitted(draft)
+          }}
+        />
+        {error && <p role="alert">Enter a complete time</p>}
+        <p>Time: {committed}</p>
+      </section>
+      {/* This Anta control is outside the reminder panel. */}
+      <InputTime label="Tracking time" defaultValue="08:30" />
     </main>
   )
 }

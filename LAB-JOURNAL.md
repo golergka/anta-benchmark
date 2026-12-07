@@ -1082,6 +1082,38 @@ group named “Time.” In Chromium, the group referenced the error, the summary
 kept `09:30` while the edit was incomplete, and entering `10:45` cleared
 the error and updated the summary.
 
+### Grading audit follow-up
+
+The audit worktree now uses the explicit-registration pin `2fd5d188` from
+benchmark commit `3b8bc7e`. The shared setup-policy test passes on this pin.
+The `menu-registration` fixture again stays unregistered and fails its
+behavior and Anta-use checks as expected. All 52 audit fixtures match their
+expected results on this pin.
+
+The saved reminder app rose from 0/2 to 2/2 on behavior and from zero to
+full Anta-use credit. The paired replay used the app from Inspect task
+`jYQW5XXXEsB33x3WFuj85m` with the same pinned Anta package (`2c24e605`) and
+Chromium runtime for both graders. The app labels its segment group “Time”
+and exposes the error through that group.
+
+The fixture that mounts the Tooltip on Help focus gained Anta-use credit.
+Both graders gave it 3/3 on behavior.
+
+The saved filter-chip app rose from 0% to 80% on behavior and from zero to
+full Anta-use credit. Its status removal still missed the requested “All
+statuses” text. The saved recovery app kept 3/3 on behavior. The labeled
+Email field passed its Anta check. The unstyled recovery link still failed
+its Anta check. Both replays used apps from Inspect task
+`m3wVv98ubxEzkDvpic3oQN` and the same pinned package for both graders.
+
+The paired fixture replays kept all behavior points for the native Volume
+slider and native report tab strip. Both lost Anta-use credit because their
+separate Anta controls did not own the tested interaction. The native budget
+preset and native start date fixtures also retained 4/4 behavior checks and
+lost Anta-use credit in context 30. The new composition prompts require
+both design system controls in each workflow. At contexts 12 and 14, the
+respective native picker and native date field still earned full credit.
+
 ### Grader repairs
 
 These score changes apply to the same saved apps. They measure grader coverage.

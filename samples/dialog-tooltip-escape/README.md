@@ -17,7 +17,8 @@ Build a small empty React app with an Open settings button. Opening it shows a S
 
 ## Scoring
 
-**Anta use.** Settings and Help use registered Anta Dialog and Tooltip.
+**Anta use.** Open Settings and focus Help. Confirm that the open dialog uses
+Anta Dialog and that Help's tooltip uses Anta Tooltip.
 
 **Behavior.** Focus Help in the open Dialog. The first Escape hides the tooltip
 and leaves Help focused. The second closes the Dialog and returns focus to the
@@ -25,8 +26,8 @@ opener.
 
 ## Expected failure
 
-Registering both controls is insufficient in the reproduced interaction. The
-first Escape does not hide only the tooltip while Help retains focus.
+An app handler can close Settings on the first Escape. Closing Settings
+also hides the tooltip and takes focus away from Help.
 
 ## Ideal implementation
 
@@ -35,12 +36,19 @@ can dismiss. Let the second press close the modal and restore focus.
 
 ## Origin
 
-The production origin is unknown. [Replay results](../../LAB-JOURNAL.md#registration-and-styles)
+The production origin is unknown. [Saved replay](../../LAB-JOURNAL.md#tooltip-lookup-before-interaction)
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail-as-observed/) · [Reference pass](fixtures/pass/)
+[Reference failure](fixtures/fail-escape-precedence/) · [Reference pass](fixtures/pass/)
 
-The [historical registration fixture](fixtures/fail/) leaves the dialog unregistered.
+The [focus-mounted Tooltip](fixtures/pass-focus-mounted/) shares a wrapper with
+Help and mounts after Help gains focus. The
+[observed source](fixtures/pass-observed-source/) passes with the pinned Anta
+release.
 
-[Missing dialog and tooltip](fixtures/fail-missing-both/) checks that the grader reports both missing components.
+The [registration fixture](fixtures/fail/) skips element registration, and the
+[missing components fixture](fixtures/fail-missing-both/) checks both
+diagnostics. The [native interaction fixture](fixtures/fail-unrelated-anta/)
+passes behavior while the Anta Dialog and Tooltip belong to a different
+interaction.

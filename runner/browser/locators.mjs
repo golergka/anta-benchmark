@@ -37,6 +37,29 @@ export async function hasOne(locator) {
   return (await locator.count()) === 1
 }
 
+export async function menuAnchoredTo(menus, control) {
+  if (!(await hasOne(control))) return null
+  const handle = await control.elementHandle()
+  try {
+    for (const menu of await menus.all()) {
+      const ownsTrigger = await menu.evaluate((element, trigger) => {
+        for (
+          let node = trigger;
+          node;
+          node = node.parentElement ?? node.getRootNode().host
+        ) {
+          if (element.triggerAnchor === node) return true
+        }
+        return false
+      }, handle)
+      if (ownsTrigger) return menu
+    }
+    return null
+  } finally {
+    await handle.dispose()
+  }
+}
+
 export async function waitForVisible(locator) {
   await locator.first().waitFor({ timeout: 1200 })
 }
