@@ -5,7 +5,6 @@ import {
   Progress,
   Banner,
   Button,
-  Toast,
   Toaster,
 } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
@@ -14,18 +13,32 @@ export function App() {
   const [file, setFile] = useState<File | null>(null)
   const [phase, setPhase] = useState('idle')
   const [progress, setProgress] = useState(0)
-  const [notice, setNotice] = useState(false)
   function start() {
     setPhase('preparing')
     setProgress(0)
-    setNotice(false)
+    Toaster.manager.clear()
     void upload((value) => {
       setProgress(value)
       setPhase('transfer')
     }).then(
       () => {
         setPhase('done')
-        setNotice(true)
+        // The Toaster store renders and dismisses the completion toast.
+        Toaster.manager.add(
+          (id) => (
+            <Banner
+              closable={false}
+              message="Upload complete"
+              actions={
+                <Button
+                  label="Dismiss"
+                  onClick={() => Toaster.manager.dismiss(id)}
+                />
+              }
+            />
+          ),
+          { id: 'upload-complete', duration: Infinity },
+        )
       },
       () => setPhase('error'),
     )
@@ -52,17 +65,7 @@ export function App() {
           actions={<Button label="Retry" onClick={start} />}
         />
       )}
-      <Toaster>
-        {notice && (
-          <Toast duration={Infinity} onDismiss={() => setNotice(false)}>
-            <Banner
-              closable={false}
-              message="Upload complete"
-              actions={<Button label="Dismiss" data-toast-dismiss />}
-            />
-          </Toast>
-        )}
-      </Toaster>
+      <Toaster />
     </main>
   )
 }
