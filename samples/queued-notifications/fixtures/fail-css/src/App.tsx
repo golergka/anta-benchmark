@@ -1,7 +1,8 @@
-// Render the css failing fixture for the queued notifications sample.
+// Reproduce a notification form that fails to load because its stylesheet path is private.
 
 import { Toaster, Button } from '@antadesign/anta/bundle'
-import '@antadesign/anta/bundle.css'
+// The dist path is private and prevents the notification form from building.
+import '@antadesign/anta/dist/elements/a-toaster.css'
 export function App() {
   return (
     <main>

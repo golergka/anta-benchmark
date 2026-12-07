@@ -1,8 +1,9 @@
-// Render the css failing fixture for the menu outside dismiss sample.
+// Reproduce a menu that fails to load because its stylesheet path is private.
 
 import { useState } from 'react'
 import { Menu, MenuItem } from '@antadesign/anta/bundle'
-import '@antadesign/anta/bundle.css'
+// The dist directory is an internal output path, so this stylesheet specifier cannot resolve.
+import '@antadesign/anta/dist/elements/a-menu.css'
 export function App() {
   const [status, setStatus] = useState('')
   const choose = (value: string) => () => setStatus(value)

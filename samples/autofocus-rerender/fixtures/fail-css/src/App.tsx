@@ -1,8 +1,9 @@
-// Render the css failing fixture for the autofocus rerender sample.
+// Reproduce a dialog that fails to load because its stylesheet path is private.
 
 import { useState } from 'react'
 import { Button, Dialog, Input } from '@antadesign/anta/bundle'
-import '@antadesign/anta/bundle.css'
+// The dist path is private and prevents the dialog from building.
+import '@antadesign/anta/dist/elements/a-dialog.css'
 
 export function App() {
   const [open, setOpen] = useState(false)
