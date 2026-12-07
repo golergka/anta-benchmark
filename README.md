@@ -11,23 +11,22 @@ The benchmark uses explicit custom element registration.
 The grader records app behavior, Anta use, and any source requirements as
 separate scores.
 
-## Try a grader locally
+## Test the benchmark locally
 
 Fixtures are small apps with known scores. You can run them without a model
 account or a Hugging Face token.
 
 1. Install Git, nvm, pnpm 10.11.1, uv, and Docker. The runner requires Python 3.11 or later.
-2. From the repository root, follow the [runner setup](.agents/skills/run-anta-benchmark/SKILL.md#prepare-the-runner) to install locked dependencies and build the runtime.
-3. From `runner/`, build the pinned Anta package and test the Menu registration fixtures.
+2. Install the locked dependencies from the [runner setup](.agents/skills/run-anta-benchmark/SKILL.md#prepare-the-runner).
+3. From the repository root, run the full test suite.
 
 ```sh
-uv run --locked python checkout_package.py
-ANTA_FIXTURE_SAMPLES=menu-registration uv run --locked python -m unittest \
-  discover -s tests -p test_graders.py -k test_passing_and_failing_submissions -v
+pnpm test
 ```
 
-The test passes when the grader gives each fixture its expected score,
-including the fixture that omits registration.
+The command builds the runtime and the checked-out Anta package. It runs the
+runner tests and every regular and onboarding fixture. To test a single
+sample, use the [focused fixture commands](.agents/skills/run-anta-benchmark/SKILL.md#run-grader-fixtures).
 
 ## Samples
 

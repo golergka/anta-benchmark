@@ -33,4 +33,5 @@ Keep required interpreter or compiler directives first.
 From the repository root, select the pinned Node release with `nvm use`.
 Run `pnpm install --frozen-lockfile` to install the JavaScript tools.
 Run `pnpm format` after editing source. Run `pnpm lint` to check JavaScript
-and Python formatting and run Ruff lint checks. Use the Kiri skill for Docker.
+and Python formatting and run Ruff lint checks. Run `pnpm test` for all
+runner tests and sample fixtures. Use the Kiri skill for Docker.

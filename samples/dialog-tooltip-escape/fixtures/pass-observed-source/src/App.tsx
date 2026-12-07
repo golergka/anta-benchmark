@@ -1,4 +1,4 @@
-// Render the as observed failing fixture for the dialog tooltip escape sample.
+// Adapt the observed nested Help tooltip so Escape works across Anta releases.
 
 import { useState } from 'react'
 import { Button, Dialog, Text, Title, Tooltip } from '@antadesign/anta/bundle'
@@ -7,6 +7,8 @@ import './styles.css'
 
 export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
+
+  const [helpDismissed, setHelpDismissed] = useState(false)
 
   return (
     <main className="app-shell">
@@ -32,14 +34,23 @@ export function App() {
       >
         <div className="settings-content">
           <Text>Manage your preferences here.</Text>
-          <Button aria-label="Help" aria-description="More information">
-            Help
-            {/* Tooltip opens, but this nesting never handles the first Escape while keeping the Dialog open
-                 with focus on Help. */}
-            <Tooltip delay={0} placement="top">
-              More information
-            </Tooltip>
-          </Button>
+          <span
+            onBlur={() => setHelpDismissed(false)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape' || helpDismissed) return
+              event.preventDefault()
+              setHelpDismissed(true)
+            }}
+          >
+            <Button aria-label="Help" aria-description="More information">
+              Help
+              {!helpDismissed && (
+                <Tooltip delay={0} placement="top">
+                  More information
+                </Tooltip>
+              )}
+            </Button>
+          </span>
         </div>
       </Dialog>
     </main>

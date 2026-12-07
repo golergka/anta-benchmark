@@ -20,7 +20,7 @@ export function App() {
       <Steps
         label="Release progress"
         value={phase}
-        onActivate={setPhase}
+        onStateChange={(_, { next }) => next && setPhase(next)}
         options={[
           {
             value: 'Prepare',

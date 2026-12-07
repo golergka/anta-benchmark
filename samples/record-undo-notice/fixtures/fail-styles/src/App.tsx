@@ -2,9 +2,9 @@
 
 import { useRef, useState } from 'react'
 import { Toaster } from '@antadesign/anta'
-// These private stylesheet paths do not resolve, so the app never renders its archive action.
-import '@antadesign/anta/dist/reset.css'
-import '@antadesign/anta/dist/bundle.css'
+import '@antadesign/anta/reset.css'
+// This private stylesheet path prevents the app from rendering its archive action.
+import '@antadesign/anta/dist/elements/a-toaster.css'
 import './styles.css'
 
 type RecordItem = {

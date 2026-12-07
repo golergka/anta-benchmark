@@ -114,16 +114,19 @@ class GraderFixtures(unittest.TestCase):
                     f"{topic.name}/{case}",
                 )
         fixtures = [
-            path.parent
+            path
             for topic in topics
-            for path in sorted(topic.glob("fixtures/*/expected.json"))
+            for path in sorted((topic / "fixtures").iterdir())
+            if path.is_dir()
         ]
         manifest = load_manifest()
         scorer = benchmark_result()
         levels = sample_contexts(0, "baseline")
-        expectations = [
-            json.loads((fixture / "expected.json").read_text()) for fixture in fixtures
-        ]
+        expectations = []
+        for fixture in fixtures:
+            expectation = fixture / "expected.json"
+            self.assertTrue(expectation.is_file(), f"Missing expectations: {fixture}")
+            expectations.append(json.loads(expectation.read_text()))
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = []
             for fixture, expected in zip(fixtures, expectations, strict=True):
