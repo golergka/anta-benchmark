@@ -1,0 +1,91 @@
+/* Set the trace workspace dimensions and keep the surrounding page scrollable. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+main {
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 0 24px;
+}
+.trace {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border: 1px solid #7493a8;
+  border-radius: 8px;
+  background: #ebf4fa;
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
+.trace svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0;
+}
+.inspector-bay {
+  height: 178px;
+  border: 1px solid #7493a8;
+  border-radius: 8px;
+}
+.inspector {
+  padding: 16px;
+  background: white;
+  color: #14212b;
+}
+.inspector.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: auto;
+}
+.inspector textarea {
+  display: block;
+  margin-top: 6px;
+  width: min(100%, 380px);
+}
+.markers {
+  display: flex;
+  gap: 8px;
+  width: min(100%, 360px);
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 8px 0;
+}
+.markers span {
+  flex: none;
+  padding: 4px 8px;
+  background: #e1edf4;
+  border-radius: 5px;
+}
+[data-hidden-before='true'][data-hidden-after='true'] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 16px,
+    black calc(100% - 16px),
+    transparent
+  );
+}
+[data-hidden-before='true'][data-hidden-after='false'] {
+  mask-image: linear-gradient(to right, transparent, black 16px);
+}
+[data-hidden-before='false'][data-hidden-after='true'] {
+  mask-image: linear-gradient(to left, transparent, black 16px);
+}
+.trace-events {
+  min-height: 900px;
+}

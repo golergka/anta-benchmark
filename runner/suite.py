@@ -10,7 +10,19 @@ from sample_attribution import SAMPLE_ATTRIBUTION, is_onboarding_sample, setup_m
 from sample_prompts import sample_prompts
 from workspace import isolated_codex
 
+MIGRATION_SAMPLES = (
+    "dispatch-booking",
+    "export-jobs",
+    "incident-detail",
+    "release-approval",
+    "shift-handoff",
+    "support-queue",
+    "trace-explorer",
+    "workspace-access",
+)
+
 COHORTS = {
+    "migration": dict.fromkeys(MIGRATION_SAMPLES, 0),
     "reproductions": {
         "card-regions": 2,
         "card-action": 1,
@@ -204,7 +216,7 @@ def anta_benchmark(
             )
         raise ValueError(f"No samples define context level {context_level}")
     starters = None
-    if cohort in ("starter-apps", "baseline", "onboarding", "full"):
+    if cohort in ("starter-apps", "baseline", "onboarding", "full", "migration"):
         starters = {
             sample.id: SAMPLES / sample.id / "starter"
             for sample in dataset

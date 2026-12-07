@@ -16,9 +16,12 @@ from suite import benchmark_result, sample_contexts
 from workspace import configure_anta, load_manifest, overlay_workspace, sample_workspace
 
 
-def run_fixture(manifest, fixture, level):
+def run_fixture(manifest, fixture, level, use_starter):
     with sample_workspace(manifest) as worker:
-        overlay_workspace(worker, fixture)
+        if use_starter:
+            overlay_workspace(worker, fixture.parent.parent / "starter")
+        if not use_starter or (fixture / "src").is_dir():
+            overlay_workspace(worker, fixture)
         return verify(
             worker, fixture.parent.parent.name, context_level=level, build_preview=False
         )
@@ -96,7 +99,10 @@ class GraderFixtures(unittest.TestCase):
                     sample_prompts(sample),
                     f"{fixture} references missing prompt {level}",
                 )
-                results.append(pool.submit(run_fixture, manifest, fixture, level))
+                use_starter = expected.pop("starter", False)
+                results.append(
+                    pool.submit(run_fixture, manifest, fixture, level, use_starter)
+                )
             for fixture, expected, result in zip(
                 fixtures, expectations, results, strict=True
             ):

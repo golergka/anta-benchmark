@@ -59,6 +59,30 @@ class SuiteSelection(unittest.TestCase):
             },
         )
 
+    def test_migration_cohort_uses_working_starters_without_package_hints(self):
+        with patch.object(
+            suite, "isolated_codex", wraps=suite.isolated_codex
+        ) as solver:
+            migration = suite.anta_benchmark(cohort="migration")
+
+        self.assertEqual(
+            tuple(sample.id for sample in migration.dataset), suite.MIGRATION_SAMPLES
+        )
+        starters = solver.call_args.kwargs["starters"]
+        self.assertEqual(set(starters), set(suite.MIGRATION_SAMPLES))
+        for sample in migration.dataset:
+            with self.subTest(sample=sample.id):
+                self.assertEqual(sample.metadata["anta_setup"], "preconfigured")
+                self.assertEqual(sample.input, agent_prompt(suite.SAMPLES / sample.id))
+                starter_source = starters[sample.id] / "src"
+                self.assertTrue(starter_source.is_dir())
+                for source in starter_source.rglob("*"):
+                    if source.is_file():
+                        self.assertNotRegex(
+                            source.read_text(),
+                            r"@antadesign/|<a-[a-z]|anta\.design",
+                        )
+
     def test_failure_class_catalog_covers_each_runnable_sample(self):
         self.assertEqual(
             set(suite.SAMPLE_ATTRIBUTION),

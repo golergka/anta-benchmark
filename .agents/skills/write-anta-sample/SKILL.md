@@ -53,6 +53,20 @@ what mistake the sample can catch and what consequence makes it observable.
   Keep the sample ID, Anta component, and fix out of the app identity.
   Greenfield samples use `starter-project`.
 
+## Write a migration starter
+
+Make the existing app pass the behavior checks before migration. Show each
+library decision through product behavior and accessible controls. Use product
+terms in source filenames, identifiers, comments, CSS selectors, project
+metadata, and accessible names. For example, use `location` for hierarchical
+links in an incident header. Keep standard HTML elements and ARIA roles.
+
+Keep the component targets and any hints in the private sample README. Prefer
+an independent Anta-use check for each working control, including the
+relationships that make the combination useful. Reuse the starter for a
+behavior-passing fixture with `"starter": true` in `expected.json`. Any files in
+that fixture's `src/` replace the corresponding starter source files.
+
 ## Set up Anta for the task
 
 Set `setup` in [the sample metadata](../../../samples/failure-classes.json)
